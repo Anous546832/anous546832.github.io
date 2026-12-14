@@ -38,6 +38,11 @@ const BETA_FEATURES = [
       values: [[3, '3 s'], [5, '5 s'], [10, '10 s'], [15, '15 s'], [30, '30 s']]
     },
     onChange(on) { if (!on) _autoNextCancel(); }
+  },
+  {
+    id: 'auto-next-muted',
+    label: '🔇 Épisode suivant auto : démarrer en muet',
+    desc: 'Avec « Épisode suivant automatique » : l\'épisode démarre tout seul mais sans le son (le navigateur bloque la lecture auto avec le son). Touche le volume du lecteur pour l\'activer. Décoche pour revenir à l\'ancien comportement.'
   }
 ];
 
@@ -254,7 +259,14 @@ function betaPlayerReady(p) {
   if (_autoPlayThis) {
     _autoPlayThis = false;
     // petit délai : laisse player.js se placer au bon timecode avant de lancer
-    setTimeout(() => { try { if (player === p) p.play(); } catch (e) {} }, 400);
+    // en muet : seule lecture auto que les navigateurs acceptent (Embedly ne délègue pas "autoplay")
+    setTimeout(() => {
+      try {
+        if (player !== p) return;
+        if (betaOn('auto-next-muted')) p.mute();
+        p.play();
+      } catch (e) {}
+    }, 400);
   }
 }
 
