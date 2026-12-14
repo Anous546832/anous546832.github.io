@@ -482,10 +482,7 @@ function _normalizeRemote(raw) {
 const _headers = {
   "apikey":        SUPABASE_KEY,
   "Authorization": `Bearer ${SUPABASE_KEY}`,
-  "Content-Type":  "application/json",
-  // Regle d'acces (RLS) de la table : on ne voit/modifie QUE la ligne dont l'id est ce code.
-  // Getter : toujours l'ID courant, meme apres une liaison d'appareils (linkById).
-  get "x-sync-id"() { return syncId; }
+  "Content-Type":  "application/json"
 };
 
 /** Lit la ligne cloud ({data, updated_at}) ou null si elle n'existe pas encore */
