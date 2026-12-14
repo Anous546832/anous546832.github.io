@@ -10,7 +10,14 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.14-2';
+const SV_VERSION = '2026.12.14-3';
+
+// Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
+(function _svVersionTop() {
+  const el = document.createElement('div');
+  el.id = 'svVersion'; el.textContent = 'v' + SV_VERSION;
+  (document.body || document.documentElement).appendChild(el);
+})();
 
 let _cp = null; // { root, ac, video, hideTimer, dragging, dragT, overBar, lastTap, menuOpen }
 
@@ -104,7 +111,7 @@ function _cpBuild(video, area) {
         </div>
         <div class="cp-time"></div>
         <div class="cp-sleep" title="Minuteur de veille"></div>
-        <div class="cp-spacer"><span class="cp-ver" title="Version du site">v${SV_VERSION}</span></div>
+        <div class="cp-spacer"><span class="cp-ver" title="Version du site">v${SV_VERSION}</span><button type="button" class="cp-chapter" aria-label="Chapitres"><span class="cp-chapter-t"></span><span class="cp-chapter-a">▾</span></button></div>
         <button type="button" class="cp-btn cp-speed" aria-label="Vitesse de lecture"></button>
         <button type="button" class="cp-btn cp-gear" aria-label="Réglages">${_cpIcon('gear')}</button>
         <button type="button" class="cp-btn cp-pip" aria-label="Image dans l'image" title="Image dans l'image">${_cpIcon('pip')}</button>
@@ -124,6 +131,7 @@ function _cpBuild(video, area) {
   // ── Affichage des commandes ──
   function hide() {
     if (video.paused || st.dragging || st.overBar || st.menuOpen || _svInPip(video)) return; // en PiP : jamais caché
+    if (typeof chapterDropdownOpen !== 'undefined' && chapterDropdownOpen) return; // liste des chapitres ouverte
     root.classList.remove('show'); root.classList.add('hide-cursor');
   }
   function show() {
@@ -213,7 +221,22 @@ function _cpBuild(video, area) {
   }
   // Position affichée : celle de la TV pendant un envoi Chromecast
   function curT() { return _gcActive() ? _gc.rp.currentTime : video.currentTime; }
+  // Téléphone à l'horizontale : copie de la pastille du chapitre du header, au milieu de la barre
+  const chBtn = $('.cp-chapter'), chSrc = document.getElementById('chapterTitleDisplay'), chBox = document.getElementById('chapterDisplay');
+  function renderChapter() {
+    if (!chSrc || !chBox) { chBtn.hidden = true; return; }
+    if (chBtn.firstChild.textContent !== chSrc.textContent) chBtn.firstChild.textContent = chSrc.textContent;
+    chBtn.hidden = chBox.style.display === 'none' || !chSrc.textContent || chSrc.textContent === '—';
+    chBtn.classList.toggle('single', chBox.style.cursor === 'default');
+  }
+  if (chSrc && chBox) { // suit la pastille du header dès qu'elle change (pas seulement au prochain timeupdate)
+    const mo = new MutationObserver(renderChapter);
+    mo.observe(chSrc, { childList: true, characterData: true, subtree: true });
+    mo.observe(chBox, { attributes: true, attributeFilter: ['style'] });
+    ac.signal.addEventListener('abort', () => mo.disconnect());
+  }
   function render() {
+    renderChapter();
     const d = dur(), t = st.dragging ? st.dragT : curT();
     const pct = d ? Math.min(100, t / d * 100) : 0;
     $('.cp-fill').style.width = pct + '%';
@@ -301,6 +324,7 @@ function _cpBuild(video, area) {
     if (e.pointerType === 'mouse') { if (e.button === 0) { toggle(); show(); } return; }
     const now = Date.now(), r = layer.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
     if (now - st.lastTap < 300 && (x < 0.35 || x > 0.65)) { st.lastTap = 0; skip(x < 0.35 ? -10 : 10); return; }
+    if (x >= 0.35 && x <= 0.65) { st.lastTap = 0; toggle(); show(); return; } // milieu : lecture / pause
     st.lastTap = now;
     if (root.classList.contains('show') && !video.paused) { clearTimeout(st.hideTimer); hide(); }
     else show();
@@ -310,6 +334,7 @@ function _cpBuild(video, area) {
 
   // ── Boutons ──
   $('.cp-big').addEventListener('click', () => { toggle(); show(); }, sig);
+  chBtn.addEventListener('click', e => { if (typeof toggleChapterDropdown === 'function') toggleChapterDropdown(e); show(); }, sig);
   $('.cp-play').addEventListener('click', () => { toggle(); show(); }, sig);
   $('.cp-back').addEventListener('click', () => skip(-10), sig);
   $('.cp-fwd').addEventListener('click', () => skip(10), sig);
@@ -324,7 +349,6 @@ function _cpBuild(video, area) {
   $('.cp-full').addEventListener('click', () => { toggleFs(); show(); }, sig);
   $('.cp-gear').addEventListener('click', () => setMenu(!st.menuOpen), sig);
   $('.cp-go-sleep').addEventListener('click', () => { setPage('sleep'); show(); }, sig);
-    if (x >= 0.35 && x <= 0.65) { st.lastTap = 0; toggle(); show(); return; } // milieu : lecture / pause
   $('.cp-go-main').addEventListener('click', () => { setPage('main'); show(); }, sig);
   root.querySelectorAll('.cp-opt').forEach(c => c.addEventListener('click', () => {
     _svSetSetting('sleepMin', Number(c.dataset.min) || 0);
