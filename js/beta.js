@@ -197,6 +197,7 @@ function _ovSetup(on) {
   clearTimeout(_ovIdleTimer); clearTimeout(_ovCloseTimer);
   document.getElementById('ovEdge')?.remove();
   document.getElementById('ovPin')?.remove();
+  document.getElementById('ovScrim')?.remove();
   document.body.classList.remove('ov-idle', 'ov-side-open', 'ov-pinned');
   if (!on) return;
 
@@ -233,10 +234,21 @@ function _ovSetup(on) {
     clearTimeout(_ovCloseTimer);
     _ovCloseTimer = setTimeout(() => _ovSetSide(false), 300);
   }, sig);
-  // Téléphone / clic ailleurs : toucher en dehors de la liste la referme
+  // Zone invisible à droite de la liste ouverte : un toucher dessus referme la liste et rien d'autre
+  // (sinon le toucher tombait sur pause, plein écran…). On ferme une fois le toucher fini (touchend bloqué :
+  // pas de clic de compatibilité qui retomberait sur ce qu'il y a dessous) ; à la souris, au « click ».
+  const scrim = document.createElement('div');
+  scrim.id = 'ovScrim';
+  scrim.className = 'ov-scrim';
+  document.body.appendChild(scrim);
+  const swallow = e => { e.preventDefault(); e.stopPropagation(); };
+  ['pointerdown', 'pointerup', 'touchstart', 'mousedown', 'mouseup', 'dblclick'].forEach(ev => scrim.addEventListener(ev, swallow, { signal: _ovAc.signal, passive: false }));
+  scrim.addEventListener('touchend', e => { swallow(e); _ovSetSide(false); }, { signal: _ovAc.signal, passive: false });
+  scrim.addEventListener('click', e => { swallow(e); _ovSetSide(false); }, sig);
+  // Clic ailleurs (au-dessus de la zone, ex. une fenêtre) : referme aussi
   document.addEventListener('pointerdown', (e) => {
     if (_ovPinned() || !document.body.classList.contains('ov-side-open')) return;
-    if (!list.contains(e.target) && !edge.contains(e.target)) _ovSetSide(false);
+    if (!list.contains(e.target) && !edge.contains(e.target) && e.target !== scrim) _ovSetSide(false);
   }, sig);
   ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => document.addEventListener(ev, _ovWake, { passive: true, signal: _ovAc.signal }));
   _ovWake();

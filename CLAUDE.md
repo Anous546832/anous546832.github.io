@@ -92,7 +92,7 @@ Pour ajouter une bêta :
 3. pour réagir au lecteur : `betaPlayerReady(player)` est appelé dans `loadVideo` (événements play/pause/ended).
 Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `overlay-mode` (🪟 header flottant sans logo, caché
 pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body.ov-side-open` au survol/toucher,
-`body.ov-pinned` quand ancrée avec 📌, réglage `betaOpt('overlay-mode','pinned')` ; zone du bord 48 px, arrêtée au-dessus des
+`body.ov-pinned` quand ancrée avec 📌, zone invisible `#ovScrim` à droite de la liste ouverte (non ancrée) : un toucher la referme sans rien déclencher dessous, réglage `betaOpt('overlay-mode','pinned')` ; zone du bord 48 px, arrêtée au-dessus des
 commandes du lecteur ; libellé « CHAPITRE » masqué).
 Devenues des fonctions du lecteur (ne plus les chercher dans beta.js) : lecteur intégré, lecteur personnalisé,
 épisode suivant auto, épisode suivant muet (supprimé), minuteur de veille, bouton « activer le son », écran noir.

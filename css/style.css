@@ -1463,3 +1463,6 @@ body.ov-idle #svVersion { opacity:0; }
 @media (orientation: landscape) and (max-height: 500px) {
   #headerNextBtn, #menuBtn { width:32px; min-width:32px; height:32px; padding:0 !important; }
 }
+/* Mode overlay : zone invisible qui referme la liste ouverte sans toucher au reste */
+.ov-scrim { display:none; }
+body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; position:fixed; inset:0; z-index:1090; background:transparent; -webkit-tap-highlight-color:transparent; touch-action:none; }
