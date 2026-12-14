@@ -20,7 +20,7 @@ async function loadDatabase() {
     const last = Object.values(getResume()).sort((a, b) => b.time - a.time)[0];
     if (last?.creator && last?.category && last?.video) {
       creator = last.creator; category = last.category; view = "videos";
-      loadVideo(last.video, last.chapterIndex || 0);
+      loadVideo(last.video, last.chapterIndex || 0, true); // restauration : ne compte pas comme une nouvelle ouverture
     }
   } catch (e) {
     document.getElementById("sidebarScroll").innerHTML = `<div style="color:var(--red);padding:20px;">⚠ ${e.message}</div>`;

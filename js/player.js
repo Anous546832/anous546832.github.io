@@ -131,7 +131,7 @@ function toggleWatched(id, e) {
 }
 
 // ─── Lecture vidéo ───────────────────────────────────────────────────────────
-function loadVideo(v, chapterIndex = 0) {
+function loadVideo(v, chapterIndex = 0, restoring = false) {
   if (!v) return;
   document.getElementById("nextOverlay").style.display = "none";
   currentVideo = v; currentCreator = creator; currentCategory = category; currentChapterIndex = chapterIndex;
@@ -143,13 +143,14 @@ function loadVideo(v, chapterIndex = 0) {
   const chapter = chapters[chapterIndex] || chapters[0];
   updateChapterDisplay(chapter, chapters);
 
-  // Ne réécrit la reprise que si elle change réellement : ré-ouvrir la même vidéo
-  // (ex. restauration au démarrage) ne doit pas créer une "nouvelle" écriture qui
-  // entrerait en conflit avec celle de l'autre appareil.
+  // Ne réécrit pas la reprise pour la restauration au démarrage (même vidéo) : ce n'est pas une
+  // "nouvelle" écriture et elle entrerait en conflit avec celle de l'autre appareil.
+  // En revanche, ouvrir soi-même une vidéo met l'heure à jour, même si c'est la même que la
+  // dernière fois : c'est cette heure qui choisit la série rouverte à l'actualisation.
   const resume = getResume();
   const rKey = creator + "__" + category;
   const prev = resume[rKey];
-  if (!prev || prev.video?.id !== v.id || (prev.chapterIndex || 0) !== chapterIndex) {
+  if (!prev || prev.video?.id !== v.id || (prev.chapterIndex || 0) !== chapterIndex || !restoring) {
     resume[rKey] = { video: v, creator, creatorName: data[creator].name, categoryName: data[creator].categories[category].title, category, time: Date.now(), chapterIndex };
     localStorage.setItem(RESUME_KEY, JSON.stringify(resume));
     saveWithSync();
