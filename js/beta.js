@@ -28,6 +28,16 @@ const BETA_FEATURES = [
     label: '⬛ Écran noir en pause',
     desc: 'Cache la vidéo par un écran noir quand elle est en pause (anti-spoil). Touche l\'écran pour reprendre.',
     onChange(on) { if (!on) _blackoutHide(); }
+  },
+  {
+    id: 'auto-next',
+    label: '⏭️ Épisode suivant automatique',
+    desc: 'À la fin d\'un épisode, lance le suivant après un compte à rebours (bouton Annuler). Ne se déclenche pas si des moments d\'inactivité ont été détectés (tu t\'es peut-être endormi).',
+    select: {
+      key: 'seconds', def: 10,
+      values: [[3, '3 s'], [5, '5 s'], [10, '10 s'], [15, '15 s'], [30, '30 s']]
+    },
+    onChange(on) { if (!on) _autoNextCancel(); }
   }
 ];
 
@@ -89,6 +99,7 @@ function setBetaOpt(id, key, val) {
   _betaState.opts[id + '.' + key] = Number(val);
   _betaSave();
   if (id === 'sleep-timer') _sleepDisarm(); // nouveau délai : repart à la prochaine lecture
+  if (id === 'auto-next') _autoNextCancel();
 }
 function resetBeta() {
   _betaState = { master: false, flags: {}, opts: {} };
@@ -175,8 +186,53 @@ function _blackoutHide() {
   document.querySelectorAll('.beta-blackout').forEach(e => e.remove());
 }
 
+// ─── Runtime : épisode suivant automatique ───────────────────────────────────
+// Le compte à rebours s'affiche dans l'encart "ÉPISODE SUIVANT" (#nextOverlay) ;
+// le fermer (✕), cliquer sur Annuler ou changer de vidéo l'arrête.
+let _autoNextTick = null, _autoNextLeft = 0, _autoNextLaunching = false, _autoPlayThis = false;
+
+function _autoNextCancel() {
+  if (_autoNextTick) { clearInterval(_autoNextTick); _autoNextTick = null; }
+  document.getElementById('betaAutoNext')?.remove();
+}
+function _autoNextStart() {
+  _autoNextCancel();
+  if (!betaOn('auto-next')) return;
+  if (typeof inactivityPoints !== 'undefined' && inactivityPoints.length) return; // garde le choix "Reprendre au point…"
+  const next = typeof getNextChapterOrVideo === 'function' ? getNextChapterOrVideo() : null;
+  const overlay = document.getElementById('nextOverlay');
+  if (!next || next.type !== 'video' || !overlay || overlay.style.display !== 'block') return;
+
+  const box = document.createElement('div');
+  box.id = 'betaAutoNext';
+  box.className = 'beta-autonext';
+  box.innerHTML = '<span></span><button type="button" class="btn btn-ghost">Annuler</button>';
+  box.querySelector('button').onclick = _autoNextCancel;
+  overlay.insertBefore(box, overlay.querySelector('.btn-primary'));
+
+  _autoNextLeft = betaOpt('auto-next', 'seconds');
+  const update = () => {
+    if (overlay.style.display !== 'block') { _autoNextCancel(); return; } // encart fermé
+    if (_autoNextLeft <= 0) {
+      _autoNextCancel();
+      _autoNextLaunching = true;
+      loadNextVideoOrChapter();
+      _autoNextLaunching = false;
+      return;
+    }
+    box.querySelector('span').textContent = '▶ Lecture dans ' + _autoNextLeft + ' s';
+    _autoNextLeft--;
+  };
+  update();
+  _autoNextTick = setInterval(update, 1000);
+}
+
 // Appelé par player.js quand une nouvelle vidéo est chargée / quand le lecteur est prêt
-function betaVideoLoaded() { _isPaused = false; clearTimeout(_pauseTimer); clearTimeout(_blackTimer); }
+function betaVideoLoaded() {
+  _isPaused = false; clearTimeout(_pauseTimer); clearTimeout(_blackTimer);
+  _autoNextCancel();
+  _autoPlayThis = _autoNextLaunching; // vidéo lancée par le compte à rebours → démarrer la lecture
+}
 function betaPlayerReady(p) {
   p.on('play', () => {
     _isPaused = false;
@@ -191,7 +247,15 @@ function betaPlayerReady(p) {
     _pauseTimer = setTimeout(() => { if (_isPaused) _sleepDisarm(); }, 1500);
     _blackoutShow(); // instantané : aucun délai, pour ne rien laisser voir
   });
-  p.on('ended', () => { _isPaused = false; clearTimeout(_blackTimer); });
+  p.on('ended', () => {
+    _isPaused = false; clearTimeout(_blackTimer);
+    setTimeout(_autoNextStart, 0); // après showNextOverlay() (handler 'ended' de player.js)
+  });
+  if (_autoPlayThis) {
+    _autoPlayThis = false;
+    // petit délai : laisse player.js se placer au bon timecode avant de lancer
+    setTimeout(() => { try { if (player === p) p.play(); } catch (e) {} }, 400);
+  }
 }
 
 _betaLoad();

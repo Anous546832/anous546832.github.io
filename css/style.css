@@ -1356,3 +1356,6 @@ header {
 .beta-select { margin-top:6px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:4px; font-size:10px; padding:3px 6px; }
 .beta-pill { position:fixed; left:12px; bottom:12px; z-index:9998; display:none; background:rgba(0,0,0,0.75); color:#fff; font-size:11px; padding:5px 10px; border-radius:14px; border:1px solid rgba(255,255,255,0.15); pointer-events:none; }
 .beta-blackout { position:absolute; inset:0; z-index:5; background:#000; display:flex; align-items:center; justify-content:center; cursor:pointer; color:rgba(255,255,255,0.18); font-size:48px; }
+.beta-autonext { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:11px; color:var(--text-dim); }
+.beta-autonext .btn { width:auto; padding:4px 10px; font-size:11px; }
+.beta-autonext span { white-space:nowrap; }
