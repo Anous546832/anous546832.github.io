@@ -47,6 +47,8 @@ function _cpDestroy() {
   if (!_cp) return;
   _cp.ac.abort();
   clearTimeout(_cp.hideTimer);
+  const pv = _cp.root.querySelector('.cp-prev video'); // libère le flux de l'aperçu
+  if (pv && pv.getAttribute('src')) { pv.removeAttribute('src'); try { pv.load(); } catch (e) {} }
   _cp.root.remove();
   if (_cp.video.isConnected) _cp.video.controls = true;
   if (_cp.video.parentElement) _cp.video.parentElement.classList.remove('sv-blackout-video'); // jamais d'image cachée sans commandes
@@ -84,7 +86,7 @@ function _cpBuild(video, area) {
     <div class="cp-bottom">
       <div class="cp-bar">
         <div class="cp-track"><div class="cp-buf"></div><div class="cp-fill"></div></div>
-        <div class="cp-marks"></div><div class="cp-thumb"></div><div class="cp-tip"></div>
+        <div class="cp-marks"></div><div class="cp-thumb"></div><div class="cp-tip"><div class="cp-prev"><video muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div><span class="cp-tip-txt"></span></div>
       </div>
       <div class="cp-row">
         <button type="button" class="cp-btn cp-play" aria-label="Lecture / pause"></button>
@@ -212,14 +214,36 @@ function _cpBuild(video, area) {
   }
 
   // ── Barre de progression (souris + tactile, avec glisser) ──
-  const bar = $('.cp-bar'), tip = $('.cp-tip');
+  const bar = $('.cp-bar'), tip = $('.cp-tip'), tipTxt = $('.cp-tip-txt');
+  // Aperçu d'image : une 2e <video> muette, chargée seulement au survol, qui se place au temps visé.
+  // Une seule recherche à la fois (la dernière position demandée gagne) pour limiter le réseau.
+  const prev = $('.cp-prev video'), pv = { want: -1, busy: false };
+  function prevSeek() {
+    if (pv.busy || pv.want < 0 || Math.abs(prev.currentTime - pv.want) < 0.5) return;
+    pv.busy = true;
+    try { prev.currentTime = pv.want; } catch (e) { pv.busy = false; }
+  }
+  function prevAt(t) {
+    const f = _svCurrentFile;
+    if (!f || !f.url) return;
+    if (prev.dataset.src !== f.url) { // nouvel épisode (ou lien renouvelé)
+      prev.dataset.src = f.url; prev.preload = 'metadata'; prev.src = f.url;
+      pv.busy = false; tip.classList.remove('has-img');
+    }
+    pv.want = Math.round(t);
+    if (prev.readyState >= 1) prevSeek();
+  }
+  prev.addEventListener('loadedmetadata', prevSeek, sig);
+  prev.addEventListener('seeked', () => { pv.busy = false; tip.classList.add('has-img'); prevSeek(); }, sig);
+  prev.addEventListener('error', () => { pv.busy = false; tip.classList.remove('has-img'); }, sig);
   const ratioAt = e => { const r = bar.getBoundingClientRect(); return r.width ? Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) : 0; };
   function tipAt(ratio) {
     const d = dur(); if (!d) return;
     const t = ratio * d, ch = chapterAt(t);
-    tip.textContent = '';
-    if (ch) { const b = document.createElement('b'); b.textContent = ch; tip.appendChild(b); }
-    tip.appendChild(document.createTextNode(_cpFmt(t)));
+    tipTxt.textContent = '';
+    if (ch) { const b = document.createElement('b'); b.textContent = ch; tipTxt.appendChild(b); }
+    tipTxt.appendChild(document.createTextNode(_cpFmt(t)));
+    prevAt(t);
     const w = bar.getBoundingClientRect().width, tw = tip.offsetWidth;
     tip.style.left = Math.min(w - tw / 2, Math.max(tw / 2, ratio * w)) + 'px';
     tip.classList.add('on');

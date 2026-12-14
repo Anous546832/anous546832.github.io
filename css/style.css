@@ -1421,5 +1421,11 @@ body.beta-overlay-mode.ov-side-open .ov-edge, body.beta-overlay-mode.ov-pinned .
   /* sur téléphone, même ancrée, la liste reste par-dessus (sinon elle cacherait toute la vidéo) */
   body.beta-overlay-mode.ov-pinned .sidebar { position:fixed; z-index:1100; box-shadow:0 0 40px rgba(0,0,0,0.6); }
   body.beta-overlay-mode.ov-pinned header { left:0; }
-  body.beta-overlay-mode .ov-edge { width:20px; }
+  body.beta-overlay-mode .ov-edge { width:36px; bottom:90px; }
 }
+/* Aperçu d'image au survol de la barre */
+.cp-prev { display:none; width:176px; aspect-ratio:16/9; margin:2px -4px 5px; border-radius:4px; overflow:hidden; background:#000; }
+.cp-tip.has-img .cp-prev { display:block; }
+.cp-prev video { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.cp-tip-txt { display:block; }
+@media (max-width: 768px) { .cp-prev { width:128px; } }
