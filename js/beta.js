@@ -170,7 +170,7 @@ function _ovMaybeIdle() {
   const playing = (typeof _cp !== 'undefined' && _cp && _cp.root.isConnected) ? !_cp.video.paused : _ovPlaying;
   const busy = document.querySelector('header:hover, #chapterDropdown.active, #appMenu.active')
     || document.body.classList.contains('ov-side-open')
-    || (typeof _cp !== 'undefined' && _cp && _cp.menuOpen);
+    || (typeof _cp !== 'undefined' && _cp && (_cp.menuOpen || _svInPip(_cp.video)));
   if (playing && !busy) document.body.classList.add('ov-idle');
   else _ovWake();
 }

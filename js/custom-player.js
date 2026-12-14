@@ -117,7 +117,7 @@ function _cpBuild(video, area) {
 
   // ── Affichage des commandes ──
   function hide() {
-    if (video.paused || st.dragging || st.overBar || st.menuOpen) return;
+    if (video.paused || st.dragging || st.overBar || st.menuOpen || _svInPip(video)) return; // en PiP : jamais caché
     root.classList.remove('show'); root.classList.add('hide-cursor');
   }
   function show() {
@@ -327,9 +327,11 @@ function _cpBuild(video, area) {
   const pipBtn = $('.cp-pip');
   pipBtn.hidden = !_svPipSupported(video);
   pipBtn.addEventListener('click', () => { _svTogglePip(video); show(); }, sig);
-  video.addEventListener('enterpictureinpicture', () => pipBtn.classList.add('on'), sig);
-  video.addEventListener('leavepictureinpicture', () => pipBtn.classList.remove('on'), sig);
-  pipBtn.classList.toggle('on', document.pictureInPictureElement === video);
+  const pipChanged = () => { pipBtn.classList.toggle('on', _svInPip(video)); show(); }; // show() relance le masquage à la sortie
+  video.addEventListener('enterpictureinpicture', pipChanged, sig);
+  video.addEventListener('leavepictureinpicture', pipChanged, sig);
+  video.addEventListener('webkitpresentationmodechanged', pipChanged, sig); // iPhone
+  pipBtn.classList.toggle('on', _svInPip(video));
   if (video.remote) {
     video.remote.addEventListener('connect', () => { renderMenu(); if (typeof showToast === 'function') showToast('📺 Vidéo envoyée sur l\'appareil', 'ok'); }, sig);
     video.remote.addEventListener('disconnect', () => renderMenu(), sig);
@@ -639,6 +641,9 @@ function _svDownload() {
 }
 
 // ─── Image dans l'image (PiP) ────────────────────────────────────────────────
+function _svInPip(video) {
+  return !!video && (document.pictureInPictureElement === video || video.webkitPresentationMode === 'picture-in-picture');
+}
 function _svPipSupported(video) {
   return !!((document.pictureInPictureEnabled && video.requestPictureInPicture) ||
             (video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode('picture-in-picture')));
@@ -670,16 +675,25 @@ function _svCastState(video) {
   };
 }
 async function _svCast(video) {
+  const toast = (m, k) => { if (typeof showToast === 'function') showToast(m, k || 'error'); };
+  // Safari (iPhone, Mac) : le sélecteur AirPlay natif, plus fiable que l'API générique
+  if (video.webkitShowPlaybackTargetPicker) {
+    try { video.webkitShowPlaybackTargetPicker(); } catch (e) { toast('AirPlay indisponible (' + (e.name || 'erreur') + ')'); }
+    return;
+  }
+  if (!(video.remote && video.remote.prompt)) { toast('Ce navigateur ne peut pas envoyer la vidéo sur un appareil'); return; }
+  toast('📺 Recherche des appareils sur le wifi…', 'info');
+  const t0 = Date.now();
   try {
-    if (video.remote && video.remote.prompt) { await video.remote.prompt(); return; }
-    if (video.webkitShowPlaybackTargetPicker) { video.webkitShowPlaybackTargetPicker(); return; }
-    throw new Error('unsupported');
+    await video.remote.prompt(); // appelé tout de suite : le navigateur exige que ce soit dans le clic
   } catch (e) {
-    if (e && e.name === 'NotAllowedError') return; // fenêtre fermée sans choisir
+    const n = e && e.name;
     console.warn('[lecteur] cast', e);
-    const msg = e && e.name === 'NotFoundError'
-      ? 'Aucun appareil trouvé sur le wifi (Chromecast, TV compatible…)'
-      : 'Ce navigateur ne peut pas envoyer la vidéo sur un appareil';
-    if (typeof showToast === 'function') showToast(msg, 'error');
+    toast(n === 'NotFoundError' ? 'Aucun appareil trouvé sur le wifi (Chromecast, TV compatible…)'
+        : n === 'NotAllowedError' && Date.now() - t0 < 1000 // refus immédiat, sans fenêtre de choix
+          ? 'Le navigateur ne voit aucun appareil (même wifi ? Chromecast allumé ? essaie avec Chrome)'
+        : n === 'NotAllowedError' ? 'Envoi annulé'
+        : n === 'NotSupportedError' ? 'Ce navigateur ne peut pas envoyer cette vidéo (essaie avec Chrome)'
+        : 'Envoi impossible (' + (n || 'erreur') + ')');
   }
 }
