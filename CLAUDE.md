@@ -16,13 +16,16 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Structure
 - `index.html` : une seule page. Ordre des scripts important :
-  `utils.js → supabase.js → database.js → player.js → beta.js → devmode.js → app.js`
+  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → app.js`
 - `css/style.css` : tout le style (variables `--bg`, `--bg3`, `--text`, `--text-dim`, `--border`, `--red`).
 - `data/data.json` : créateurs → catégories → vidéos (id Streamable), chapitres, sagas/arcs.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
 - `js/supabase.js` : synchro v4 (voir ci-dessous). `js/database.js` : accès aux données locales.
 - `js/devmode.js` : mode développeur (chapitres, export data.json, import/copie de progression, logs sync).
 - `js/beta.js` : fonctionnalités bêta.
+- `js/custom-player.js` : bêta `custom-controls` (🎛️ lecteur personnalisé), commandes maison posées sur la `<video>`
+  du lecteur intégré. Reconstruit à chaque vidéo par `betaNativeLoad` ; écouteurs liés à un AbortController
+  (`_cpDestroy()` nettoie tout). Plein écran sur `.container` (garde l'encart « épisode suivant » visible).
 
 ## Contraintes du lecteur (important)
 La vidéo est dans une **iframe tierce** qu'on ne maîtrise pas :
