@@ -111,6 +111,8 @@ function _cpBuild(video, area) {
   const $ = s => root.querySelector(s);
   const st = { root, ac, video, hideTimer: null, dragging: false, dragT: 0, overBar: false, lastTap: 0, menuOpen: false };
   _cp = st;
+  st.refresh = () => { syncState(); render(); if (st.menuOpen) renderMenu(); };
+  _gcLoadSdk();
 
   const dur  = () => (isFinite(video.duration) ? video.duration : 0);
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -128,16 +130,22 @@ function _cpBuild(video, area) {
 
   // ── Actions ──
   function toggle() {
+    if (_gcActive()) { _gc.rc.playOrPause(); return; } // vidéo sur la TV : on pilote la TV
     if (video.paused || video.ended) { const r = video.play(); if (r && r.catch) r.catch(() => {}); }
     else video.pause();
   }
-  function setPos(t) { const d = dur(); if (d) video.currentTime = Math.min(Math.max(0, t), Math.max(0, d - 0.1)); }
+  function setPos(t) {
+    const d = dur(); if (!d) return;
+    t = Math.min(Math.max(0, t), Math.max(0, d - 0.1));
+    if (_gcActive()) { _gcSeek(t); render(); return; }
+    video.currentTime = t;
+  }
   function hint(side, txt) {
     const h = $('.cp-hint.' + side);
     h.textContent = txt; h.classList.add('on');
     clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove('on'), 600);
   }
-  function skip(s) { setPos(video.currentTime + s); hint(s < 0 ? 'left' : 'right', (s < 0 ? '− ' : '+ ') + Math.abs(s) + ' s'); show(); }
+  function skip(s) { setPos(curT() + s); hint(s < 0 ? 'left' : 'right', (s < 0 ? '− ' : '+ ') + Math.abs(s) + ' s'); show(); }
   function toggleMute() {
     if (video.muted || video.volume === 0) { video.muted = false; if (video.volume === 0) video.volume = 1; }
     else video.muted = true;
@@ -157,7 +165,7 @@ function _cpBuild(video, area) {
     $('.cp-dl').disabled = !f;
     const cs = _svCastState(video);
     $('.cp-cast').hidden = !cs.supported;
-    $('.cp-cast-val').textContent = cs.connected ? 'Connecté' : (cs.airplay ? 'AirPlay' : 'Chromecast');
+    $('.cp-cast-val').textContent = cs.connected ? (cs.device || 'Connecté') : (cs.airplay ? 'AirPlay' : 'Chromecast');
     $('.cp-dl-size').textContent = f && f.size ? _svFmtSize(f.size) : '';
   }
   function setPage(name) { root.dataset.menuPage = name; renderMenu(); }
@@ -199,8 +207,10 @@ function _cpBuild(video, area) {
       }
     });
   }
+  // Position affichée : celle de la TV pendant un envoi Chromecast
+  function curT() { return _gcActive() ? _gc.rp.currentTime : video.currentTime; }
   function render() {
-    const d = dur(), t = st.dragging ? st.dragT : video.currentTime;
+    const d = dur(), t = st.dragging ? st.dragT : curT();
     const pct = d ? Math.min(100, t / d * 100) : 0;
     $('.cp-fill').style.width = pct + '%';
     $('.cp-thumb').style.left = pct + '%';
@@ -211,8 +221,10 @@ function _cpBuild(video, area) {
     $('.cp-buf').style.width = (d ? Math.min(100, be / d * 100) : 0) + '%';
   }
   function syncState() {
-    root.classList.toggle('is-paused', video.paused);
-    $('.cp-play').innerHTML = _cpIcon(video.paused ? 'play' : 'pause');
+    const paused = _gcActive() ? _gc.rp.isPaused : video.paused;
+    root.classList.toggle('is-paused', paused);
+    root.classList.toggle('is-casting', _gcActive());
+    $('.cp-play').innerHTML = _cpIcon(paused ? 'play' : 'pause');
     $('.cp-mute').innerHTML = _cpIcon(video.muted || video.volume === 0 ? 'mute' : 'vol');
     $('.cp-volr').value = video.muted ? 0 : video.volume;
     $('.cp-speed').textContent = String(video.playbackRate).replace('.', ',') + '×';
@@ -332,6 +344,8 @@ function _cpBuild(video, area) {
   video.addEventListener('leavepictureinpicture', pipChanged, sig);
   video.addEventListener('webkitpresentationmodechanged', pipChanged, sig); // iPhone
   pipBtn.classList.toggle('on', _svInPip(video));
+  // Pendant un envoi Chromecast, la vidéo du PC ne joue jamais en même temps que la TV
+  video.addEventListener('play', () => { if (_gcActive()) video.pause(); }, sig);
   if (video.remote) {
     video.remote.addEventListener('connect', () => { renderMenu(); if (typeof showToast === 'function') showToast('📺 Vidéo envoyée sur l\'appareil', 'ok'); }, sig);
     video.remote.addEventListener('disconnect', () => renderMenu(), sig);
@@ -399,10 +413,13 @@ function _nativeMakeAdapter(video) {
       (h.ready || []).forEach(f => { try { f(); } catch (e) { console.error('[lecteur]', e); } });
     },
     _dispose() { a._dead = true; bound.forEach(([e, fn]) => video.removeEventListener(e, fn)); bound.length = 0; },
-    play() { const r = video.play(); if (r && r.catch) { r.catch(() => {}); return r; } return Promise.resolve(); },
-    pause() { video.pause(); },
-    setCurrentTime(t) { try { video.currentTime = t; } catch (e) {} },
-    getCurrentTime(cb) { if (cb) cb(video.currentTime); return video.currentTime; },
+    play() {
+      if (_gcActive()) { if (_gc.rp.isPaused) _gc.rc.playOrPause(); return Promise.resolve(); } // sur la TV
+      const r = video.play(); if (r && r.catch) { r.catch(() => {}); return r; } return Promise.resolve();
+    },
+    pause() { if (_gcActive() && !_gc.rp.isPaused) _gc.rc.playOrPause(); video.pause(); },
+    setCurrentTime(t) { if (_gcActive()) { _gcSeek(t); return; } try { video.currentTime = t; } catch (e) {} },
+    getCurrentTime(cb) { const t = _gcActive() ? _gc.rp.currentTime : video.currentTime; if (cb) cb(t); return t; },
     getPaused(cb) { if (cb) cb(video.paused); return video.paused; },
     getDuration(cb) { if (cb) cb(video.duration); return video.duration; },
     setLoop(v) { video.loop = !!v; },
@@ -569,6 +586,10 @@ function svPlayerReady(p) {
     _svEnded = true;
     setTimeout(_autoNextStart, 0); // après showNextOverlay() (handler 'ended' de player.js)
   });
+  if (_gcActive() && p._native) { // envoi Chromecast en cours : le nouvel épisode part sur la TV
+    _autoPlayThis = false;
+    setTimeout(() => { if (player === p && _gcActive()) _gcLoad(_nativeVideo); }, 600);
+  }
   if (_autoPlayThis) {
     _autoPlayThis = false;
     // petit délai : laisse player.js se placer au bon timecode avant de lancer
@@ -669,13 +690,26 @@ function _svCastState(video) {
   const airplay = !!video.webkitShowPlaybackTargetPicker;
   const remote = !!(video.remote && video.remote.prompt);
   return {
-    supported: remote || airplay,
+    supported: remote || airplay || _gc.ready,
     airplay: airplay && !remote,
-    connected: !!(video.remote && video.remote.state === 'connected') || !!video.webkitCurrentPlaybackTargetIsWireless
+    connected: _gcActive() || !!(video.remote && video.remote.state === 'connected') || !!video.webkitCurrentPlaybackTargetIsWireless,
+    device: _gcActive() ? _gcDeviceName() : ''
   };
 }
 async function _svCast(video) {
   const toast = (m, k) => { if (typeof showToast === 'function') showToast(m, k || 'error'); };
+  // PC (Chrome / Edge) : kit Google Cast, il voit les mêmes appareils que le menu « Caster » de Chrome
+  if (_gc.ready) {
+    cast.framework.CastContext.getInstance().requestSession()
+      .then(() => { if (_gcActive()) _gcLoad(video); })
+      .catch(code => {
+        if (code === 'cancel') return; // fenêtre fermée sans choisir
+        toast(code === 'receiver_unavailable' ? 'Aucun appareil Chromecast trouvé sur le réseau'
+            : code === 'session_error' ? 'Le navigateur n\'a pas pu ouvrir la fenêtre Cast (essaie dans Chrome, menu ⋮ → Caster…)'
+            : 'Envoi impossible (' + code + ')');
+      });
+    return;
+  }
   // Safari (iPhone, Mac) : le sélecteur AirPlay natif, plus fiable que l'API générique
   if (video.webkitShowPlaybackTargetPicker) {
     try { video.webkitShowPlaybackTargetPicker(); } catch (e) { toast('AirPlay indisponible (' + (e.name || 'erreur') + ')'); }
@@ -696,4 +730,92 @@ async function _svCast(video) {
         : n === 'NotSupportedError' ? 'Ce navigateur ne peut pas envoyer cette vidéo (essaie avec Chrome)'
         : 'Envoi impossible (' + (n || 'erreur') + ')');
   }
+}
+
+// ─── Chromecast sur PC : kit officiel Google Cast ────────────────────────────
+// Chrome / Edge sur ordinateur refusent l'API générique (« aucun appareil ») : on charge le kit Google
+// (Default Media Receiver, sans inscription). La TV lit le mp4 elle-même ; les commandes du site la pilotent,
+// la vidéo du PC reste en pause. Fin de l'épisode sur la TV → 'ended' local → épisode suivant auto.
+const _gc = { loading: false, ready: false, rp: null, rc: null, lastSync: 0, lastTime: 0 };
+
+function _gcActive() { return !!(_gc.ready && _gc.rp && _gc.rp.isConnected); }
+function _gcDeviceName() {
+  try { return cast.framework.CastContext.getInstance().getCurrentSession().getCastDevice().friendlyName || ''; }
+  catch (e) { return ''; }
+}
+function _gcLoadSdk() {
+  if (_gc.loading || !window.chrome || !matchMedia('(pointer: fine)').matches) return; // PC Chrome / Edge seulement
+  _gc.loading = true;
+  window.__onGCastApiAvailable = (ok) => { if (ok) _gcInit(); };
+  const sc = document.createElement('script');
+  sc.src = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+  sc.async = true;
+  document.head.appendChild(sc);
+}
+function _gcInit() {
+  try {
+    cast.framework.CastContext.getInstance().setOptions({
+      receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+      autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+    });
+    const rp = new cast.framework.RemotePlayer(), rc = new cast.framework.RemotePlayerController(rp);
+    const E = cast.framework.RemotePlayerEventType;
+    _gc.rp = rp; _gc.rc = rc; _gc.ready = true;
+    const refresh = () => { if (_cp) _cp.refresh(); };
+    rc.addEventListener(E.IS_CONNECTED_CHANGED, () => {
+      const v = _nativeVideo;
+      if (rp.isConnected) {
+        if (v) v.pause();
+        if (typeof showToast === 'function') showToast('📺 Connecté à ' + (_gcDeviceName() || "l'appareil"), 'ok');
+      } else {
+        if (v && _gc.lastTime > 0) { try { v.currentTime = _gc.lastTime; } catch (e) {} } // reprise sur le PC
+        if (typeof showToast === 'function') showToast('📺 Envoi arrêté : la vidéo reprend ici', 'info');
+      }
+      refresh();
+    });
+    rc.addEventListener(E.IS_PAUSED_CHANGED, refresh);
+    rc.addEventListener(E.CURRENT_TIME_CHANGED, () => {
+      if (!rp.isConnected) return;
+      if (rp.currentTime > 0) _gc.lastTime = rp.currentTime;
+      if (_cp) _cp.refresh();
+      // la vidéo du PC suit la TV de temps en temps : la reprise / le timecode restent à jour
+      const v = _nativeVideo, now = Date.now();
+      if (v && now - _gc.lastSync > 60000 && Math.abs(v.currentTime - rp.currentTime) > 5) {
+        _gc.lastSync = now;
+        try { v.currentTime = rp.currentTime; } catch (e) {}
+      }
+    });
+    rc.addEventListener(E.PLAYER_STATE_CHANGED, () => {
+      const v = _nativeVideo;
+      // épisode fini sur la TV → on prévient le site comme une fin normale (marqué vu, épisode suivant auto)
+      if (rp.isConnected && rp.playerState === 'IDLE' && v && isFinite(v.duration) && _gc.lastTime >= v.duration - 5) {
+        _gc.lastTime = 0;
+        try { v.currentTime = v.duration; } catch (e) {}
+        v.dispatchEvent(new Event('ended'));
+      }
+      refresh();
+    });
+  } catch (e) { console.warn('[lecteur] Google Cast', e); }
+}
+function _gcLoad(video) {
+  const f = _svCurrentFile;
+  const session = cast.framework.CastContext.getInstance().getCurrentSession();
+  if (!f || !f.url || !session) return;
+  const info = new chrome.cast.media.MediaInfo(f.url, 'video/mp4');
+  info.metadata = new chrome.cast.media.GenericMediaMetadata();
+  info.metadata.title = (typeof currentVideo !== 'undefined' && currentVideo && currentVideo.title) || 'StreamVault';
+  const req = new chrome.cast.media.LoadRequest(info);
+  req.currentTime = video.currentTime || 0;
+  req.autoplay = true;
+  video.pause();
+  _gc.lastTime = req.currentTime;
+  session.loadMedia(req).catch(code => {
+    console.warn('[lecteur] Cast loadMedia', code);
+    if (typeof showToast === 'function') showToast('La TV n\'a pas pu lire la vidéo (' + code + ')', 'error');
+  });
+}
+function _gcSeek(t) {
+  _gc.rp.currentTime = t;
+  _gc.rc.seek();
+  _gc.lastTime = t;
 }
