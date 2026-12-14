@@ -81,9 +81,11 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 
 ## Système de bêta (`js/beta.js`)
 Interrupteurs **par appareil** (non synchronisés), dans Mode développeur → 🧪 Fonctionnalités bêta
-(interrupteur général + une case par fonctionnalité).
+(interrupteur général + une case par fonctionnalité ; l'interrupteur général est allumé par défaut sur un appareil sans
+`sv_beta_v1`, voir `_betaDefaults`).
 Pour ajouter une bêta :
-1. ajouter une entrée dans `BETA_FEATURES` (`id`, `label`, `desc`, optionnel `select` pour un réglage, optionnel `onChange(on)`) ;
+1. ajouter une entrée dans `BETA_FEATURES` (`id`, `label`, `desc`, optionnel `select` pour un réglage, optionnel `onChange(on)`,
+   optionnel `def: true` = cochée par défaut tant que la case n'a jamais été changée) ;
 2. dans le code : `if (betaOn('mon-id')) { ... }`, ou en CSS `body.beta-mon-id ...` ;
 3. pour réagir au lecteur : `betaPlayerReady(player)` est appelé dans `loadVideo` (événements play/pause/ended).
 Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `overlay-mode` (🪟 header flottant sans logo, caché
