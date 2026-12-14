@@ -59,7 +59,10 @@ Pour ajouter une bêta :
 Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `sleep-timer` (pause auto après un délai),
 `blackout-pause` (écran noir instantané en pause, toucher pour reprendre),
 `auto-next` (épisode suivant après un compte à rebours dans `#nextOverlay` ; pas si `inactivityPoints` non vide ;
-l'iframe a `allow="autoplay"` pour que `play()` marche après le chargement).
+`play()` est appelé au `ready` du nouvel épisode), `auto-next-muted` (fait `mute()` avant ce `play()`).
+Lecture auto AVEC le son impossible : l'iframe interne d'Embedly n'a pas `allow="autoplay"`, donc le navigateur
+bloque `play()` sans geste de l'utilisateur ; un clic simulé ne compte pas. En muet, c'est autorisé.
+Streamable en direct (sans Embedly) ne répond pas à playerjs : garder Embedly.
 
 ## Vérifier ses changements
 - `node --check js/*.js` pour la syntaxe.
