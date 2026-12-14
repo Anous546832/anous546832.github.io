@@ -38,6 +38,8 @@ tout push sur `main` met le site en ligne en ~1 min.
 - Intégré par défaut (anciennes bêtas) : épisode suivant auto (5 s, `SV_AUTONEXT_SECONDS`, pas si `inactivityPoints`
   non vide), pastille « son coupé » quand muet ou volume 0 (clic → son remis, 10 % si le volume était à 0),
   volume gardé par appareil.
+- Aperçu au survol de la barre : 2e `<video>` muette dans `.cp-tip` (chargée au survol seulement, une recherche
+  à la fois). Coût réseau : quelques Mo par position survolée.
 - Menu ⚙️ façon YouTube (page principale + sous-page) : minuteur de veille (survit au passage à l'épisode suivant,
   annulé par une vraie pause), écran noir en pause (`#videoArea.sv-blackout-video` cache l'image ; bloc `.sv-blackout`
   avec le repli Embedly), téléchargement (lien direct du mp4 : Streamable l'envoie en pièce jointe).
@@ -78,7 +80,8 @@ Pour ajouter une bêta :
 3. pour réagir au lecteur : `betaPlayerReady(player)` est appelé dans `loadVideo` (événements play/pause/ended).
 Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `overlay-mode` (🪟 header flottant sans logo, caché
 pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body.ov-side-open` au survol/toucher,
-`body.ov-pinned` quand ancrée avec 📌, réglage `betaOpt('overlay-mode','pinned')`).
+`body.ov-pinned` quand ancrée avec 📌, réglage `betaOpt('overlay-mode','pinned')` ; zone du bord 48 px, arrêtée au-dessus des
+commandes du lecteur ; libellé « CHAPITRE » masqué).
 Devenues des fonctions du lecteur (ne plus les chercher dans beta.js) : lecteur intégré, lecteur personnalisé,
 épisode suivant auto, épisode suivant muet (supprimé), minuteur de veille, bouton « activer le son », écran noir.
 La barre de recherche a été retirée (à refaire plus tard, en mieux).
