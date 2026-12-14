@@ -8,6 +8,10 @@
 //  • Épisode suivant automatique (5 s), minuteur de veille (⚙️), pastille « son coupé ».
 // Réglages par appareil : localStorage sv_player_v1 ({ sleepMin }).
 
+// Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
+// (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
+const SV_VERSION = '2026.12.14-1';
+
 let _cp = null; // { root, ac, video, hideTimer, dragging, dragT, overBar, lastTap, menuOpen }
 
 const SV_PLAYER_KEY = 'sv_player_v1';
@@ -100,7 +104,7 @@ function _cpBuild(video, area) {
         </div>
         <div class="cp-time"></div>
         <div class="cp-sleep" title="Minuteur de veille"></div>
-        <div class="cp-spacer"></div>
+        <div class="cp-spacer"><span class="cp-ver" title="Version du site">v${SV_VERSION}</span></div>
         <button type="button" class="cp-btn cp-speed" aria-label="Vitesse de lecture"></button>
         <button type="button" class="cp-btn cp-gear" aria-label="Réglages">${_cpIcon('gear')}</button>
         <button type="button" class="cp-btn cp-pip" aria-label="Image dans l'image" title="Image dans l'image">${_cpIcon('pip')}</button>
