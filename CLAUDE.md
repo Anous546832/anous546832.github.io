@@ -12,6 +12,8 @@ tout push sur `main` met le site en ligne en ~1 min.
 - Les nouveautés expérimentales passent par le **système de bêta** (voir plus bas), pour qu'il les teste en production sans impacter le reste.
 - Il édite via GitHub web / PC : pousser directement sur `main` est accepté, **un commit par changement**, message clair en français.
 - Ne jamais écraser `data/data.json` sans demande : c'est son contenu (exporté depuis le mode développeur).
+- **À chaque push qui touche le site** : changer `SV_VERSION` en haut de `js/custom-player.js` (format `AAAA.MM.JJ-n`,
+  n = numéro du push du jour). Elle s'affiche au milieu de la barre du lecteur : c'est ainsi qu'il vérifie qu'il a la mise à jour.
 - `js/utils.js` est en fins de ligne CRLF : ne pas le réécrire en entier, éviter les diffs de fins de ligne.
 
 ## Structure
@@ -82,7 +84,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Système de bêta (`js/beta.js`)
 Interrupteurs **par appareil** (non synchronisés), dans Mode développeur → 🧪 Fonctionnalités bêta
 (interrupteur général + une case par fonctionnalité ; l'interrupteur général est rallumé une fois sur chaque appareil
-quand `BETA_DEFAULTS_V` augmente, puis le choix manuel est respecté, voir `_betaDefaults`).
+quand `BETA_DEFAULTS_V` augmente, avec les bêtas `def: true`, puis le choix manuel est respecté, voir `_betaDefaults`).
 Pour ajouter une bêta :
 1. ajouter une entrée dans `BETA_FEATURES` (`id`, `label`, `desc`, optionnel `select` pour un réglage, optionnel `onChange(on)`,
    optionnel `def: true` = cochée par défaut tant que la case n'a jamais été changée) ;
