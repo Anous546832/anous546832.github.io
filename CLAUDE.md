@@ -36,8 +36,11 @@ tout push sur `main` met le site en ligne en ~1 min.
   à chaque vidéo ; écouteurs liés à un AbortController (`_cpDestroy()` nettoie tout). Plein écran sur `.container`
   (garde l'encart « épisode suivant » visible). Téléphone : toucher = afficher, double-toucher gauche/droite = ±10 s.
 - Intégré par défaut (anciennes bêtas) : épisode suivant auto (5 s, `SV_AUTONEXT_SECONDS`, pas si `inactivityPoints`
-  non vide), minuteur de veille dans ⚙️ (survit au passage à l'épisode suivant, annulé par une vraie pause),
-  pastille « son coupé » quand muet ou volume 0 (clic → son remis, 10 % si le volume était à 0).
+  non vide), pastille « son coupé » quand muet ou volume 0 (clic → son remis, 10 % si le volume était à 0),
+  volume gardé par appareil.
+- Menu ⚙️ façon YouTube (page principale + sous-page) : minuteur de veille (survit au passage à l'épisode suivant,
+  annulé par une vraie pause), écran noir en pause (`#videoArea.sv-blackout-video` cache l'image ; bloc `.sv-blackout`
+  avec le repli Embedly), téléchargement (lien direct du mp4 : Streamable l'envoie en pièce jointe).
 - Branchements dans `loadVideo` : `svNativeLoad`, `svVideoLoaded()`, `svPlayerReady(player)` (puis les `beta*`).
 
 ## Contraintes du repli Embedly (iframe)
@@ -55,7 +58,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Stockage local (localStorage)
 `sv_res_v1` (reprise), `sv_wat_v1` (vus), `sv_time_v1` (timecodes), `sv_dev_chapters` (chapitres ajoutés en mode dev,
 **non synchronisés**), `sv_sync_id`, `sv_device_id`, `sv_doc_v4` / `sv_dirty_v4` (document de synchro),
-`sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur : `sleepMin`, par appareil).
+`sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `sleepMin`, `blackout`).
 
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.
@@ -73,10 +76,12 @@ Pour ajouter une bêta :
 1. ajouter une entrée dans `BETA_FEATURES` (`id`, `label`, `desc`, optionnel `select` pour un réglage, optionnel `onChange(on)`) ;
 2. dans le code : `if (betaOn('mon-id')) { ... }`, ou en CSS `body.beta-mon-id ...` ;
 3. pour réagir au lecteur : `betaPlayerReady(player)` est appelé dans `loadVideo` (événements play/pause/ended).
-Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `blackout-pause` (écran noir en pause : avec le
-lecteur StreamVault, cache seulement l'image via `#videoArea.beta-blackout-video` ; avec le repli Embedly, bloc noir).
+Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `overlay-mode` (🪟 header flottant sans logo, caché
+pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body.ov-side-open` au survol/toucher,
+`body.ov-pinned` quand ancrée avec 📌, réglage `betaOpt('overlay-mode','pinned')`).
 Devenues des fonctions du lecteur (ne plus les chercher dans beta.js) : lecteur intégré, lecteur personnalisé,
-épisode suivant auto, épisode suivant muet (supprimé), minuteur de veille, bouton « activer le son ».
+épisode suivant auto, épisode suivant muet (supprimé), minuteur de veille, bouton « activer le son », écran noir.
+La barre de recherche a été retirée (à refaire plus tard, en mieux).
 
 ## Vérifier ses changements
 - `node --check js/*.js` pour la syntaxe.
