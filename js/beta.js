@@ -50,6 +50,16 @@ const BETA_FEATURES = [
     desc: 'Lit le fichier vidéo de Streamable dans un lecteur du site, au lieu de l\'iframe Embedly. Le même lecteur sert pour tous les épisodes, comme sur YouTube : l\'épisode suivant peut démarrer avec le son (si le navigateur refuse, il démarre en muet). Si Streamable ne répond pas, retour automatique à l\'ancien lecteur. Prend effet à la prochaine vidéo ouverte.'
   },
   {
+    id: 'custom-controls',
+    label: '🎛️ Lecteur personnalisé',
+    desc: 'Avec « Lecteur intégré » : commandes aux couleurs de StreamVault (barre avec les chapitres, ±10 s, vitesse, plein écran). Téléphone : touche pour afficher les commandes, double-touche à gauche/droite pour reculer/avancer de 10 s. Clavier : Espace, ← →, F, M.',
+    onChange(on) {
+      if (typeof betaCustomControls !== 'function') return;
+      if (on && _nativeVideo && _nativeVideo.isConnected) betaCustomControls(_nativeVideo, document.getElementById('videoArea'));
+      if (!on) _cpDestroy();
+    }
+  },
+  {
     id: 'unmute-button',
     label: '🔊 Bouton « activer le son »',
     desc: 'Quand un épisode démarre tout seul en muet, affiche un gros bouton sur la vidéo pour remettre le son d\'un geste. Expérimental avec l\'ancien lecteur : le navigateur peut refuser.'
@@ -303,6 +313,7 @@ function betaNativeLoad(id, embedUrl) {
   const video = _nativeVideo, a = _nativeMakeAdapter(video);
   _nativeAdapter = a;
   video.pause(); video.muted = false;
+  if (typeof betaCustomControls === 'function') betaCustomControls(video, area); // bêta : commandes perso
 
   fetch('https://api.streamable.com/videos/' + encodeURIComponent(id))
     .then(r => r.ok ? r.json() : null)
@@ -325,6 +336,7 @@ function betaNativeLoad(id, embedUrl) {
 function _nativeFallback(a, embedUrl, err) {
   console.warn('[beta native-player] retour à Embedly :', err);
   a._dispose();
+  if (typeof _cpDestroy === 'function') _cpDestroy();
   if (_nativeVideo) { _nativeVideo.pause(); _nativeVideo.removeAttribute('src'); }
   _nativeVideo = null; _nativeAdapter = null;
   document.getElementById('videoArea').innerHTML =
@@ -354,6 +366,7 @@ function betaVideoLoaded() {
   _isPaused = false; clearTimeout(_pauseTimer); clearTimeout(_blackTimer);
   _autoNextCancel();
   _unmuteHide();
+  if (typeof _cpCleanupIfDetached === 'function') _cpCleanupIfDetached();
   _autoPlayThis = _autoNextLaunching; // vidéo lancée par le compte à rebours → démarrer la lecture
 }
 function betaPlayerReady(p) {
