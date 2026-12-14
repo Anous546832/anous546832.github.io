@@ -324,6 +324,7 @@ function _cpBuild(video, area) {
   $('.cp-full').addEventListener('click', () => { toggleFs(); show(); }, sig);
   $('.cp-gear').addEventListener('click', () => setMenu(!st.menuOpen), sig);
   $('.cp-go-sleep').addEventListener('click', () => { setPage('sleep'); show(); }, sig);
+    if (x >= 0.35 && x <= 0.65) { st.lastTap = 0; toggle(); show(); return; } // milieu : lecture / pause
   $('.cp-go-main').addEventListener('click', () => { setPage('main'); show(); }, sig);
   root.querySelectorAll('.cp-opt').forEach(c => c.addEventListener('click', () => {
     _svSetSetting('sleepMin', Number(c.dataset.min) || 0);
