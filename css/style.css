@@ -1455,6 +1455,11 @@ body.ov-idle #svVersion { opacity:0; }
 }
 /* Téléphone : « Épisode suivant → » devient une simple flèche */
 @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
-  #headerNextBtn { font-size:0 !important; width:40px; min-width:40px; padding:0 !important; text-align:center; }
-  #headerNextBtn::after { content:'→'; font-size:18px; line-height:1; }
+  #headerNextBtn { font-size:0 !important; width:30px; min-width:30px; height:30px; padding:0 !important; display:inline-flex !important; align-items:center; justify-content:center; }
+  #headerNextBtn[style*="none"] { display:none !important; }
+  #headerNextBtn::after { content:'→'; font-size:17px; line-height:1; }
+}
+/* À l'horizontale : flèche et menu carrés, à la même taille */
+@media (orientation: landscape) and (max-height: 500px) {
+  #headerNextBtn, #menuBtn { width:32px; min-width:32px; height:32px; padding:0 !important; }
 }
