@@ -75,6 +75,8 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
   (`_absorbNativeChanges()`) avant `_project()`, sinon elles sont perdues entre appareils.
 - Bugs déjà corrigés à ne pas réintroduire : tampon `_tcBuf` obsolète qui écrase, timecodes non absorbés,
   règle de conflit sur la reprise, course au démarrage, push/flush qui écrase à l'aveugle.
+- `loadVideo(v, ch, restoring)` : la restauration au démarrage (`restoring=true`) n'écrit pas la reprise ; toute
+  ouverture par l'utilisateur met à jour `time` (c'est elle qui choisit la série rouverte à l'actualisation).
 - Après toute modif de synchro : tester avec deux "appareils" simulés (PC → téléphone et inverse).
 
 ## Système de bêta (`js/beta.js`)
