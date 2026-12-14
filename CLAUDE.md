@@ -81,8 +81,8 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 
 ## Système de bêta (`js/beta.js`)
 Interrupteurs **par appareil** (non synchronisés), dans Mode développeur → 🧪 Fonctionnalités bêta
-(interrupteur général + une case par fonctionnalité ; l'interrupteur général est allumé par défaut sur un appareil sans
-`sv_beta_v1`, voir `_betaDefaults`).
+(interrupteur général + une case par fonctionnalité ; l'interrupteur général est rallumé une fois sur chaque appareil
+quand `BETA_DEFAULTS_V` augmente, puis le choix manuel est respecté, voir `_betaDefaults`).
 Pour ajouter une bêta :
 1. ajouter une entrée dans `BETA_FEATURES` (`id`, `label`, `desc`, optionnel `select` pour un réglage, optionnel `onChange(on)`,
    optionnel `def: true` = cochée par défaut tant que la case n'a jamais été changée) ;
