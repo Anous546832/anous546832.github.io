@@ -40,6 +40,9 @@ tout push sur `main` met le site en ligne en ~1 min.
   volume gardé par appareil.
 - Aperçu au survol de la barre : 2e `<video>` muette dans `.cp-tip` (chargée au survol seulement, une recherche
   à la fois). Coût réseau : quelques Mo par position survolée.
+- Bouton PiP (caché si `pictureInPictureEnabled` est faux, ex. Firefox ; `webkitSetPresentationMode` sur iPhone).
+  ⚙️ « Envoyer sur un appareil » : `video.remote.prompt()` (Chromecast, Chrome/Edge, exige un vrai clic) ou
+  `webkitShowPlaybackTargetPicker()` (AirPlay, Safari). La `<video>` reste la télécommande.
 - Menu ⚙️ façon YouTube (page principale + sous-page) : minuteur de veille (survit au passage à l'épisode suivant,
   annulé par une vraie pause), écran noir en pause (`#videoArea.sv-blackout-video` cache l'image ; bloc `.sv-blackout`
   avec le repli Embedly), téléchargement (lien direct du mp4 : Streamable l'envoie en pièce jointe).
