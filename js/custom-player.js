@@ -30,6 +30,7 @@ function _cpDestroy() {
   clearTimeout(_cp.hideTimer);
   _cp.root.remove();
   if (_cp.video.isConnected) _cp.video.controls = true;
+  if (_cp.video.parentElement) _cp.video.parentElement.classList.remove('beta-blackout-video'); // jamais d'image cachée sans commandes
   _cp = null;
 }
 // Appelé après chaque loadVideo : si l'iframe Embedly a remplacé le lecteur, on nettoie

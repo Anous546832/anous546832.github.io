@@ -1416,3 +1416,5 @@ header {
 .container:fullscreen { background:#000; }
 .container:fullscreen .sidebar { display:none; }
 .container:-webkit-full-screen .sidebar { display:none; }
+/* Écran noir + lecteur personnalisé : seule l'image disparaît, le lecteur garde sa forme */
+.video-area.beta-blackout-video video { opacity:0; }

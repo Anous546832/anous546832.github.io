@@ -55,8 +55,10 @@ const BETA_FEATURES = [
     desc: 'Avec « Lecteur intégré » : commandes aux couleurs de StreamVault (barre avec les chapitres, ±10 s, vitesse, plein écran). Téléphone : touche pour afficher les commandes, double-touche à gauche/droite pour reculer/avancer de 10 s. Clavier : Espace, ← →, F, M.',
     onChange(on) {
       if (typeof betaCustomControls !== 'function') return;
+      const wasBlack = _isPaused && betaOn('blackout-pause');
       if (on && _nativeVideo && _nativeVideo.isConnected) betaCustomControls(_nativeVideo, document.getElementById('videoArea'));
       if (!on) _cpDestroy();
+      if (wasBlack) { _blackoutHide(); _blackoutShow(); } // garde l'écran noir, sous la bonne forme
     }
   },
   {
@@ -199,7 +201,10 @@ function _sleepUpdate() {
 function _blackoutShow() {
   if (!betaOn('blackout-pause')) return;
   const area = document.getElementById('videoArea');
-  if (!area || area.querySelector('.beta-blackout')) return;
+  if (!area) return;
+  // Lecteur personnalisé : on cache seulement l'image (fond noir), les commandes restent utilisables
+  if (typeof _cp !== 'undefined' && _cp && _cp.root.isConnected) { area.classList.add('beta-blackout-video'); return; }
+  if (area.querySelector('.beta-blackout')) return;
   const d = document.createElement('div');
   d.className = 'beta-blackout';
   d.innerHTML = '<span>⏸</span>';
@@ -209,6 +214,7 @@ function _blackoutShow() {
 function _blackoutHide() {
   clearTimeout(_blackTimer);
   document.querySelectorAll('.beta-blackout').forEach(e => e.remove());
+  document.getElementById('videoArea')?.classList.remove('beta-blackout-video');
 }
 
 // ─── Runtime : épisode suivant automatique ───────────────────────────────────
@@ -366,6 +372,7 @@ function betaVideoLoaded() {
   _isPaused = false; clearTimeout(_pauseTimer); clearTimeout(_blackTimer);
   _autoNextCancel();
   _unmuteHide();
+  _blackoutHide(); // nouvelle vidéo : on repart image visible
   if (typeof _cpCleanupIfDetached === 'function') _cpCleanupIfDetached();
   _autoPlayThis = _autoNextLaunching; // vidéo lancée par le compte à rebours → démarrer la lecture
 }
