@@ -38,17 +38,24 @@ function _betaLoad() {
         _betaState.master = !!s.master;
         _betaState.flags = (s.flags && typeof s.flags === 'object') ? s.flags : {};
         _betaState.opts = (s.opts && typeof s.opts === 'object') ? s.opts : {};
+        _betaState.dv = Number(s.dv) || 0;
       }
     }
   } catch (e) {
     _betaState = { master: false, flags: {}, opts: {} };
   }
-  _betaDefaults(localStorage.getItem(BETA_KEY) === null);
+  _betaDefaults();
 }
-// Réglages par défaut : interrupteur général allumé sur un appareil qui n'a jamais touché aux bêtas,
-// et bêtas "def: true" cochées tant que leur case n'a jamais été changée à la main (flag absent).
-function _betaDefaults(fresh) {
-  if (fresh) _betaState.master = true;
+// Réglages par défaut. Quand BETA_DEFAULTS_V augmente, l'interrupteur général est rallumé une fois sur
+// chaque appareil (même s'il avait été coupé à la main) ; ensuite le choix de l'utilisateur est respecté.
+// Les bêtas "def: true" sont cochées tant que leur case n'a jamais été changée à la main (flag absent).
+const BETA_DEFAULTS_V = 2;
+function _betaDefaults() {
+  if (_betaState.dv !== BETA_DEFAULTS_V) {
+    _betaState.master = true;
+    _betaState.dv = BETA_DEFAULTS_V;
+    _betaSave();
+  }
   BETA_FEATURES.forEach(f => { if (f.def && _betaState.flags[f.id] === undefined) _betaState.flags[f.id] = true; });
 }
 function _betaSave() {
@@ -92,7 +99,7 @@ function setBetaOpt(id, key, val) {
   _betaSave();
 }
 function resetBeta() {
-  _betaState = { master: false, flags: {}, opts: {} };
+  _betaState = { master: false, flags: {}, opts: {}, dv: BETA_DEFAULTS_V };
   _betaSave();
   _betaApplyAll();
   renderBetaPanel();
