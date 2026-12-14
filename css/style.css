@@ -1387,3 +1387,39 @@ header {
 .cp-switch::after { content:''; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform var(--transition); }
 .cp-toggle-black.on .cp-switch { background:var(--red); }
 .cp-toggle-black.on .cp-switch::after { transform:translateX(14px); }
+
+/* ═══════════════════════════════════════════
+   BÊTA : MODE OVERLAY
+═══════════════════════════════════════════ */
+.ov-edge, .ov-pin { display:none; }
+/* Header : boutons flottants par-dessus la vidéo, sans logo */
+body.beta-overlay-mode header { position:fixed; top:0; left:0; right:0; z-index:1000; background:linear-gradient(to bottom, rgba(0,0,0,0.75), rgba(0,0,0,0)); border-bottom:none; backdrop-filter:none; -webkit-backdrop-filter:none; pointer-events:none; transition:opacity 0.3s ease, left 0.25s ease; }
+body.beta-overlay-mode header::before { display:none; }
+body.beta-overlay-mode .logo, body.beta-overlay-mode #cinemaBtnHeader { display:none; }
+body.beta-overlay-mode .header-center { pointer-events:none; }
+body.beta-overlay-mode #chapterDisplay, body.beta-overlay-mode .chapter-dropdown, body.beta-overlay-mode .header-actions { pointer-events:auto; }
+body.beta-overlay-mode #chapterDisplay, body.beta-overlay-mode .header-actions .btn-ghost { background:rgba(10,10,12,0.72); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+body.beta-overlay-mode.ov-idle header { opacity:0; }
+body.beta-overlay-mode.ov-idle header * { pointer-events:none; }
+body.beta-overlay-mode .cp-soundpill { top:calc(var(--header-h) + 10px); }
+/* Liste : repliée sur le bord gauche, ouverte au survol, ou ancrée (📌) */
+body.beta-overlay-mode .sidebar { position:fixed; top:0; left:0; bottom:0; z-index:1100; width:var(--sidebar-w); min-width:var(--sidebar-w); max-width:85vw; opacity:1; border-right:1px solid var(--border); background:rgba(15,15,20,0.97); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 0 40px rgba(0,0,0,0.6); transform:translateX(-100%); transition:transform 0.25s ease; }
+body.beta-overlay-mode.ov-side-open .sidebar, body.beta-overlay-mode.ov-pinned .sidebar { transform:none; }
+body.beta-overlay-mode.ov-pinned .sidebar { position:relative; z-index:auto; box-shadow:none; background:var(--bg2); }
+body.beta-overlay-mode.ov-pinned header { left:var(--sidebar-w); }
+body.beta-overlay-mode .breadcrumb { padding-right:46px; }
+body.beta-overlay-mode .ov-pin { display:block; position:absolute; top:8px; right:8px; z-index:2; background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:4px 7px; font-size:12px; line-height:1; cursor:pointer; opacity:0.55; filter:grayscale(1); transition:all var(--transition); }
+body.beta-overlay-mode .ov-pin:hover { opacity:1; }
+body.beta-overlay-mode .ov-pin.on { opacity:1; filter:none; border-color:var(--red); }
+body.beta-overlay-mode .ov-edge { display:flex; align-items:center; position:fixed; left:0; top:0; bottom:0; width:16px; z-index:1050; cursor:pointer; }
+body.beta-overlay-mode .ov-edge span { display:flex; align-items:center; justify-content:center; width:12px; height:56px; border-radius:0 6px 6px 0; background:rgba(255,255,255,0.22); color:rgba(255,255,255,0.8); font-size:12px; transition:all var(--transition); }
+body.beta-overlay-mode .ov-edge:hover span { width:16px; background:var(--red); color:#fff; }
+body.beta-overlay-mode.ov-idle .ov-edge span { opacity:0; }
+body.beta-overlay-mode.ov-side-open .ov-edge, body.beta-overlay-mode.ov-pinned .ov-edge { display:none; }
+@media (max-width: 768px) {
+  body.beta-overlay-mode .sidebar { width:min(320px, 85vw); min-width:0; }
+  /* sur téléphone, même ancrée, la liste reste par-dessus (sinon elle cacherait toute la vidéo) */
+  body.beta-overlay-mode.ov-pinned .sidebar { position:fixed; z-index:1100; box-shadow:0 0 40px rgba(0,0,0,0.6); }
+  body.beta-overlay-mode.ov-pinned header { left:0; }
+  body.beta-overlay-mode .ov-edge { width:20px; }
+}

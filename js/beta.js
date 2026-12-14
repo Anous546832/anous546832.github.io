@@ -16,6 +16,12 @@ const BETA_FEATURES = [
     id: 'real-time-grab',
     label: '⏱️ Position réelle du lecteur',
     desc: 'Le bouton ⏱️ lit la position exacte dans la vidéo, pas la dernière valeur sauvegardée.'
+  },
+  {
+    id: 'overlay-mode',
+    label: '🪟 Mode overlay',
+    desc: 'La vidéo prend tout l\'écran : les boutons flottent par-dessus et se cachent pendant la lecture. La liste se replie sur le bord gauche (approche la souris ou touche le bord pour l\'ouvrir, 📌 pour l\'ancrer).',
+    onChange(on) { _ovSetup(on); }
   }
 ];
 
@@ -111,8 +117,111 @@ function renderBetaPanel() {
 }
 
 // Appelés par player.js (loadVideo) : branchements pour les bêtas qui réagissent au lecteur
-function betaVideoLoaded() {}
-function betaPlayerReady(p) {}
+function betaVideoLoaded() {
+  _ovPlaying = false;
+  if (_ovOn && !_ovPinned()) _ovSetSide(false); // vidéo choisie : la liste se replie
+  _ovWake();
+}
+function betaPlayerReady(p) {
+  p.on('play', () => { _ovPlaying = true; _ovWake(); });
+  p.on('pause', () => { _ovPlaying = false; _ovWake(); });
+  p.on('ended', () => { _ovPlaying = false; _ovWake(); });
+}
 
 _betaLoad();
 document.addEventListener('DOMContentLoaded', () => { _betaApplyAll(); renderBetaPanel(); });
+
+// ─── Bêta « mode overlay » ───────────────────────────────────────────────────
+// La vidéo occupe tout l'écran. Le header (sans logo) flotte par-dessus et se cache
+// avec les commandes du lecteur. La liste de gauche se replie sur le bord : elle
+// s'ouvre au survol du bord (ou au toucher sur téléphone) et se referme en sortant,
+// sauf si elle est ancrée avec 📌 (réglage gardé sur l'appareil).
+let _ovOn = false, _ovPlaying = false, _ovIdleTimer = null, _ovCloseTimer = null, _ovAc = null;
+
+function _ovPinned() { return !!betaOpt('overlay-mode', 'pinned'); }
+function _ovSetSide(open) {
+  clearTimeout(_ovCloseTimer);
+  document.body.classList.toggle('ov-side-open', !!open);
+}
+function _ovTogglePin(e) {
+  if (e) e.stopPropagation();
+  const pin = !_ovPinned();
+  setBetaOpt('overlay-mode', 'pinned', pin ? 1 : 0);
+  document.body.classList.toggle('ov-pinned', pin);
+  if (!pin) _ovSetSide(false);
+  _ovRenderPin();
+}
+function _ovRenderPin() {
+  const b = document.getElementById('ovPin');
+  if (!b) return;
+  const pin = _ovPinned();
+  b.classList.toggle('on', pin);
+  b.title = pin ? 'Désancrer la liste (elle se repliera sur le bord)' : 'Ancrer la liste (elle reste ouverte)';
+  b.setAttribute('aria-pressed', String(pin));
+}
+// Boutons flottants : visibles au moindre mouvement, cachés après 2,5 s de lecture sans bouger
+function _ovWake() {
+  if (!_ovOn) return;
+  document.body.classList.remove('ov-idle');
+  clearTimeout(_ovIdleTimer);
+  _ovIdleTimer = setTimeout(_ovMaybeIdle, 2500);
+}
+function _ovMaybeIdle() {
+  const playing = (typeof _cp !== 'undefined' && _cp && _cp.root.isConnected) ? !_cp.video.paused : _ovPlaying;
+  const busy = document.querySelector('header:hover, #chapterDropdown.active, #appMenu.active')
+    || document.body.classList.contains('ov-side-open')
+    || (typeof _cp !== 'undefined' && _cp && _cp.menuOpen);
+  if (playing && !busy) document.body.classList.add('ov-idle');
+  else _ovWake();
+}
+
+function _ovSetup(on) {
+  _ovOn = on;
+  if (_ovAc) { _ovAc.abort(); _ovAc = null; }
+  clearTimeout(_ovIdleTimer); clearTimeout(_ovCloseTimer);
+  document.getElementById('ovEdge')?.remove();
+  document.getElementById('ovPin')?.remove();
+  document.body.classList.remove('ov-idle', 'ov-side-open', 'ov-pinned');
+  if (!on) return;
+
+  const list = document.getElementById('list');
+  if (!list) return;
+  _ovAc = new AbortController();
+  const sig = { signal: _ovAc.signal };
+  document.body.classList.toggle('ov-pinned', _ovPinned());
+
+  // Bord gauche : zone de survol + poignée visible
+  const edge = document.createElement('div');
+  edge.id = 'ovEdge';
+  edge.className = 'ov-edge';
+  edge.innerHTML = '<span>›</span>';
+  edge.title = 'Ouvrir la liste';
+  document.body.appendChild(edge);
+  edge.addEventListener('mouseenter', () => _ovSetSide(true), sig);
+  edge.addEventListener('click', () => _ovSetSide(true), sig);
+
+  // Bouton 📌 en haut de la liste
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.id = 'ovPin';
+  pin.className = 'ov-pin';
+  pin.textContent = '📌';
+  pin.addEventListener('click', _ovTogglePin, sig);
+  list.insertBefore(pin, list.firstChild);
+  _ovRenderPin();
+
+  // La liste se referme quand la souris en sort (petit délai pour ne pas clignoter)
+  list.addEventListener('mouseenter', () => clearTimeout(_ovCloseTimer), sig);
+  list.addEventListener('mouseleave', () => {
+    if (_ovPinned()) return;
+    clearTimeout(_ovCloseTimer);
+    _ovCloseTimer = setTimeout(() => _ovSetSide(false), 300);
+  }, sig);
+  // Téléphone / clic ailleurs : toucher en dehors de la liste la referme
+  document.addEventListener('pointerdown', (e) => {
+    if (_ovPinned() || !document.body.classList.contains('ov-side-open')) return;
+    if (!list.contains(e.target) && !edge.contains(e.target)) _ovSetSide(false);
+  }, sig);
+  ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => document.addEventListener(ev, _ovWake, { passive: true, signal: _ovAc.signal }));
+  _ovWake();
+}
