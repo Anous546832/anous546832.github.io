@@ -1,9 +1,27 @@
-// ─── Bêta : lecteur personnalisé (commandes StreamVault) ─────────────────────
-// Ne marche qu'avec le lecteur intégré (beta.js → betaNativeLoad), qui donne une vraie <video>.
-// Reconstruit à chaque vidéo : loadVideo vide #videoArea (sauf la <video>) à chaque changement.
-// Tous les écouteurs passent par un AbortController → _cpDestroy() les retire d'un coup.
+// ─── Lecteur StreamVault ─────────────────────────────────────────────────────
+// Lecteur par défaut du site (ancienne bêta « lecteur intégré » + « lecteur personnalisé ») :
+//  • svNativeLoad : lit le mp4 de Streamable dans une <video> du site, réutilisée d'un épisode à l'autre
+//    (c'est ce qui permet la lecture auto avec le son). Repli sur l'iframe Embedly si Streamable ne répond pas.
+//  • _cpBuild : commandes maison (barre + chapitres, ±10 s, volume, vitesse, ⚙️ réglages, plein écran),
+//    reconstruites à chaque vidéo (loadVideo vide #videoArea sauf la <video>).
+//    Tous les écouteurs passent par un AbortController → _cpDestroy() les retire d'un coup.
+//  • Épisode suivant automatique (5 s), minuteur de veille (⚙️), pastille « son coupé ».
+// Réglages par appareil : localStorage sv_player_v1 ({ sleepMin }).
 
-let _cp = null; // { root, ac, video, hideTimer, dragging, dragT, overBar, lastTap }
+let _cp = null; // { root, ac, video, hideTimer, dragging, dragT, overBar, lastTap, menuOpen }
+
+const SV_PLAYER_KEY = 'sv_player_v1';
+const SV_AUTONEXT_SECONDS = 5;
+const SV_SLEEP_CHOICES = [[0, 'Désactivé'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 h'], [90, '1 h 30'], [120, '2 h']];
+
+function _svSettings() {
+  try { const s = JSON.parse(localStorage.getItem(SV_PLAYER_KEY) || '{}'); return (s && typeof s === 'object') ? s : {}; }
+  catch (e) { return {}; }
+}
+function _svSetSetting(key, val) {
+  const s = _svSettings(); s[key] = val;
+  try { localStorage.setItem(SV_PLAYER_KEY, JSON.stringify(s)); } catch (e) {}
+}
 
 const _CP_SVG = {
   play:  '<path d="M8 5v14l11-7z"/>',
@@ -13,7 +31,8 @@ const _CP_SVG = {
   vol:   '<path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>',
   mute:  '<path d="M4 9v6h4l5 4V5L8 9H4zm13.5 3 2.5-2.5-1-1-2.5 2.5-2.5-2.5-1 1 2.5 2.5-2.5 2.5 1 1 2.5-2.5 2.5 2.5 1-1z"/>',
   full:  '<path d="M4 9V4h5v2H6v3H4zm10-5h6v5h-2V6h-4V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z"/>',
-  exit:  '<path d="M7 4h2v5H4V7h3V4zm8 0h2v3h3v2h-5V4zM4 15h5v5H7v-3H4v-2zm11 0h5v2h-3v3h-2v-5z"/>'
+  exit:  '<path d="M7 4h2v5H4V7h3V4zm8 0h2v3h3v2h-5V4zM4 15h5v5H7v-3H4v-2zm11 0h5v2h-3v3h-2v-5z"/>',
+  gear:  '<path fill-rule="evenodd" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L14.9 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>'
 };
 const _CP_RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
 
@@ -36,10 +55,9 @@ function _cpDestroy() {
 // Appelé après chaque loadVideo : si l'iframe Embedly a remplacé le lecteur, on nettoie
 function _cpCleanupIfDetached() { if (_cp && !_cp.root.isConnected) _cpDestroy(); }
 
-function betaCustomControls(video, area) {
+function _cpBuild(video, area) {
   _cpDestroy();
   if (!video || !area) return;
-  if (!betaOn('custom-controls')) { video.controls = true; return; }
   video.controls = false;
 
   const ac = new AbortController(), sig = { signal: ac.signal };
@@ -50,6 +68,12 @@ function betaCustomControls(video, area) {
     <button type="button" class="cp-big" aria-label="Lecture">${_cpIcon('play')}</button>
     <div class="cp-spinner"></div>
     <div class="cp-hint left"></div><div class="cp-hint right"></div>
+    <button type="button" class="cp-soundpill">🔇 Son coupé · toucher pour l'activer</button>
+    <div class="cp-menu" role="dialog" aria-label="Réglages du lecteur">
+      <div class="cp-menu-title">😴 Minuteur de veille</div>
+      <div class="cp-menu-sub">Met la vidéo en pause après ce temps de lecture (s'annule si tu mets en pause).</div>
+      <div class="cp-chips">${SV_SLEEP_CHOICES.map(([m, t]) => `<button type="button" class="cp-chip" data-min="${m}">${t}</button>`).join('')}</div>
+    </div>
     <div class="cp-bottom">
       <div class="cp-bar">
         <div class="cp-track"><div class="cp-buf"></div><div class="cp-fill"></div></div>
@@ -64,14 +88,16 @@ function betaCustomControls(video, area) {
           <input class="cp-volr" type="range" min="0" max="1" step="0.05" aria-label="Volume">
         </div>
         <div class="cp-time"></div>
+        <div class="cp-sleep" title="Minuteur de veille"></div>
         <div class="cp-spacer"></div>
         <button type="button" class="cp-btn cp-speed" aria-label="Vitesse de lecture"></button>
+        <button type="button" class="cp-btn cp-gear" aria-label="Réglages">${_cpIcon('gear')}</button>
         <button type="button" class="cp-btn cp-full" aria-label="Plein écran"></button>
       </div>
     </div>`;
   area.appendChild(root);
   const $ = s => root.querySelector(s);
-  const st = { root, ac, video, hideTimer: null, dragging: false, dragT: 0, overBar: false, lastTap: 0 };
+  const st = { root, ac, video, hideTimer: null, dragging: false, dragT: 0, overBar: false, lastTap: 0, menuOpen: false };
   _cp = st;
 
   const dur  = () => (isFinite(video.duration) ? video.duration : 0);
@@ -79,7 +105,7 @@ function betaCustomControls(video, area) {
 
   // ── Affichage des commandes ──
   function hide() {
-    if (video.paused || st.dragging || st.overBar) return;
+    if (video.paused || st.dragging || st.overBar || st.menuOpen) return;
     root.classList.remove('show'); root.classList.add('hide-cursor');
   }
   function show() {
@@ -103,6 +129,18 @@ function betaCustomControls(video, area) {
   function toggleMute() {
     if (video.muted || video.volume === 0) { video.muted = false; if (video.volume === 0) video.volume = 1; }
     else video.muted = true;
+  }
+  // Pastille « son coupé » : visible tant que le son est coupé ou à 0
+  function soundPill() { root.classList.toggle('is-muted', video.muted || video.volume === 0); }
+  // ── Menu ⚙️ ──
+  function renderMenu() {
+    const cur = Number(_svSettings().sleepMin) || 0;
+    root.querySelectorAll('.cp-chip').forEach(c => c.classList.toggle('on', Number(c.dataset.min) === cur));
+  }
+  function setMenu(open) {
+    st.menuOpen = open; root.classList.toggle('menu-open', open);
+    if (open) renderMenu();
+    show();
   }
   function toggleFs() {
     if (isFs()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) ex.call(document); return; }
@@ -197,6 +235,7 @@ function betaCustomControls(video, area) {
   let lastType = 'mouse';
   layer.addEventListener('pointerup', e => {
     lastType = e.pointerType;
+    if (st.menuOpen) { setMenu(false); return; } // un toucher à côté ferme le menu ⚙️
     if (e.pointerType === 'mouse') { if (e.button === 0) { toggle(); show(); } return; }
     const now = Date.now(), r = layer.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
     if (now - st.lastTap < 300 && (x < 0.35 || x > 0.65)) { st.lastTap = 0; skip(x < 0.35 ? -10 : 10); return; }
@@ -221,6 +260,18 @@ function betaCustomControls(video, area) {
     show();
   }, sig);
   $('.cp-full').addEventListener('click', () => { toggleFs(); show(); }, sig);
+  $('.cp-gear').addEventListener('click', () => setMenu(!st.menuOpen), sig);
+  root.querySelectorAll('.cp-chip').forEach(c => c.addEventListener('click', () => {
+    _svSetSetting('sleepMin', Number(c.dataset.min) || 0);
+    _sleepDisarm();
+    if (!video.paused) _sleepArm(); // pris en compte tout de suite si la vidéo tourne
+    renderMenu(); show();
+  }, sig));
+  $('.cp-soundpill').addEventListener('click', () => {
+    if (video.volume === 0) video.volume = 0.1; // son à 0 → on remet 10 %
+    video.muted = false;
+    show();
+  }, sig);
 
   // ── Clavier (pas quand on tape dans un champ) ──
   document.addEventListener('keydown', e => {
@@ -237,10 +288,7 @@ function betaCustomControls(video, area) {
 
   // ── Événements de la vidéo ──
   ['play', 'pause', 'ended', 'ratechange'].forEach(ev => video.addEventListener(ev, () => { syncState(); show(); }, sig));
-  video.addEventListener('volumechange', () => {
-    syncState();
-    if (!video.muted && typeof _unmuteHide === 'function') _unmuteHide(); // le son est revenu : plus besoin du bouton
-  }, sig);
+  video.addEventListener('volumechange', () => { syncState(); soundPill(); }, sig);
   video.addEventListener('timeupdate', render, sig);
   video.addEventListener('progress', render, sig);
   ['loadedmetadata', 'durationchange'].forEach(ev => video.addEventListener(ev, () => { marks(); render(); }, sig));
@@ -250,5 +298,213 @@ function betaCustomControls(video, area) {
   document.addEventListener('webkitfullscreenchange', syncState, sig);
 
   if (video.readyState >= 1) { marks(); if (video.readyState >= 3) root.classList.remove('is-loading'); }
-  syncState(); render();
+  syncState(); render(); soundPill(); _sleepUpdate();
+}
+
+// ─── Chargement : <video> réutilisée d'un épisode à l'autre ──────────────────
+// Imite l'API playerjs utilisée par le site (on/play/pause/setCurrentTime/getCurrentTime…).
+// Garder LE MÊME élément <video> est ce qui permet la lecture auto avec le son :
+// le navigateur le considère déjà autorisé après le premier clic.
+let _nativeVideo = null, _nativeAdapter = null;
+
+function _nativeMakeAdapter(video) {
+  const h = {}, bound = [];
+  const a = {
+    _native: true, _h: h, _dead: false, _ready: false,
+    on(ev, f) {
+      (h[ev] ||= []).push(f);
+      if (ev === 'ready') return;
+      const fn = ev === 'timeupdate'
+        ? () => f({ seconds: video.currentTime, duration: video.duration })
+        : () => f();
+      video.addEventListener(ev, fn);
+      bound.push([ev, fn]);
+    },
+    off() {},
+    _emitReady() {
+      if (a._dead || a._ready) return;
+      a._ready = true;
+      (h.ready || []).forEach(f => { try { f(); } catch (e) { console.error('[lecteur]', e); } });
+    },
+    _dispose() { a._dead = true; bound.forEach(([e, fn]) => video.removeEventListener(e, fn)); bound.length = 0; },
+    play() { const r = video.play(); if (r && r.catch) { r.catch(() => {}); return r; } return Promise.resolve(); },
+    pause() { video.pause(); },
+    setCurrentTime(t) { try { video.currentTime = t; } catch (e) {} },
+    getCurrentTime(cb) { if (cb) cb(video.currentTime); return video.currentTime; },
+    getPaused(cb) { if (cb) cb(video.paused); return video.paused; },
+    getDuration(cb) { if (cb) cb(video.duration); return video.duration; },
+    setLoop(v) { video.loop = !!v; },
+    mute() { video.muted = true; },
+    unmute() { video.muted = false; },
+    getMuted(cb) { if (cb) cb(video.muted); return video.muted; },
+    supports() { return true; }
+  };
+  return a;
+}
+
+// Appelé par loadVideo. Renvoie tout de suite un objet "player" ; le fichier est demandé
+// à l'API publique de Streamable (le lien expire, on le redemande à chaque fois).
+function svNativeLoad(id, embedUrl) {
+  const area = document.getElementById('videoArea');
+  if (!_nativeVideo || !area.contains(_nativeVideo)) {
+    area.innerHTML = '';
+    const vid = document.createElement('video');
+    vid.id = 'main-player';
+    vid.preload = 'auto';
+    vid.playsInline = true; vid.setAttribute('playsinline', '');
+    area.appendChild(vid);
+    _nativeVideo = vid;
+  } else {
+    [...area.children].forEach(c => { if (c !== _nativeVideo) c.remove(); });
+  }
+  if (_nativeAdapter) _nativeAdapter._dispose();
+  const video = _nativeVideo, a = _nativeMakeAdapter(video);
+  _nativeAdapter = a;
+  _svLoading = true;
+  video.pause(); video.muted = false;
+  _cpBuild(video, area);
+
+  fetch('https://api.streamable.com/videos/' + encodeURIComponent(id))
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      const f = j && j.files;
+      let src = f && ((f.mp4 && f.mp4.url) || (f['mp4-mobile'] && f['mp4-mobile'].url));
+      if (!src) throw new Error('pas de fichier mp4');
+      if (a._dead) return;
+      if (src.startsWith('//')) src = 'https:' + src;
+      video.addEventListener('loadedmetadata', () => { if (!a._dead) _svLoading = false; a._emitReady(); }, { once: true });
+      video.addEventListener('error', () => { if (!a._ready && !a._dead) _nativeFallback(a, embedUrl, 'fichier illisible'); }, { once: true });
+      video.src = src;
+      video.load();
+    })
+    .catch(err => { if (!a._dead) _nativeFallback(a, embedUrl, err); });
+  return a;
+}
+
+// Repli : on remet l'iframe Embedly et on lui transfère les handlers 'ready' déjà branchés par loadVideo
+function _nativeFallback(a, embedUrl, err) {
+  console.warn('[lecteur] retour à Embedly :', err);
+  a._dispose();
+  _cpDestroy();
+  _svLoading = false;
+  if (_nativeVideo) { _nativeVideo.pause(); _nativeVideo.removeAttribute('src'); }
+  _nativeVideo = null; _nativeAdapter = null;
+  document.getElementById('videoArea').innerHTML =
+    `<iframe id="main-player" src="${embedUrl}" allow="autoplay; fullscreen" allowfullscreen scrolling="no"></iframe>`;
+  const real = new playerjs.Player(document.getElementById('main-player'));
+  player = real;
+  (a._h.ready || []).forEach(f => real.on('ready', f));
+}
+
+// ─── Minuteur de veille (réglé dans ⚙️) ──────────────────────────────────────
+// Démarre à la lecture ; une vraie pause (> 1,5 s) l'annule. Il survit au passage
+// à l'épisode suivant (fin d'épisode et chargement ne comptent pas comme une pause).
+let _sleepDeadline = 0, _sleepTick = null, _svPaused = false, _svEnded = false, _svLoading = false, _svPauseTimer = null;
+
+function _sleepArm() {
+  const min = Number(_svSettings().sleepMin) || 0;
+  if (_sleepDeadline || !min) return;
+  _sleepDeadline = Date.now() + min * 60000;
+  _sleepTick = setInterval(_sleepUpdate, 1000);
+  _sleepUpdate();
+}
+function _sleepDisarm() {
+  _sleepDeadline = 0;
+  if (_sleepTick) { clearInterval(_sleepTick); _sleepTick = null; }
+  _sleepUpdate();
+}
+function _sleepUpdate() {
+  const el = _cp && _cp.root.querySelector('.cp-sleep');
+  if (!_sleepDeadline) { if (el) el.textContent = ''; return; }
+  const left = _sleepDeadline - Date.now();
+  if (left <= 0) {
+    _sleepDisarm();
+    try { if (player) player.pause(); } catch (e) {}
+    return;
+  }
+  if (el) el.textContent = '😴 ' + Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
+}
+
+// ─── Épisode suivant automatique (5 s) ───────────────────────────────────────
+// Le compte à rebours s'affiche dans l'encart "ÉPISODE SUIVANT" (#nextOverlay) ;
+// le fermer (✕), cliquer sur Annuler ou changer de vidéo l'arrête.
+// Ne se déclenche pas s'il y a des moments d'inactivité (garde le choix « Reprendre au point… »).
+let _autoNextTick = null, _autoNextLeft = 0, _autoNextLaunching = false, _autoPlayThis = false;
+
+function _autoNextCancel() {
+  if (_autoNextTick) { clearInterval(_autoNextTick); _autoNextTick = null; }
+  document.getElementById('svAutoNext')?.remove();
+}
+function _autoNextStart() {
+  _autoNextCancel();
+  if (typeof inactivityPoints !== 'undefined' && inactivityPoints.length) return;
+  const next = typeof getNextChapterOrVideo === 'function' ? getNextChapterOrVideo() : null;
+  const overlay = document.getElementById('nextOverlay');
+  if (!next || next.type !== 'video' || !overlay || overlay.style.display !== 'block') return;
+
+  const box = document.createElement('div');
+  box.id = 'svAutoNext';
+  box.className = 'sv-autonext';
+  box.innerHTML = '<span></span><button type="button" class="btn btn-ghost">Annuler</button>';
+  box.querySelector('button').onclick = _autoNextCancel;
+  overlay.insertBefore(box, overlay.querySelector('.btn-primary'));
+
+  _autoNextLeft = SV_AUTONEXT_SECONDS;
+  const update = () => {
+    if (overlay.style.display !== 'block') { _autoNextCancel(); return; } // encart fermé
+    if (_autoNextLeft <= 0) {
+      _autoNextCancel();
+      _autoNextLaunching = true;
+      loadNextVideoOrChapter();
+      _autoNextLaunching = false;
+      return;
+    }
+    box.querySelector('span').textContent = '▶ Lecture dans ' + _autoNextLeft + ' s';
+    _autoNextLeft--;
+  };
+  update();
+  _autoNextTick = setInterval(update, 1000);
+}
+
+// ─── Branchements appelés par player.js (loadVideo) ──────────────────────────
+function svVideoLoaded() {
+  _autoNextCancel();
+  _cpCleanupIfDetached();
+  clearTimeout(_svPauseTimer);
+  _autoPlayThis = _autoNextLaunching; // vidéo lancée par le compte à rebours → démarrer la lecture
+}
+function svPlayerReady(p) {
+  p.on('play', () => {
+    _svPaused = false; _svEnded = false;
+    clearTimeout(_svPauseTimer);
+    _sleepArm();
+  });
+  p.on('pause', () => {
+    _svPaused = true;
+    // le minuteur ignore les pauses fugitives (barre, chargement) et la fin d'épisode
+    clearTimeout(_svPauseTimer);
+    _svPauseTimer = setTimeout(() => { if (_svPaused && !_svEnded && !_svLoading) _sleepDisarm(); }, 1500);
+  });
+  p.on('ended', () => {
+    _svEnded = true;
+    setTimeout(_autoNextStart, 0); // après showNextOverlay() (handler 'ended' de player.js)
+  });
+  if (_autoPlayThis) {
+    _autoPlayThis = false;
+    // petit délai : laisse player.js se placer au bon timecode avant de lancer
+    setTimeout(() => {
+      try {
+        if (player !== p) return;
+        if (p._native) {
+          // d'abord avec le son ; si le navigateur refuse, en muet (la pastille « son coupé » s'affiche)
+          p.play().catch(err => {
+            if (player !== p || !err || err.name !== 'NotAllowedError') return;
+            p.mute(); p.play();
+          });
+          return;
+        }
+        p.play(); // repli Embedly : le navigateur peut refuser (pas d'autorisation autoplay chez Embedly)
+      } catch (e) {}
+    }, 400);
+  }
 }
