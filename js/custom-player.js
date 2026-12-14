@@ -288,7 +288,10 @@ function _cpBuild(video, area) {
 
   // ── Événements de la vidéo ──
   ['play', 'pause', 'ended', 'ratechange'].forEach(ev => video.addEventListener(ev, () => { syncState(); show(); }, sig));
-  video.addEventListener('volumechange', () => { syncState(); soundPill(); }, sig);
+  video.addEventListener('volumechange', () => {
+    syncState(); soundPill();
+    _svSetSetting('volume', video.volume); // niveau gardé sur cet appareil (le muet, lui, n'est pas gardé)
+  }, sig);
   video.addEventListener('timeupdate', render, sig);
   video.addEventListener('progress', render, sig);
   ['loadedmetadata', 'durationchange'].forEach(ev => video.addEventListener(ev, () => { marks(); render(); }, sig));
@@ -362,6 +365,8 @@ function svNativeLoad(id, embedUrl) {
   _nativeAdapter = a;
   _svLoading = true;
   video.pause(); video.muted = false;
+  const savedVol = Number(_svSettings().volume);
+  if (_svSettings().volume !== undefined && savedVol >= 0 && savedVol <= 1) video.volume = savedVol; // volume de cet appareil
   _cpBuild(video, area);
 
   fetch('https://api.streamable.com/videos/' + encodeURIComponent(id))
