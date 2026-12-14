@@ -164,7 +164,7 @@ function _ovTogglePin(e) {
   const pin = !_ovPinned();
   setBetaOpt('overlay-mode', 'pinned', pin ? 1 : 0);
   document.body.classList.toggle('ov-pinned', pin);
-  if (!pin) _ovSetSide(false);
+  _ovSetSide(false); // ancrée : affichée par ov-pinned, l'état « ouverte au survol » ne sert plus
   _ovRenderPin();
 }
 function _ovRenderPin() {
@@ -185,7 +185,7 @@ function _ovWake() {
 function _ovMaybeIdle() {
   const playing = (typeof _cp !== 'undefined' && _cp && _cp.root.isConnected) ? !_cp.video.paused : _ovPlaying;
   const busy = document.querySelector('header:hover, #chapterDropdown.active, #appMenu.active')
-    || document.body.classList.contains('ov-side-open')
+    || (document.body.classList.contains('ov-side-open') && !_ovPinned()) // liste ancrée : n'empêche pas de cacher
     || (typeof _cp !== 'undefined' && _cp && (_cp.menuOpen || _svInPip(_cp.video)));
   if (playing && !busy) document.body.classList.add('ov-idle');
   else _ovWake();
