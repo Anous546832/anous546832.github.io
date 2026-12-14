@@ -42,7 +42,10 @@ tout push sur `main` met le site en ligne en ~1 min.
   à la fois). Coût réseau : quelques Mo par position survolée.
 - Bouton PiP (caché si `pictureInPictureEnabled` est faux, ex. Firefox ; `webkitSetPresentationMode` sur iPhone).
   ⚙️ « Envoyer sur un appareil » : `video.remote.prompt()` (Chromecast, Chrome/Edge, exige un vrai clic) ou
-  `webkitShowPlaybackTargetPicker()` (AirPlay, Safari). La `<video>` reste la télécommande.
+  `webkitShowPlaybackTargetPicker()` (AirPlay, Safari, prioritaire). Sur PC (Chrome/Edge, `pointer: fine`), l'API générique
+  répond « aucun appareil » : on charge le kit Google Cast (`_gc`, Default Media Receiver). La TV lit le mp4,
+  la `<video>` du PC reste en pause ; `toggle/setPos` et l'adaptateur (`play/pause/setCurrentTime/getCurrentTime`)
+  pilotent la TV via `_gcActive()`. Fin sur la TV → `ended` local → épisode suivant envoyé à la TV.
 - Menu ⚙️ façon YouTube (page principale + sous-page) : minuteur de veille (survit au passage à l'épisode suivant,
   annulé par une vraie pause), écran noir en pause (`#videoArea.sv-blackout-video` cache l'image ; bloc `.sv-blackout`
   avec le repli Embedly), téléchargement (lien direct du mp4 : Streamable l'envoie en pièce jointe).
