@@ -8,19 +8,14 @@
 //   3. optionnel : onChange(on) est appelé à chaque bascule (et au démarrage si active)
 //
 // Anciennes bêtas devenues des fonctions du lecteur (js/custom-player.js) : lecteur intégré,
-// lecteur personnalisé, épisode suivant automatique, minuteur de veille, bouton « activer le son ».
+// lecteur personnalisé, épisode suivant automatique, minuteur de veille, bouton « activer le son »,
+// écran noir en pause (dans ⚙️).
 
 const BETA_FEATURES = [
   {
     id: 'real-time-grab',
     label: '⏱️ Position réelle du lecteur',
     desc: 'Le bouton ⏱️ lit la position exacte dans la vidéo, pas la dernière valeur sauvegardée.'
-  },
-  {
-    id: 'blackout-pause',
-    label: '⬛ Écran noir en pause',
-    desc: 'Cache l\'image quand la vidéo est en pause (anti-spoil). Le lecteur garde ses commandes : appuie sur ▶ pour reprendre.',
-    onChange(on) { if (!on) _blackoutHide(); }
   }
 ];
 
@@ -115,37 +110,9 @@ function renderBetaPanel() {
     ${rows || '<div class="beta-empty">Aucune bêta disponible</div>'}`;
 }
 
-// ─── Runtime : écran noir ────────────────────────────────────────────────────
-let _blackTimer = null;
-
-function _blackoutShow() {
-  if (!betaOn('blackout-pause')) return;
-  const area = document.getElementById('videoArea');
-  if (!area) return;
-  // Lecteur StreamVault : on cache seulement l'image (fond noir), les commandes restent utilisables
-  if (typeof _cp !== 'undefined' && _cp && _cp.root.isConnected) { area.classList.add('beta-blackout-video'); return; }
-  // Repli Embedly (iframe) : bloc noir par-dessus, toucher pour reprendre
-  if (area.querySelector('.beta-blackout')) return;
-  const d = document.createElement('div');
-  d.className = 'beta-blackout';
-  d.innerHTML = '<span>⏸</span>';
-  d.onclick = () => { try { if (player) player.play(); } catch (e) {} };
-  area.appendChild(d);
-}
-function _blackoutHide() {
-  clearTimeout(_blackTimer);
-  document.querySelectorAll('.beta-blackout').forEach(e => e.remove());
-  document.getElementById('videoArea')?.classList.remove('beta-blackout-video');
-}
-
-// Appelé par player.js quand une nouvelle vidéo est chargée / quand le lecteur est prêt
-function betaVideoLoaded() {
-  _blackoutHide(); // nouvelle vidéo : on repart image visible
-}
-function betaPlayerReady(p) {
-  p.on('play', () => _blackoutHide());
-  p.on('pause', () => _blackoutShow()); // instantané : aucun délai, pour ne rien laisser voir
-}
+// Appelés par player.js (loadVideo) : branchements pour les bêtas qui réagissent au lecteur
+function betaVideoLoaded() {}
+function betaPlayerReady(p) {}
 
 _betaLoad();
 document.addEventListener('DOMContentLoaded', () => { _betaApplyAll(); renderBetaPanel(); });

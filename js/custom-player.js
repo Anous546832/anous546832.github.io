@@ -49,7 +49,7 @@ function _cpDestroy() {
   clearTimeout(_cp.hideTimer);
   _cp.root.remove();
   if (_cp.video.isConnected) _cp.video.controls = true;
-  if (_cp.video.parentElement) _cp.video.parentElement.classList.remove('beta-blackout-video'); // jamais d'image cachée sans commandes
+  if (_cp.video.parentElement) _cp.video.parentElement.classList.remove('sv-blackout-video'); // jamais d'image cachée sans commandes
   _cp = null;
 }
 // Appelé après chaque loadVideo : si l'iframe Embedly a remplacé le lecteur, on nettoie
@@ -70,9 +70,16 @@ function _cpBuild(video, area) {
     <div class="cp-hint left"></div><div class="cp-hint right"></div>
     <button type="button" class="cp-soundpill">🔇 Son coupé · toucher pour l'activer</button>
     <div class="cp-menu" role="dialog" aria-label="Réglages du lecteur">
-      <div class="cp-menu-title">😴 Minuteur de veille</div>
-      <div class="cp-menu-sub">Met la vidéo en pause après ce temps de lecture (s'annule si tu mets en pause).</div>
-      <div class="cp-chips">${SV_SLEEP_CHOICES.map(([m, t]) => `<button type="button" class="cp-chip" data-min="${m}">${t}</button>`).join('')}</div>
+      <div class="cp-page cp-page-main">
+        <button type="button" class="cp-item cp-go-sleep"><span class="cp-item-label">😴 Minuteur de veille</span><span class="cp-item-val"></span><span class="cp-item-arrow">›</span></button>
+        <button type="button" class="cp-item cp-toggle-black" role="switch"><span class="cp-item-label">⬛ Écran noir en pause</span><span class="cp-switch"></span></button>
+        <button type="button" class="cp-item cp-dl"><span class="cp-item-label">⬇️ Télécharger l'épisode</span><span class="cp-item-val cp-dl-size"></span></button>
+      </div>
+      <div class="cp-page cp-page-sleep">
+        <button type="button" class="cp-item cp-item-head cp-go-main"><span class="cp-item-arrow">‹</span><span class="cp-item-label">Minuteur de veille</span></button>
+        <div class="cp-menu-sub">Met la vidéo en pause après ce temps de lecture. S'annule si tu mets en pause.</div>
+        ${SV_SLEEP_CHOICES.map(([m, t]) => `<button type="button" class="cp-item cp-opt" data-min="${m}"><span class="cp-check">✓</span><span class="cp-item-label">${t}</span></button>`).join('')}
+      </div>
     </div>
     <div class="cp-bottom">
       <div class="cp-bar">
@@ -133,13 +140,22 @@ function _cpBuild(video, area) {
   // Pastille « son coupé » : visible tant que le son est coupé ou à 0
   function soundPill() { root.classList.toggle('is-muted', video.muted || video.volume === 0); }
   // ── Menu ⚙️ ──
+  // Façon YouTube : une page principale, et une sous-page pour le minuteur
   function renderMenu() {
-    const cur = Number(_svSettings().sleepMin) || 0;
-    root.querySelectorAll('.cp-chip').forEach(c => c.classList.toggle('on', Number(c.dataset.min) === cur));
+    const s = _svSettings(), cur = Number(s.sleepMin) || 0;
+    root.querySelectorAll('.cp-opt').forEach(c => c.classList.toggle('on', Number(c.dataset.min) === cur));
+    const label = (SV_SLEEP_CHOICES.find(([m]) => m === cur) || [0, 'Désactivé'])[1];
+    $('.cp-go-sleep .cp-item-val').textContent = label;
+    $('.cp-toggle-black').setAttribute('aria-checked', String(!!s.blackout));
+    $('.cp-toggle-black').classList.toggle('on', !!s.blackout);
+    const f = _svCurrentFile;
+    $('.cp-dl').disabled = !f;
+    $('.cp-dl-size').textContent = f && f.size ? _svFmtSize(f.size) : '';
   }
+  function setPage(name) { root.dataset.menuPage = name; renderMenu(); }
   function setMenu(open) {
     st.menuOpen = open; root.classList.toggle('menu-open', open);
-    if (open) renderMenu();
+    if (open) setPage('main');
     show();
   }
   function toggleFs() {
@@ -261,12 +277,21 @@ function _cpBuild(video, area) {
   }, sig);
   $('.cp-full').addEventListener('click', () => { toggleFs(); show(); }, sig);
   $('.cp-gear').addEventListener('click', () => setMenu(!st.menuOpen), sig);
-  root.querySelectorAll('.cp-chip').forEach(c => c.addEventListener('click', () => {
+  $('.cp-go-sleep').addEventListener('click', () => { setPage('sleep'); show(); }, sig);
+  $('.cp-go-main').addEventListener('click', () => { setPage('main'); show(); }, sig);
+  root.querySelectorAll('.cp-opt').forEach(c => c.addEventListener('click', () => {
     _svSetSetting('sleepMin', Number(c.dataset.min) || 0);
     _sleepDisarm();
     if (!video.paused) _sleepArm(); // pris en compte tout de suite si la vidéo tourne
-    renderMenu(); show();
+    setPage('main'); show();
   }, sig));
+  $('.cp-toggle-black').addEventListener('click', () => {
+    const on = !_svSettings().blackout;
+    _svSetSetting('blackout', on);
+    if (!on) _blackoutHide(); else if (video.paused && video.currentTime > 0) _blackoutShow();
+    renderMenu(); show();
+  }, sig);
+  $('.cp-dl').addEventListener('click', () => { _svDownload(); setMenu(false); }, sig);
   $('.cp-soundpill').addEventListener('click', () => {
     if (video.volume === 0) video.volume = 0.1; // son à 0 → on remet 10 %
     video.muted = false;
@@ -367,6 +392,7 @@ function svNativeLoad(id, embedUrl) {
   video.pause(); video.muted = false;
   const savedVol = Number(_svSettings().volume);
   if (_svSettings().volume !== undefined && savedVol >= 0 && savedVol <= 1) video.volume = savedVol; // volume de cet appareil
+  _svCurrentFile = null;
   _cpBuild(video, area);
 
   fetch('https://api.streamable.com/videos/' + encodeURIComponent(id))
@@ -377,6 +403,7 @@ function svNativeLoad(id, embedUrl) {
       if (!src) throw new Error('pas de fichier mp4');
       if (a._dead) return;
       if (src.startsWith('//')) src = 'https:' + src;
+      _svCurrentFile = { url: src, size: (f.mp4 && f.mp4.url ? f.mp4.size : (f['mp4-mobile'] || {}).size) || 0 };
       video.addEventListener('loadedmetadata', () => { if (!a._dead) _svLoading = false; a._emitReady(); }, { once: true });
       video.addEventListener('error', () => { if (!a._ready && !a._dead) _nativeFallback(a, embedUrl, 'fichier illisible'); }, { once: true });
       video.src = src;
@@ -392,6 +419,7 @@ function _nativeFallback(a, embedUrl, err) {
   a._dispose();
   _cpDestroy();
   _svLoading = false;
+  _svCurrentFile = null;
   if (_nativeVideo) { _nativeVideo.pause(); _nativeVideo.removeAttribute('src'); }
   _nativeVideo = null; _nativeAdapter = null;
   document.getElementById('videoArea').innerHTML =
@@ -474,6 +502,7 @@ function _autoNextStart() {
 // ─── Branchements appelés par player.js (loadVideo) ──────────────────────────
 function svVideoLoaded() {
   _autoNextCancel();
+  _blackoutHide(); // nouvelle vidéo : on repart image visible
   _cpCleanupIfDetached();
   clearTimeout(_svPauseTimer);
   _autoPlayThis = _autoNextLaunching; // vidéo lancée par le compte à rebours → démarrer la lecture
@@ -483,12 +512,14 @@ function svPlayerReady(p) {
     _svPaused = false; _svEnded = false;
     clearTimeout(_svPauseTimer);
     _sleepArm();
+    _blackoutHide();
   });
   p.on('pause', () => {
     _svPaused = true;
     // le minuteur ignore les pauses fugitives (barre, chargement) et la fin d'épisode
     clearTimeout(_svPauseTimer);
     _svPauseTimer = setTimeout(() => { if (_svPaused && !_svEnded && !_svLoading) _sleepDisarm(); }, 1500);
+    _blackoutShow(); // instantané : aucun délai, pour ne rien laisser voir
   });
   p.on('ended', () => {
     _svEnded = true;
@@ -511,5 +542,56 @@ function svPlayerReady(p) {
         p.play(); // repli Embedly : le navigateur peut refuser (pas d'autorisation autoplay chez Embedly)
       } catch (e) {}
     }, 400);
+  }
+}
+
+// ─── Écran noir en pause (réglé dans ⚙️, anti-spoil) ─────────────────────────
+// Lecteur StreamVault : on cache seulement l'image, le lecteur garde ses commandes.
+// Repli Embedly (iframe) : bloc noir par-dessus, toucher pour reprendre.
+let _blackTimer = null;
+
+function _blackoutShow() {
+  if (!_svSettings().blackout) return;
+  const area = document.getElementById('videoArea');
+  if (!area) return;
+  if (_cp && _cp.root.isConnected) { area.classList.add('sv-blackout-video'); return; }
+  if (area.querySelector('.sv-blackout')) return;
+  const d = document.createElement('div');
+  d.className = 'sv-blackout';
+  d.innerHTML = '<span>⏸</span>';
+  d.onclick = () => { try { if (player) player.play(); } catch (e) {} };
+  area.appendChild(d);
+}
+function _blackoutHide() {
+  clearTimeout(_blackTimer);
+  document.querySelectorAll('.sv-blackout').forEach(e => e.remove());
+  document.getElementById('videoArea')?.classList.remove('sv-blackout-video');
+}
+// Ancienne bêta « écran noir » cochée sur cet appareil → on garde le réglage
+(function _blackoutMigrate() {
+  if (_svSettings().blackout !== undefined) return;
+  try {
+    const b = JSON.parse(localStorage.getItem('sv_beta_v1') || '{}');
+    if (b && b.master && b.flags && b.flags['blackout-pause']) _svSetSetting('blackout', true);
+  } catch (e) {}
+})();
+
+// ─── Téléchargement de l'épisode (⚙️) ────────────────────────────────────────
+// Streamable envoie le fichier en « pièce jointe » (Content-Disposition: attachment) :
+// suivre le lien lance le téléchargement sans quitter la page.
+let _svCurrentFile = null; // { url, size } de la vidéo en cours, null avec le repli Embedly
+
+function _svFmtSize(b) {
+  if (!b) return '';
+  return b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' Go' : Math.round(b / 1e6) + ' Mo';
+}
+function _svDownload() {
+  if (!_svCurrentFile) return;
+  const a = document.createElement('a');
+  a.href = _svCurrentFile.url; a.download = ''; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  if (typeof showToast === 'function') {
+    const size = _svFmtSize(_svCurrentFile.size);
+    showToast('Téléchargement lancé' + (size ? ' (' + size + ')' : ''), 'ok');
   }
 }
