@@ -304,6 +304,5 @@ function resumeFromInactivity() {
 function toggleCinema() {
   cinemaMode = !cinemaMode;
   document.getElementById("list").classList.toggle("hidden", cinemaMode);
-  document.getElementById("searchBarArea").classList.toggle("cinema-hidden", cinemaMode);
   document.getElementById("cinemaBtnHeader").textContent = cinemaMode ? "⊟" : "⊞";
 }

@@ -1,17 +1,8 @@
 // ─── État ─────────────────────────────────────────────────────────────────────
 let data = {};
 let view = "creators", creator = null, category = null;
-let isSearching = false;
 let openSagas = {};
 let skipAutoScroll = false;
-
-// Cache pour les lookups lowercase (évite de muter les objets data)
-const _lcCache = new WeakMap();
-function _getLower(obj, key) {
-  let cache = _lcCache.get(obj);
-  if (!cache) { _lcCache.set(obj, cache = {}); }
-  return cache[key] ?? (cache[key] = String(obj[key]).toLowerCase());
-}
 
 // ─── Chargement ──────────────────────────────────────────────────────────────
 async function loadDatabase() {
@@ -38,7 +29,6 @@ async function loadDatabase() {
 
 // ─── Render principal ────────────────────────────────────────────────────────
 function render() {
-  if (isSearching) return;
   renderBreadcrumb();
   const scroll = document.getElementById("sidebarScroll");
   const watched = getWatched(), resume = getResume(), timecodes = getTimecodes();
@@ -203,7 +193,6 @@ function render() {
 // ─── Breadcrumb ─────────────────────────────────────────────────────────────
 function renderBreadcrumb() {
   const bc = document.getElementById("breadcrumb");
-  if (isSearching) { bc.innerHTML = `<span class="crumb active">Recherche</span>`; return; }
   let parts = [`<span class="crumb ${view==='creators'?'active':''}" onclick="goTo('creators')">Accueil</span>`];
   if (view !== "creators" && creator) parts.push(`<span class="crumb-sep">›</span>`, `<span class="crumb ${view==='categories'?'active':''}" onclick="goTo('categories')">${data[creator]?.name||''}</span>`);
   if (view === "videos" && category) parts.push(`<span class="crumb-sep">›</span>`, `<span class="crumb active">${data[creator]?.categories[category]?.title||''}</span>`);
@@ -212,76 +201,6 @@ function renderBreadcrumb() {
 function goTo(targetView) {
   if (targetView === 'creators') { view = "creators"; creator = null; category = null; }
   else if (targetView === 'categories') { view = "categories"; category = null; }
-  render();
-}
-
-// ─── Recherche ─────────────────────────────────────────────────────────────
-let searchTimeout = null;
-
-function deepSearch() {
-  clearTimeout(searchTimeout);
-  searchTimeout = setTimeout(_deepSearch, 150);
-}
-
-function _deepSearch() {
-  const val = document.getElementById("searchInput").value.toLowerCase().trim();
-  document.getElementById("clearSearchBtn").style.display = val ? "block" : "none";
-  if (!val) { isSearching = false; render(); return; }
-  isSearching = true;
-
-  const scroll = document.getElementById("sidebarScroll");
-  scroll.innerHTML = "";
-  const label = document.createElement("div");
-  label.className = "section-label";
-  label.textContent = "Résultats";
-  scroll.appendChild(label);
-
-  let count = 0;
-
-  // Utiliser creatorObj/catObj pour éviter de shadower les variables globales creator/category
-  // (un shadow + assignation sur un const provoquerait un TypeError au clic)
-  outer: for (const cK in data) {
-    const creatorObj = data[cK];
-    const creatorName = _getLower(creatorObj, 'name');
-    for (const catK in creatorObj.categories) {
-      const catObj = creatorObj.categories[catK];
-      const categoryTitle = _getLower(catObj, 'title');
-      const videos = catObj.videos;
-      for (let i = 0; i < videos.length; i++) {
-        const v = videos[i];
-        const title = _getLower(v, 'title');
-        if (title.includes(val) || creatorName.includes(val) || categoryTitle.includes(val)) {
-          const el = document.createElement("div");
-          el.className = "item";
-          el.innerHTML = `
-            <div class="item-left">
-              <div class="item-icon">▶</div>
-              <div>
-                <div class="item-title">${v.title}</div>
-                <div class="search-result-sub">${creatorObj.name} · ${catObj.title}${v.chapters?.length ? ` · ${v.chapters.length} chapitres` : ''}</div>
-              </div>
-            </div>`;
-          el.onclick = () => { creator = cK; category = catK; view = "videos"; clearSearch(); loadVideo(v); };
-          scroll.appendChild(el);
-          if (++count >= 100) break outer;
-        }
-      }
-    }
-  }
-
-  if (!count) {
-    const noResult = document.createElement("div");
-    noResult.style.cssText = "color:var(--text-dim);padding:16px 6px;";
-    noResult.textContent = `Aucun résultat pour "${val}"`;
-    scroll.appendChild(noResult);
-  }
-  renderBreadcrumb();
-}
-
-function clearSearch() {
-  document.getElementById("searchInput").value = "";
-  document.getElementById("clearSearchBtn").style.display = "none";
-  isSearching = false;
   render();
 }
 
