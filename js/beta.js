@@ -19,6 +19,7 @@ const BETA_FEATURES = [
   },
   {
     id: 'overlay-mode',
+    def: true, // activée par défaut tant que la case n'a pas été décochée à la main
     label: '🪟 Mode overlay',
     desc: 'La vidéo prend tout l\'écran : les boutons flottent par-dessus et se cachent pendant la lecture. La liste se replie sur le bord gauche (approche la souris ou touche le bord pour l\'ouvrir, 📌 pour l\'ancrer).',
     onChange(on) { _ovSetup(on); }
@@ -42,6 +43,13 @@ function _betaLoad() {
   } catch (e) {
     _betaState = { master: false, flags: {}, opts: {} };
   }
+  _betaDefaults(localStorage.getItem(BETA_KEY) === null);
+}
+// Réglages par défaut : interrupteur général allumé sur un appareil qui n'a jamais touché aux bêtas,
+// et bêtas "def: true" cochées tant que leur case n'a jamais été changée à la main (flag absent).
+function _betaDefaults(fresh) {
+  if (fresh) _betaState.master = true;
+  BETA_FEATURES.forEach(f => { if (f.def && _betaState.flags[f.id] === undefined) _betaState.flags[f.id] = true; });
 }
 function _betaSave() {
   try { localStorage.setItem(BETA_KEY, JSON.stringify(_betaState)); } catch (e) {}
