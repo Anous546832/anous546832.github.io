@@ -57,7 +57,9 @@ Pour ajouter une bêta :
 2. dans le code : `if (betaOn('mon-id')) { ... }`, ou en CSS `body.beta-mon-id ...` ;
 3. pour réagir au lecteur : `betaPlayerReady(player)` est appelé dans `loadVideo` (événements play/pause/ended).
 Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `sleep-timer` (pause auto après un délai),
-`blackout-pause` (écran noir instantané en pause, toucher pour reprendre).
+`blackout-pause` (écran noir instantané en pause, toucher pour reprendre),
+`auto-next` (épisode suivant après un compte à rebours dans `#nextOverlay` ; pas si `inactivityPoints` non vide ;
+l'iframe a `allow="autoplay"` pour que `play()` marche après le chargement).
 
 ## Vérifier ses changements
 - `node --check js/*.js` pour la syntaxe.
