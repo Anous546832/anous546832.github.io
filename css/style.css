@@ -909,7 +909,7 @@ header {
 
   #chapterDisplay {
     max-width: 100%;
-    flex: 1 1 auto;
+    flex: 0 1 auto; /* largeur du texte, rétrécit si le titre est trop long */
     min-width: 0;
   }
   #chapterDisplay .chapter-title {
@@ -1014,7 +1014,7 @@ header {
   .logo-text { display: none; }
   #chapterDisplay {
     max-width: 100%;
-    flex: 1 1 auto;
+    flex: 0 1 auto; /* largeur du texte, rétrécit si le titre est trop long */
     min-width: 0;
   }
   #chapterDisplay .chapter-title {
