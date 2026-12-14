@@ -63,6 +63,12 @@ Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `sleep-timer
 Lecture auto AVEC le son impossible : l'iframe interne d'Embedly n'a pas `allow="autoplay"`, donc le navigateur
 bloque `play()` sans geste de l'utilisateur ; un clic simulé ne compte pas. En muet, c'est autorisé.
 Streamable en direct (sans Embedly) ne répond pas à playerjs : garder Embedly.
+`native-player` (🎬 lecteur intégré) : contourne tout ça. `betaNativeLoad()` lit le mp4 donné par l'API publique
+`https://api.streamable.com/videos/<id>` (CORS ouvert, lien signé qui expire → redemandé à chaque vidéo) dans un
+`<video>` du site, **réutilisé** d'un épisode à l'autre (c'est ce qui autorise le son en lecture auto) ; un adaptateur
+imite l'API playerjs. Si l'API échoue → repli sur l'iframe Embedly (`_nativeFallback`). Si le navigateur refuse le son
+(`NotAllowedError`) → repli en muet. Avec ce lecteur, les contraintes "iframe tierce" ci-dessus ne s'appliquent pas.
+`unmute-button` (🔊) : bouton « activer le son » quand un épisode a démarré en muet.
 
 ## Vérifier ses changements
 - `node --check js/*.js` pour la syntaxe.
