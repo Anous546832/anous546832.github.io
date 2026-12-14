@@ -32,6 +32,7 @@ const _CP_SVG = {
   mute:  '<path d="M4 9v6h4l5 4V5L8 9H4zm13.5 3 2.5-2.5-1-1-2.5 2.5-2.5-2.5-1 1 2.5 2.5-2.5 2.5 1 1 2.5-2.5 2.5 2.5 1-1z"/>',
   full:  '<path d="M4 9V4h5v2H6v3H4zm10-5h6v5h-2V6h-4V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z"/>',
   exit:  '<path d="M7 4h2v5H4V7h3V4zm8 0h2v3h3v2h-5V4zM4 15h5v5H7v-3H4v-2zm11 0h5v2h-3v3h-2v-5z"/>',
+  pip:   '<path d="M3 5h18v6h-2V7H5v10h6v2H3V5zm10 8h8v6h-8v-6z"/>',
   gear:  '<path fill-rule="evenodd" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L14.9 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>'
 };
 const _CP_RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
@@ -75,6 +76,7 @@ function _cpBuild(video, area) {
       <div class="cp-page cp-page-main">
         <button type="button" class="cp-item cp-go-sleep"><span class="cp-item-label">😴 Minuteur de veille</span><span class="cp-item-val"></span><span class="cp-item-arrow">›</span></button>
         <button type="button" class="cp-item cp-toggle-black" role="switch"><span class="cp-item-label">⬛ Écran noir en pause</span><span class="cp-switch"></span></button>
+        <button type="button" class="cp-item cp-cast"><span class="cp-item-label">📺 Envoyer sur un appareil</span><span class="cp-item-val cp-cast-val"></span></button>
         <button type="button" class="cp-item cp-dl"><span class="cp-item-label">⬇️ Télécharger l'épisode</span><span class="cp-item-val cp-dl-size"></span></button>
       </div>
       <div class="cp-page cp-page-sleep">
@@ -101,6 +103,7 @@ function _cpBuild(video, area) {
         <div class="cp-spacer"></div>
         <button type="button" class="cp-btn cp-speed" aria-label="Vitesse de lecture"></button>
         <button type="button" class="cp-btn cp-gear" aria-label="Réglages">${_cpIcon('gear')}</button>
+        <button type="button" class="cp-btn cp-pip" aria-label="Image dans l'image" title="Image dans l'image">${_cpIcon('pip')}</button>
         <button type="button" class="cp-btn cp-full" aria-label="Plein écran"></button>
       </div>
     </div>`;
@@ -152,6 +155,9 @@ function _cpBuild(video, area) {
     $('.cp-toggle-black').classList.toggle('on', !!s.blackout);
     const f = _svCurrentFile;
     $('.cp-dl').disabled = !f;
+    const cs = _svCastState(video);
+    $('.cp-cast').hidden = !cs.supported;
+    $('.cp-cast-val').textContent = cs.connected ? 'Connecté' : (cs.airplay ? 'AirPlay' : 'Chromecast');
     $('.cp-dl-size').textContent = f && f.size ? _svFmtSize(f.size) : '';
   }
   function setPage(name) { root.dataset.menuPage = name; renderMenu(); }
@@ -316,6 +322,18 @@ function _cpBuild(video, area) {
     renderMenu(); show();
   }, sig);
   $('.cp-dl').addEventListener('click', () => { _svDownload(); setMenu(false); }, sig);
+  $('.cp-cast').addEventListener('click', () => { _svCast(video); setMenu(false); }, sig);
+  // Image dans l'image : bouton caché si le navigateur ne sait pas faire (ex. Firefox, qui a son propre bouton)
+  const pipBtn = $('.cp-pip');
+  pipBtn.hidden = !_svPipSupported(video);
+  pipBtn.addEventListener('click', () => { _svTogglePip(video); show(); }, sig);
+  video.addEventListener('enterpictureinpicture', () => pipBtn.classList.add('on'), sig);
+  video.addEventListener('leavepictureinpicture', () => pipBtn.classList.remove('on'), sig);
+  pipBtn.classList.toggle('on', document.pictureInPictureElement === video);
+  if (video.remote) {
+    video.remote.addEventListener('connect', () => { renderMenu(); if (typeof showToast === 'function') showToast('📺 Vidéo envoyée sur l\'appareil', 'ok'); }, sig);
+    video.remote.addEventListener('disconnect', () => renderMenu(), sig);
+  }
   $('.cp-soundpill').addEventListener('click', () => {
     if (video.volume === 0) video.volume = 0.1; // son à 0 → on remet 10 %
     video.muted = false;
@@ -617,5 +635,51 @@ function _svDownload() {
   if (typeof showToast === 'function') {
     const size = _svFmtSize(_svCurrentFile.size);
     showToast('Téléchargement lancé' + (size ? ' (' + size + ')' : ''), 'ok');
+  }
+}
+
+// ─── Image dans l'image (PiP) ────────────────────────────────────────────────
+function _svPipSupported(video) {
+  return !!((document.pictureInPictureEnabled && video.requestPictureInPicture) ||
+            (video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode('picture-in-picture')));
+}
+async function _svTogglePip(video) {
+  try {
+    if (document.pictureInPictureEnabled && video.requestPictureInPicture) {
+      if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
+      else await video.requestPictureInPicture();
+    } else if (video.webkitSetPresentationMode) { // Safari sur iPhone
+      video.webkitSetPresentationMode(video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
+    }
+  } catch (e) {
+    console.warn('[lecteur] PiP', e);
+    if (typeof showToast === 'function') showToast('Image dans l\'image indisponible pour le moment', 'error');
+  }
+}
+
+// ─── Envoi sur un appareil du wifi (⚙️) ──────────────────────────────────────
+// Chrome / Edge : Chromecast (API Remote Playback). Safari : AirPlay.
+// La <video> reste la télécommande : nos commandes pilotent l'appareil.
+function _svCastState(video) {
+  const airplay = !!video.webkitShowPlaybackTargetPicker;
+  const remote = !!(video.remote && video.remote.prompt);
+  return {
+    supported: remote || airplay,
+    airplay: airplay && !remote,
+    connected: !!(video.remote && video.remote.state === 'connected') || !!video.webkitCurrentPlaybackTargetIsWireless
+  };
+}
+async function _svCast(video) {
+  try {
+    if (video.remote && video.remote.prompt) { await video.remote.prompt(); return; }
+    if (video.webkitShowPlaybackTargetPicker) { video.webkitShowPlaybackTargetPicker(); return; }
+    throw new Error('unsupported');
+  } catch (e) {
+    if (e && e.name === 'NotAllowedError') return; // fenêtre fermée sans choisir
+    console.warn('[lecteur] cast', e);
+    const msg = e && e.name === 'NotFoundError'
+      ? 'Aucun appareil trouvé sur le wifi (Chromecast, TV compatible…)'
+      : 'Ce navigateur ne peut pas envoyer la vidéo sur un appareil';
+    if (typeof showToast === 'function') showToast(msg, 'error');
   }
 }

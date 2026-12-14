@@ -1429,3 +1429,6 @@ body.beta-overlay-mode.ov-side-open .ov-edge, body.beta-overlay-mode.ov-pinned .
 .cp-prev video { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
 .cp-tip-txt { display:block; }
 @media (max-width: 768px) { .cp-prev { width:128px; } }
+/* Image dans l'image + envoi sur un appareil */
+.cp-btn[hidden], .cp-item[hidden] { display:none; }
+.cp-pip.on { color:var(--red); opacity:1; }
