@@ -43,6 +43,16 @@ const BETA_FEATURES = [
     id: 'auto-next-muted',
     label: '🔇 Épisode suivant auto : démarrer en muet',
     desc: 'Avec « Épisode suivant automatique » : l\'épisode démarre tout seul mais sans le son (le navigateur bloque la lecture auto avec le son). Touche le volume du lecteur pour l\'activer. Décoche pour revenir à l\'ancien comportement.'
+  },
+  {
+    id: 'native-player',
+    label: '🎬 Lecteur intégré (son en lecture auto)',
+    desc: 'Lit le fichier vidéo de Streamable dans un lecteur du site, au lieu de l\'iframe Embedly. Le même lecteur sert pour tous les épisodes, comme sur YouTube : l\'épisode suivant peut démarrer avec le son (si le navigateur refuse, il démarre en muet). Si Streamable ne répond pas, retour automatique à l\'ancien lecteur. Prend effet à la prochaine vidéo ouverte.'
+  },
+  {
+    id: 'unmute-button',
+    label: '🔊 Bouton « activer le son »',
+    desc: 'Quand un épisode démarre tout seul en muet, affiche un gros bouton sur la vidéo pour remettre le son d\'un geste. Expérimental avec l\'ancien lecteur : le navigateur peut refuser.'
   }
 ];
 
@@ -233,9 +243,117 @@ function _autoNextStart() {
 }
 
 // Appelé par player.js quand une nouvelle vidéo est chargée / quand le lecteur est prêt
+// ─── Runtime : lecteur intégré (<video> réutilisée d'un épisode à l'autre) ───
+// Imite l'API playerjs utilisée par le site (on/play/pause/setCurrentTime/getCurrentTime…).
+// Garder LE MÊME élément <video> est ce qui permet la lecture auto avec le son :
+// le navigateur le considère déjà autorisé après le premier clic.
+let _nativeVideo = null, _nativeAdapter = null;
+
+function _nativeMakeAdapter(video) {
+  const h = {}, bound = [];
+  const a = {
+    _native: true, _h: h, _dead: false, _ready: false,
+    on(ev, f) {
+      (h[ev] ||= []).push(f);
+      if (ev === 'ready') return;
+      const fn = ev === 'timeupdate'
+        ? () => f({ seconds: video.currentTime, duration: video.duration })
+        : () => f();
+      video.addEventListener(ev, fn);
+      bound.push([ev, fn]);
+    },
+    off() {},
+    _emitReady() {
+      if (a._dead || a._ready) return;
+      a._ready = true;
+      (h.ready || []).forEach(f => { try { f(); } catch (e) { console.error('[beta native-player]', e); } });
+    },
+    _dispose() { a._dead = true; bound.forEach(([e, fn]) => video.removeEventListener(e, fn)); bound.length = 0; },
+    play() { const r = video.play(); if (r && r.catch) { r.catch(() => {}); return r; } return Promise.resolve(); },
+    pause() { video.pause(); },
+    setCurrentTime(t) { try { video.currentTime = t; } catch (e) {} },
+    getCurrentTime(cb) { if (cb) cb(video.currentTime); return video.currentTime; },
+    getPaused(cb) { if (cb) cb(video.paused); return video.paused; },
+    getDuration(cb) { if (cb) cb(video.duration); return video.duration; },
+    setLoop(v) { video.loop = !!v; },
+    mute() { video.muted = true; },
+    unmute() { video.muted = false; },
+    getMuted(cb) { if (cb) cb(video.muted); return video.muted; },
+    supports() { return true; }
+  };
+  return a;
+}
+
+// Appelé par loadVideo à la place de l'iframe. Renvoie tout de suite un objet "player" ;
+// le fichier est demandé à l'API publique de Streamable (le lien expire, on le redemande à chaque fois).
+function betaNativeLoad(id, embedUrl) {
+  const area = document.getElementById('videoArea');
+  if (!_nativeVideo || !area.contains(_nativeVideo)) {
+    area.innerHTML = '';
+    const vid = document.createElement('video');
+    vid.id = 'main-player';
+    vid.controls = true; vid.preload = 'auto';
+    vid.playsInline = true; vid.setAttribute('playsinline', '');
+    area.appendChild(vid);
+    _nativeVideo = vid;
+  } else {
+    [...area.children].forEach(c => { if (c !== _nativeVideo) c.remove(); });
+  }
+  if (_nativeAdapter) _nativeAdapter._dispose();
+  const video = _nativeVideo, a = _nativeMakeAdapter(video);
+  _nativeAdapter = a;
+  video.pause(); video.muted = false;
+
+  fetch('https://api.streamable.com/videos/' + encodeURIComponent(id))
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      const f = j && j.files;
+      let src = f && ((f.mp4 && f.mp4.url) || (f['mp4-mobile'] && f['mp4-mobile'].url));
+      if (!src) throw new Error('pas de fichier mp4');
+      if (a._dead) return;
+      if (src.startsWith('//')) src = 'https:' + src;
+      video.addEventListener('loadedmetadata', () => a._emitReady(), { once: true });
+      video.addEventListener('error', () => { if (!a._ready && !a._dead) _nativeFallback(a, embedUrl, 'fichier illisible'); }, { once: true });
+      video.src = src;
+      video.load();
+    })
+    .catch(err => { if (!a._dead) _nativeFallback(a, embedUrl, err); });
+  return a;
+}
+
+// Repli : on remet l'iframe Embedly et on lui transfère les handlers 'ready' déjà branchés par loadVideo
+function _nativeFallback(a, embedUrl, err) {
+  console.warn('[beta native-player] retour à Embedly :', err);
+  a._dispose();
+  if (_nativeVideo) { _nativeVideo.pause(); _nativeVideo.removeAttribute('src'); }
+  _nativeVideo = null; _nativeAdapter = null;
+  document.getElementById('videoArea').innerHTML =
+    `<iframe id="main-player" src="${embedUrl}" allow="autoplay; fullscreen" allowfullscreen scrolling="no"></iframe>`;
+  const real = new playerjs.Player(document.getElementById('main-player'));
+  player = real;
+  (a._h.ready || []).forEach(f => real.on('ready', f));
+}
+
+// ─── Runtime : bouton « activer le son » ─────────────────────────────────────
+function _unmuteHide() { document.querySelectorAll('.beta-unmute').forEach(e => e.remove()); }
+function _unmuteOffer(p) {
+  if (!betaOn('unmute-button')) return;
+  const area = document.getElementById('videoArea');
+  if (!area || area.querySelector('.beta-unmute')) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'beta-unmute';
+  b.textContent = '🔇 Toucher pour activer le son';
+  b.onclick = () => {
+    _unmuteHide();
+    try { if (player === p) { p.unmute(); p.play(); } } catch (e) {}
+  };
+  area.appendChild(b);
+}
+
 function betaVideoLoaded() {
   _isPaused = false; clearTimeout(_pauseTimer); clearTimeout(_blackTimer);
   _autoNextCancel();
+  _unmuteHide();
   _autoPlayThis = _autoNextLaunching; // vidéo lancée par le compte à rebours → démarrer la lecture
 }
 function betaPlayerReady(p) {
@@ -263,7 +381,15 @@ function betaPlayerReady(p) {
     setTimeout(() => {
       try {
         if (player !== p) return;
-        if (betaOn('auto-next-muted')) p.mute();
+        if (p._native) {
+          // lecteur intégré : d'abord avec le son ; si le navigateur refuse, repli en muet
+          p.play().catch(err => {
+            if (player !== p || !err || err.name !== 'NotAllowedError') return;
+            p.mute(); p.play(); _unmuteOffer(p);
+          });
+          return;
+        }
+        if (betaOn('auto-next-muted')) { p.mute(); _unmuteOffer(p); }
         p.play();
       } catch (e) {}
     }, 400);
