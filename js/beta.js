@@ -46,13 +46,14 @@ function _betaLoad() {
   }
   _betaDefaults();
 }
-// Réglages par défaut. Quand BETA_DEFAULTS_V augmente, l'interrupteur général est rallumé une fois sur
-// chaque appareil (même s'il avait été coupé à la main) ; ensuite le choix de l'utilisateur est respecté.
-// Les bêtas "def: true" sont cochées tant que leur case n'a jamais été changée à la main (flag absent).
-const BETA_DEFAULTS_V = 2;
+// Réglages par défaut. Quand BETA_DEFAULTS_V augmente, l'interrupteur général ET les bêtas "def: true"
+// sont rallumés une fois sur chaque appareil (même s'ils avaient été coupés à la main) ; ensuite le choix
+// de l'utilisateur est respecté. Sinon, une bêta "def: true" est cochée tant que sa case n'a jamais été changée.
+const BETA_DEFAULTS_V = 3;
 function _betaDefaults() {
   if (_betaState.dv !== BETA_DEFAULTS_V) {
     _betaState.master = true;
+    BETA_FEATURES.forEach(f => { if (f.def) _betaState.flags[f.id] = true; });
     _betaState.dv = BETA_DEFAULTS_V;
     _betaSave();
   }
