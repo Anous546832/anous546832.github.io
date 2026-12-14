@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.14-1';
+const SV_VERSION = '2026.12.14-2';
 
 let _cp = null; // { root, ac, video, hideTimer, dragging, dragT, overBar, lastTap, menuOpen }
 

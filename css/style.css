@@ -1355,6 +1355,8 @@ header {
 .cp-spacer { flex:1; min-width:0; display:flex; justify-content:center; overflow:hidden; }
 .cp-ver { font-size:10px; color:#fff; opacity:0.3; letter-spacing:0.5px; white-space:nowrap; font-variant-numeric:tabular-nums; user-select:text; -webkit-user-select:text; }
 @media (min-width: 900px) { .cp-row { position:relative; } .cp-ver { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; } }
+/* téléphone / petite largeur : la rangée est pleine, la version passe au-dessus de la barre de progression */
+@media (max-width: 899px) { .cp-ver { position:absolute; top:6px; left:50%; transform:translateX(-50%); pointer-events:none; font-size:9px; } }
 @media (hover: none) { .cp-vol input { display:none; } .cp-thumb { transform:scale(1); } }
 @media (max-width: 480px) { .cp-skip { display:none; } .cp-bottom { padding:24px 8px 6px; } }
 .container:fullscreen { background:#000; }
