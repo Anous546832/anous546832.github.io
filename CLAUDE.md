@@ -24,6 +24,9 @@ tout push sur `main` met le site en ligne en ~1 min.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
 - `js/supabase.js` : synchro v4 (voir ci-dessous). `js/database.js` : accès aux données locales.
 - `js/devmode.js` : mode développeur (chapitres, export data.json, import/copie de progression, logs sync).
+- Onglet **⚙️ Réglages** (menu ☰, `openSettings()` dans `app.js`, `#settingsOverlay`) : réglages pour tous les utilisateurs
+  (écran noir, minuteur de veille via `svRenderSettings()` / `svSettingChange()` de `custom-player.js`, + les bêtas).
+  Le mode développeur reste réservé au chapitrage / export / logs.
 - `js/beta.js` : fonctionnalités bêta.
 - `js/custom-player.js` : **lecteur StreamVault (lecteur par défaut)**. Voir « Lecteur » ci-dessous.
 
@@ -82,7 +85,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Après toute modif de synchro : tester avec deux "appareils" simulés (PC → téléphone et inverse).
 
 ## Système de bêta (`js/beta.js`)
-Interrupteurs **par appareil** (non synchronisés), dans Mode développeur → 🧪 Fonctionnalités bêta
+Interrupteurs **par appareil** (non synchronisés), dans Menu ☰ → ⚙️ Réglages → 🧪 Fonctionnalités bêta (plus dans le mode dev)
 (interrupteur général + une case par fonctionnalité ; l'interrupteur général est rallumé une fois sur chaque appareil
 quand `BETA_DEFAULTS_V` augmente, avec les bêtas `def: true`, puis le choix manuel est respecté, voir `_betaDefaults`).
 Pour ajouter une bêta :

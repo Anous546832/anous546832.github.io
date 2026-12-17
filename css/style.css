@@ -1466,3 +1466,10 @@ body.ov-idle #svVersion { opacity:0; }
 /* Mode overlay : zone invisible qui referme la liste ouverte sans toucher au reste */
 .ov-scrim { display:none; }
 body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; position:fixed; inset:0; z-index:1090; background:transparent; -webkit-tap-highlight-color:transparent; touch-action:none; }
+/* Onglet Réglages (menu ☰) */
+.settings-modal { max-width:440px; max-height:calc(100dvh - 32px); overflow-y:auto; text-align:left; }
+.settings-modal h3 { text-align:center; }
+.settings-sec { font-size:10px; color:var(--text-dim); margin:4px 0 6px; text-transform:uppercase; letter-spacing:1px; }
+.settings-sec small { text-transform:none; letter-spacing:0; }
+#settingsPlayer .beta-row { margin-bottom:6px; }
+#settingsPlayer .beta-row input { accent-color:var(--red); }

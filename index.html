@@ -35,6 +35,7 @@
         <button type="button" role="menuitem" onclick="menuAction(forceSyncNow)"><span class="mi-icon">🔄</span><span class="mi-text"><b>Synchroniser maintenant</b><small>Envoyer et récupérer ta progression</small></span></button>
         <button type="button" role="menuitem" onclick="menuAction(startWatchMenu)"><span class="mi-icon">👥</span><span class="mi-text"><b>Regarder à plusieurs</b><small>Créer ou rejoindre une session</small></span></button>
         <button type="button" role="menuitem" onclick="menuAction(openLinkDeviceMenu)"><span class="mi-icon">🔗</span><span class="mi-text"><b>Lier un appareil</b><small>Retrouver ta progression PC ↔ téléphone</small></span></button>
+        <button type="button" role="menuitem" onclick="menuAction(openSettings)"><span class="mi-icon">⚙️</span><span class="mi-text"><b>Réglages</b><small>Lecteur et fonctionnalités bêta</small></span></button>
         <div class="app-menu-sep"></div>
         <button type="button" role="menuitem" onclick="menuAction(toggleDevMode)"><span class="mi-icon">🛠</span><span class="mi-text"><b>Mode développeur</b><small>Ajouter des chapitres · Ctrl+Maj+D</small></span></button>
       </div>
@@ -88,19 +89,28 @@
     <button type="button" class="btn-dev btn-dev-export" onclick="importProgress()">📥 Importer progression</button>
     <button type="button" class="btn-dev btn-dev-close" onclick="clearDevChapters()">🗑 Effacer tout</button>
   </div>
-  <div class="beta-box">
-    <div class="beta-head">
-      <span>🧪 Fonctionnalités bêta</span>
-      <button type="button" class="btn-dev btn-dev-close" onclick="resetBeta()" style="font-size:9px;padding:2px 6px;">Tout désactiver</button>
-    </div>
-    <div id="betaList"></div>
-  </div>
   <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:8px;">
     <div style="font-size:10px;color:var(--text-dim);margin-bottom:4px;display:flex;justify-content:space-between;">
       <span>📋 Logs sync</span>
       <button type="button" class="btn-dev btn-dev-close" onclick="clearSyncLogs()" style="font-size:9px;padding:2px 6px;">Effacer</button>
     </div>
     <div id="syncLogs" style="font-size:9px;color:var(--text-dim);max-height:150px;overflow-y:auto;background:var(--bg3);padding:6px;border-radius:4px;font-family:monospace;"></div>
+  </div>
+</div>
+
+<div class="watch-overlay" id="settingsOverlay" onclick="if (event.target === this) closeSettings()">
+  <div class="watch-modal settings-modal" role="dialog" aria-label="Réglages">
+    <h3>⚙️ Réglages</h3>
+    <div class="settings-sec">🎬 Lecteur <small>(cet appareil)</small></div>
+    <div id="settingsPlayer"></div>
+    <div class="beta-box">
+      <div class="beta-head">
+        <span>🧪 Fonctionnalités bêta</span>
+        <button type="button" class="btn-dev btn-dev-close" onclick="resetBeta()" style="font-size:9px;padding:2px 6px;">Tout désactiver</button>
+      </div>
+      <div id="betaList"></div>
+    </div>
+    <button type="button" class="btn btn-ghost" onclick="closeSettings()" style="width:100%;margin-top:12px;">✕ Fermer</button>
   </div>
 </div>
 

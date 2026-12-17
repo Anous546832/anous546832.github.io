@@ -40,5 +40,13 @@ function closeAppMenu() {
   document.getElementById('menuBtn')?.setAttribute('aria-expanded', 'false');
 }
 function menuAction(fn) { closeAppMenu(); fn(); }
+
+// ─── Réglages (séparés du mode développeur) ─────────────────────────────────
+function openSettings() {
+  if (typeof svRenderSettings === 'function') svRenderSettings();
+  if (typeof renderBetaPanel === 'function') renderBetaPanel();
+  document.getElementById('settingsOverlay').classList.add('active');
+}
+function closeSettings() { document.getElementById('settingsOverlay')?.classList.remove('active'); }
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu-wrap')) closeAppMenu(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAppMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeAppMenu(); closeSettings(); } });
