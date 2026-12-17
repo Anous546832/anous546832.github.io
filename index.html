@@ -83,6 +83,17 @@
   <div class="dev-chapter-list" id="devChapterList">
     <div style="color:var(--text-dim); font-size:11px; padding:12px; text-align:center;">Aucun chapitre ajouté</div>
   </div>
+  <div class="beta-box ac-box">
+    <div class="beta-head"><span>🤖 Chapitrage auto</span><span style="opacity:.7">🎓 sur un chapitre = l'apprendre</span></div>
+    <div id="acModels"></div>
+    <label class="ac-opt"><input type="checkbox" id="acAll" onchange="acSetAll(this.checked)" /> Tous les passages trouvés (sinon : seulement le 1er de chaque vidéo, numéroté avec son 1er épisode)</label>
+    <div class="dev-actions" style="flex-wrap:wrap;margin-top:6px;">
+      <button type="button" class="btn-dev btn-dev-export ac-run" onclick="acScanCurrent()">🔍 Chercher dans cette vidéo</button>
+      <button type="button" class="btn-dev btn-dev-export ac-run" onclick="acScanSeries()">🔍 Toute la série</button>
+      <button type="button" class="btn-dev btn-dev-close" id="acStopBtn" onclick="acStop()" style="display:none;">⏹ Arrêter</button>
+    </div>
+    <div id="acStatus" class="ac-status"></div>
+  </div>
   <div class="dev-actions" style="flex-wrap:wrap;">
     <button type="button" class="btn-dev btn-dev-export" onclick="exportDataJson()">📥 Exporter data.json</button>
     <button type="button" class="btn-dev btn-dev-export" onclick="copyProgress()">📋 Copier progression</button>
@@ -172,6 +183,7 @@
 <script src="js/beta.js"></script>
 <script src="js/custom-player.js"></script>
 <script src="js/devmode.js"></script>
+<script src="js/autochap.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

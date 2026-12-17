@@ -1473,3 +1473,10 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 .settings-sec small { text-transform:none; letter-spacing:0; }
 #settingsPlayer .beta-row { margin-bottom:6px; }
 #settingsPlayer .beta-row input { accent-color:var(--red); }
+/* Chapitrage auto (mode développeur) */
+.ac-status { font-size:10px; color:var(--text-dim); margin-top:6px; line-height:1.4; }
+.ac-status:empty { display:none; }
+.dev-chapter-delete.ac-learn { opacity:0.7; }
+.dev-chapter-delete.ac-learn:hover { opacity:1; }
+.ac-opt { display:flex; gap:6px; align-items:flex-start; font-size:10px; color:var(--text-dim); margin-top:6px; cursor:pointer; }
+.ac-opt input { margin-top:1px; accent-color:#ff8800; }

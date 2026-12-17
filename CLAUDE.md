@@ -18,7 +18,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Structure
 - `index.html` : une seule page. Ordre des scripts important :
-  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → app.js`
+  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → autochap.js → app.js`
 - `css/style.css` : tout le style (variables `--bg`, `--bg3`, `--text`, `--text-dim`, `--border`, `--red`).
 - `data/data.json` : créateurs → catégories → vidéos (id Streamable), chapitres, sagas/arcs.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
@@ -28,6 +28,13 @@ tout push sur `main` met le site en ligne en ~1 min.
   (écran noir, minuteur de veille via `svRenderSettings()` / `svSettingChange()` de `custom-player.js`, + les bêtas).
   Le mode développeur reste réservé au chapitrage / export / logs.
 - `js/beta.js` : fonctionnalités bêta.
+- `js/autochap.js` : **chapitrage automatique** (mode dev, bloc « 🤖 Chapitrage auto »). 🎓 sur un chapitre = apprendre
+  son empreinte sonore (chroma 12 notes, toutes les 0,25 s, max 90 s ; modèles par série dans `sv_autochap_v1`, titre
+  avec `{n}` = n° d'épisode + chapitre « après » à +N s). « Chercher » lit le son du mp4 **mobile** de Streamable
+  (Range + parseur mp4 maison + `AudioDecoder` WebCodecs, rien gardé en mémoire), compare, et ajoute des chapitres LOCAUX
+  (`devChapters`). Par défaut seulement le 1er passage par vidéo (= `startEp`) : le streamer saute souvent l'opening,
+  la numérotation « dans l'ordre » serait fausse ; case « Tous les passages » (`sv_autochap_all`). Seuil `AC_MIN_SCORE`
+  0,45 (bruit ≈ 0,15–0,3, vrai opening ≈ 0,5–0,7). ~1 min pour une vidéo de 6 h. Testé : HXH, épisode retrouvé à ±5 s.
 - `js/custom-player.js` : **lecteur StreamVault (lecteur par défaut)**. Voir « Lecteur » ci-dessous.
 
 ## Lecteur StreamVault (`js/custom-player.js`)
