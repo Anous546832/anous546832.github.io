@@ -80,6 +80,7 @@
     <input type="text" class="dev-input" id="devTitleInput" placeholder="Nom du chapitre (ex: Épisode 4 - Examen)" autocomplete="off" />
     <button type="button" class="btn-dev btn-dev-add" onclick="addChapter()">+ Ajouter</button>
   </div>
+  <button type="button" class="btn-dev btn-dev-export qm-open" onclick="closeDevPanel(); qmOpen();" title="Barre par-dessus la vidéo : E = début d'épisode ici (numéroté tout seul), puis saut de 20 min">⚡ Marquage rapide des épisodes</button>
   <div class="dev-chapter-list" id="devChapterList">
     <div style="color:var(--text-dim); font-size:11px; padding:12px; text-align:center;">Aucun chapitre ajouté</div>
   </div>
@@ -184,6 +185,7 @@
 <script src="js/custom-player.js"></script>
 <script src="js/devmode.js"></script>
 <script src="js/autochap.js"></script>
+<script src="js/quickmark.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

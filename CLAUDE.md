@@ -18,7 +18,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Structure
 - `index.html` : une seule page. Ordre des scripts important :
-  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → autochap.js → app.js`
+  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → autochap.js → quickmark.js → app.js`
 - `css/style.css` : tout le style (variables `--bg`, `--bg3`, `--text`, `--text-dim`, `--border`, `--red`).
 - `data/data.json` : créateurs → catégories → vidéos (id Streamable), chapitres, sagas/arcs.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
@@ -35,6 +35,13 @@ tout push sur `main` met le site en ligne en ~1 min.
   (`devChapters`). Par défaut seulement le 1er passage par vidéo (= `startEp`) : le streamer saute souvent l'opening,
   la numérotation « dans l'ordre » serait fausse ; case « Tous les passages » (`sv_autochap_all`). Seuil `AC_MIN_SCORE`
   0,45 (bruit ≈ 0,15–0,3, vrai opening ≈ 0,5–0,7). ~1 min pour une vidéo de 6 h. Testé : HXH, épisode retrouvé à ±5 s.
+  Limite (dite par le propriétaire) : l'opening change au fil des séries et le streamer le saute souvent ; aucun son
+  ne revient de façon fiable à chaque épisode. Ce qu'il veut : savoir à quel épisode on en est → marquage rapide :
+- `js/quickmark.js` : **⚡ Marquage rapide des épisodes** (bouton en haut du mode dev). Barre par-dessus la vidéo
+  (`#qmBar`, dans `.container` pour rester visible en plein écran) : E = chapitre local « Épisode N » au moment actuel
+  (N deviné : dernier « Épisode N » avant ce moment + 1, sinon `startEp`) puis saut de 20 min (`QM_JUMP`) ; N = +20 min,
+  Maj+←/→ = ±1 min (la touche n'atteint pas le lecteur), U = annuler, Échap = fermer. Autre vidéo ouverte → repart
+  de son 1er épisode.
 - `js/custom-player.js` : **lecteur StreamVault (lecteur par défaut)**. Voir « Lecteur » ci-dessous.
 
 ## Lecteur StreamVault (`js/custom-player.js`)

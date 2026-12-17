@@ -1480,3 +1480,21 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 .dev-chapter-delete.ac-learn:hover { opacity:1; }
 .ac-opt { display:flex; gap:6px; align-items:flex-start; font-size:10px; color:var(--text-dim); margin-top:6px; cursor:pointer; }
 .ac-opt input { margin-top:1px; accent-color:#ff8800; }
+/* Marquage rapide des épisodes (mode développeur) */
+.qm-open { width:100%; margin:8px 0; padding:8px; font-size:11px; }
+.qm-bar { position:fixed; top:calc(var(--header-h) + 8px); left:50%; transform:translateX(-50%); z-index:1200; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; max-width:calc(100vw - 16px); padding:8px 10px; background:rgba(10,10,12,0.94); border:1px solid #ff8800; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,0.5); font-family:var(--font-body); font-size:12px; color:var(--text); }
+.qm-bar button { background:var(--bg3); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:11px; cursor:pointer; white-space:nowrap; }
+.qm-bar button:hover:not(:disabled) { border-color:#ff8800; }
+.qm-bar button:disabled { opacity:0.35; cursor:default; }
+.qm-bar kbd { font-family:inherit; font-size:9px; opacity:0.6; border:1px solid currentColor; border-radius:3px; padding:0 3px; margin-left:3px; }
+.qm-head { color:#ff8800; font-weight:700; }
+.qm-num { display:inline-flex; align-items:center; gap:4px; }
+.qm-num button { padding:3px 8px; }
+.qm-n { min-width:84px; text-align:center; }
+.qm-n.over { color:#ff8800; }
+.qm-bar .qm-main { background:var(--red); border-color:var(--red); color:#fff; font-weight:600; padding:6px 12px; }
+.qm-nav { display:inline-flex; gap:4px; flex-wrap:wrap; justify-content:center; }
+.qm-bar .qm-close { background:none; border:none; font-size:14px; }
+.qm-msg { flex-basis:100%; text-align:center; font-size:10px; color:var(--text-dim); min-height:0; }
+.qm-msg:empty { display:none; }
+@media (max-width: 768px) { .qm-bar { top:auto; bottom:calc(env(safe-area-inset-bottom) + 96px); gap:4px; padding:6px; } .qm-bar kbd { display:none; } .qm-nav { flex-wrap:nowrap; } .qm-bar button { padding:5px 7px; } }
