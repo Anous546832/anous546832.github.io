@@ -36,9 +36,14 @@ function _qmRender() {
   bar.querySelector('[data-a="undo"]').disabled = !_qmDone.length;
 }
 function _qmRefresh() {
-  if (typeof _acRefreshCurrent === 'function') _acRefreshCurrent();
-  else renderDevChapters();
+  renderDevChapters();
+  if (player && currentVideo) {
+    const chapters = getChapters(currentVideo), t = getTimecodes()[currentVideo.id] || 0;
+    updateChapterDisplay(chapters[findCurrentChapterIndex(t, chapters)] || chapters[0], chapters);
+  }
 }
+// Ancien chapitrage automatique au son (retiré) : on efface ses données restées sur l'appareil
+try { localStorage.removeItem('sv_autochap_v1'); localStorage.removeItem('sv_autochap_all'); } catch (e) {}
 
 async function qmOpen() {
   if (!currentVideo || !player) { alert("Lance une vidéo d'abord"); return; }

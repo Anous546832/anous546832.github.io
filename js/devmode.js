@@ -52,7 +52,6 @@ function openDevPanel() {
     if (clearBtn){ clearBtn.disabled = false; clearBtn.style.opacity = "1"; }
     chapterList.style.opacity = "1";
     renderDevChapters();
-    if (typeof acRender === 'function') acRender();
   } else {
     timeInput.disabled = true; timeInput.placeholder = "Aucune vidéo";
     titleInput.disabled = true; titleInput.placeholder = "Lance une vidéo d'abord";
@@ -61,7 +60,6 @@ function openDevPanel() {
     if (clearBtn){ clearBtn.disabled = true; clearBtn.style.opacity = "0.4"; }
     chapterList.innerHTML = `<div style="color:var(--text-dim);font-size:11px;padding:12px;text-align:center;">Lance une vidéo pour gérer les chapitres</div>`;
     chapterList.style.opacity = "0.5";
-    if (typeof acRender === 'function') acRender();
   }
 }
 function grabCurrentTime() {
@@ -133,7 +131,6 @@ function renderDevChapters() {
   list.innerHTML = unique.map((ch, i) => `<div class="dev-chapter-item" style="${ch.source==='local'?'border-left:2px solid #ff8800;':''}">
     <span style="color:${ch.source==='local'?'#ff8800':'var(--text-dim)'};font-weight:600;">#${i+1}</span> <span class="dev-chapter-time">${formatSeconds(ch.start)}</span> <span class="dev-chapter-name">${_esc(ch.title)}</span>
     ${ch.source==='local'?'<span style="font-size:8px;color:#ff8800;">LOCAL</span>':''}
-    <button class="dev-chapter-delete ac-learn" title="Apprendre ce passage pour le retrouver automatiquement (🤖 Chapitrage auto)" onclick="acLearn(${ch.start})">🎓</button>
     <button class="dev-chapter-delete" onclick="deleteDevChapterFull(${_esc(JSON.stringify(videoId))},${ch.start},${_esc(JSON.stringify(ch.source))})">✕</button></div>`).join('');
 }
 function clearDevChapters() {
