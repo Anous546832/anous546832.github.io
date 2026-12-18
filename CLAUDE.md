@@ -117,7 +117,10 @@ pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body
 `body.ov-pinned` quand ancrée avec 📌, zone invisible `#ovScrim` à droite de la liste ouverte (non ancrée) : un toucher la referme sans rien déclencher dessous, réglage `betaOpt('overlay-mode','pinned')` ; zone du bord 48 px, arrêtée au-dessus des
 commandes du lecteur ; libellé « CHAPITRE » masqué).
 Bêtas essayées puis retirées (déc. 2026, jugées inutiles par le propriétaire) : bouton « épisode suivant dans la vidéo »,
-liste par épisode dans la liste de gauche, alerte de nouvelle version. Ne pas les reproposer.
+liste par épisode dans la liste de gauche. Ne pas les reproposer.
+Alerte de nouvelle version (pour tous, dans `app.js`, `_upCheck`) : relit `SV_VERSION` dans `js/custom-player.js` en ligne
+toutes les 5 min (et au retour sur l'onglet) ; bandeau `#svUpdate` « Recharger » qui re-télécharge chaque fichier avec
+`cache:'reload'` puis recharge. C'est pour ça que `SV_VERSION` doit changer à chaque push.
 Devenues des fonctions du lecteur (ne plus les chercher dans beta.js) : lecteur intégré, lecteur personnalisé,
 épisode suivant auto, épisode suivant muet (supprimé), minuteur de veille, bouton « activer le son », écran noir.
 La barre de recherche a été retirée (à refaire plus tard, en mieux).
