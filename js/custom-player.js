@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.18-3';
+const SV_VERSION = '2026.12.18-4';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -44,6 +44,7 @@ const _CP_SVG = {
   full:  '<path d="M4 9V4h5v2H6v3H4zm10-5h6v5h-2V6h-4V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z"/>',
   exit:  '<path d="M7 4h2v5H4V7h3V4zm8 0h2v3h3v2h-5V4zM4 15h5v5H7v-3H4v-2zm11 0h5v2h-3v3h-2v-5z"/>',
   pip:   '<path d="M3 5h18v6h-2V7H5v10h6v2H3V5zm10 8h8v6h-8v-6z"/>',
+  next:  '<path d="M6 18l8.5-6L6 6v12zM16 6h2v12h-2z"/>',
   gear:  '<path fill-rule="evenodd" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L14.9 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>'
 };
 const _CP_RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
@@ -82,6 +83,7 @@ function _cpBuild(video, area) {
     <button type="button" class="cp-big" aria-label="Lecture">${_cpIcon('play')}</button>
     <div class="cp-spinner"></div>
     <div class="cp-hint left"></div><div class="cp-hint right"></div>
+    <button type="button" class="cp-side" aria-label="Ouvrir la liste" title="Liste des vidéos"><span>›</span></button>
     <button type="button" class="cp-soundpill">🔇 Son coupé · toucher pour l'activer</button>
     <div class="cp-menu" role="dialog" aria-label="Réglages du lecteur">
       <div class="cp-page cp-page-main">
@@ -89,6 +91,12 @@ function _cpBuild(video, area) {
         <button type="button" class="cp-item cp-toggle-black" role="switch"><span class="cp-item-label">⬛ Écran noir en pause</span><span class="cp-switch"></span></button>
         <button type="button" class="cp-item cp-cast"><span class="cp-item-label">📺 Envoyer sur un appareil</span><span class="cp-item-val cp-cast-val"></span></button>
         <button type="button" class="cp-item cp-dl"><span class="cp-item-label">⬇️ Télécharger l'épisode</span><span class="cp-item-val cp-dl-size"></span></button>
+        <div class="cp-menu-sep cp-fs-only"></div>
+        <button type="button" class="cp-item cp-fs-only" data-act="sync"><span class="cp-item-label">🔄 Synchroniser maintenant</span></button>
+        <button type="button" class="cp-item cp-fs-only" data-act="watch"><span class="cp-item-label">👥 Regarder à plusieurs</span></button>
+        <button type="button" class="cp-item cp-fs-only" data-act="link"><span class="cp-item-label">🔗 Lier un appareil</span></button>
+        <button type="button" class="cp-item cp-fs-only" data-act="settings"><span class="cp-item-label">⚙️ Réglages</span></button>
+        <button type="button" class="cp-item cp-fs-only" data-act="dev"><span class="cp-item-label">🛠 Mode développeur</span></button>
       </div>
       <div class="cp-page cp-page-sleep">
         <button type="button" class="cp-item cp-item-head cp-go-main"><span class="cp-item-arrow">‹</span><span class="cp-item-label">Minuteur de veille</span></button>
@@ -105,6 +113,7 @@ function _cpBuild(video, area) {
         <button type="button" class="cp-btn cp-play" aria-label="Lecture / pause"></button>
         <button type="button" class="cp-btn cp-skip cp-back" aria-label="Reculer de 10 secondes">${_cpIcon('back')}</button>
         <button type="button" class="cp-btn cp-skip cp-fwd" aria-label="Avancer de 10 secondes">${_cpIcon('fwd')}</button>
+        <button type="button" class="cp-btn cp-next" aria-label="Épisode suivant">${_cpIcon('next')}</button>
         <div class="cp-vol">
           <button type="button" class="cp-btn cp-mute" aria-label="Couper / remettre le son"></button>
           <input class="cp-volr" type="range" min="0" max="1" step="0.05" aria-label="Volume">
@@ -256,6 +265,14 @@ function _cpBuild(video, area) {
     $('.cp-volr').value = video.muted ? 0 : video.volume;
     $('.cp-speed').textContent = String(video.playbackRate).replace('.', ',') + '×';
     $('.cp-full').innerHTML = _cpIcon(isFs() ? 'exit' : 'full');
+    // Bouton « suivant » (affiché en plein écran, où le bouton du haut n'est plus visible)
+    const nx = typeof getNextChapterOrVideo === 'function' ? getNextChapterOrVideo() : null, nb = $('.cp-next');
+    nb.hidden = !nx;
+    if (nx) {
+      const what = nx.type === 'chapter' ? 'Chapitre suivant' : 'Épisode suivant';
+      nb.title = what + ' : ' + (nx.type === 'chapter' ? nx.chapter.title : nx.video.title);
+      nb.setAttribute('aria-label', what);
+    }
   }
 
   // ── Barre de progression (souris + tactile, avec glisser) ──
@@ -338,6 +355,9 @@ function _cpBuild(video, area) {
   $('.cp-play').addEventListener('click', () => { toggle(); show(); }, sig);
   $('.cp-back').addEventListener('click', () => skip(-10), sig);
   $('.cp-fwd').addEventListener('click', () => skip(10), sig);
+  $('.cp-next').addEventListener('click', () => { if (getNextChapterOrVideo()) loadNextVideoOrChapter(); }, sig);
+  $('.cp-side').addEventListener('click', e => { e.stopPropagation(); _svFsSide(true); }, sig);
+  root.querySelectorAll('.cp-item[data-act]').forEach(b => b.addEventListener('click', () => { setMenu(false); _svFsMenuAction(b.dataset.act); }, sig));
   $('.cp-mute').addEventListener('click', () => { toggleMute(); show(); }, sig);
   $('.cp-volr').addEventListener('input', e => { const v = +e.target.value; video.volume = v; video.muted = v === 0; show(); }, sig);
   $('.cp-speed').addEventListener('click', () => {
@@ -592,6 +612,7 @@ function _autoNextStart() {
 // ─── Branchements appelés par player.js (loadVideo) ──────────────────────────
 function svVideoLoaded() {
   _msMeta();
+  _svFsSide(false); // plein écran : la liste se replie quand on choisit une vidéo
   _autoNextCancel();
   _blackoutHide(); // nouvelle vidéo : on repart image visible
   _cpCleanupIfDetached();
@@ -646,6 +667,44 @@ function svPlayerReady(p) {
       } catch (e) {}
     }, 400);
   }
+}
+
+// ─── Plein écran (sur .container) ─────────────────────────────────────────────
+// Le header n'est plus visible : la liste de gauche passe par-dessus la vidéo (poignée › à gauche, visible
+// avec les commandes), le bouton « suivant » va dans la barre et les entrées du menu ☰ dans la roue ⚙️.
+function _svFsBox() { return document.querySelector('.container'); }
+function _svFsSide(open) {
+  const c = _svFsBox();
+  if (c) c.classList.toggle('fs-side-open', !!open && c.classList.contains('sv-fs'));
+}
+function _svFsUpdate() {
+  const c = _svFsBox(); if (!c) return;
+  const on = (document.fullscreenElement || document.webkitFullscreenElement) === c;
+  c.classList.toggle('sv-fs', on);
+  if (!on) { c.classList.remove('fs-side-open'); return; }
+  if (!c.querySelector('.fs-scrim')) {
+    // Zone à droite de la liste ouverte : un toucher la referme sans rien déclencher dessous (pause, plein écran…)
+    const scrim = document.createElement('div');
+    scrim.className = 'fs-scrim';
+    const swallow = e => { e.preventDefault(); e.stopPropagation(); };
+    ['pointerdown', 'pointerup', 'touchstart', 'mousedown', 'mouseup', 'dblclick'].forEach(ev => scrim.addEventListener(ev, swallow, { passive: false }));
+    scrim.addEventListener('touchend', e => { swallow(e); _svFsSide(false); }, { passive: false });
+    scrim.addEventListener('click', e => { swallow(e); _svFsSide(false); });
+    c.appendChild(scrim);
+  }
+}
+document.addEventListener('fullscreenchange', _svFsUpdate);
+document.addEventListener('webkitfullscreenchange', _svFsUpdate);
+// Entrées du menu ☰ dans la roue ⚙️ : les fenêtres (Réglages, lier un appareil…) sont hors du plein écran,
+// on en sort donc d'abord. La synchro, elle, n'a pas besoin de fenêtre.
+function _svFsMenuAction(act) {
+  const fns = { sync: window.forceSyncNow, watch: window.startWatchMenu, link: window.openLinkDeviceMenu, settings: window.openSettings, dev: window.toggleDevMode };
+  const fn = fns[act];
+  if (typeof fn !== 'function') return;
+  if (act === 'sync') { fn(); return; }
+  const fe = document.fullscreenElement || document.webkitFullscreenElement, ex = document.exitFullscreen || document.webkitExitFullscreen;
+  if (fe && ex) Promise.resolve(ex.call(document)).catch(() => {}).then(() => setTimeout(fn, 60));
+  else fn();
 }
 
 // ─── Commandes sur l'écran verrouillé / notification / écouteurs (Media Session) ─
