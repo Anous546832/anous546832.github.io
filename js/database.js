@@ -240,6 +240,7 @@ function createVideoElement(v, catData, watched, timecodes, resume) {
     <div class="item-right"><input type="text" class="time-input" placeholder="${isW?'✓':'—'}" value="${isW?'':displayTime}" onclick="event.stopPropagation()" onblur="commitTimecodeInput('${v.id}', this.value)" ${isW?'disabled':''} style="${isW?'opacity:0.4;pointer-events:none;':''}"><div class="status-icon" title="${isW?'Marquer non vu':'Marquer vu'}">${isW?'✓':'+'}</div></div>`;
   el.onclick = () => loadVideo(v);
   el.querySelector('.status-icon').onclick = (e) => toggleWatched(v.id, e);
+  if (typeof betaVideoItem === 'function') betaVideoItem(el, v, isCurrent, isW); // bêta « liste par épisode »
   return el;
 }
 function deleteFromResume(key) {

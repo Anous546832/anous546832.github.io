@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.17-4';
+const SV_VERSION = '2026.12.18-1';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -242,6 +242,7 @@ function _cpBuild(video, area) {
     $('.cp-fill').style.width = pct + '%';
     $('.cp-thumb').style.left = pct + '%';
     $('.cp-time').innerHTML = '<b>' + _cpFmt(t) + '</b> / ' + _cpFmt(d);
+    if (typeof betaCpRender === 'function') betaCpRender(root, t); // bêta « épisode suivant dans la vidéo »
     let be = 0;
     const b = video.buffered;
     for (let i = 0; i < b.length; i++) if (b.start(i) <= video.currentTime + 1) be = Math.max(be, b.end(i));

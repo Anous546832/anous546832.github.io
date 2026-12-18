@@ -106,6 +106,14 @@ Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `overlay-mod
 pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body.ov-side-open` au survol/toucher,
 `body.ov-pinned` quand ancrée avec 📌, zone invisible `#ovScrim` à droite de la liste ouverte (non ancrée) : un toucher la referme sans rien déclencher dessous, réglage `betaOpt('overlay-mode','pinned')` ; zone du bord 48 px, arrêtée au-dessus des
 commandes du lecteur ; libellé « CHAPITRE » masqué).
+`episode-skip` (⏭ bouton « Ép. N ⏭ » dans `.cp-bottom` + « Ép. N temps » dans `.cp-time`, via `betaCpRender(root, t)` appelé par
+`render()` du lecteur ; Maj+N), `episode-list` (📋 vidéo active dépliée en épisodes dans la liste de gauche, via `betaVideoItem()`
+appelé par `createVideoElement` ; état déduit du timecode, rien n'est stocké ; clic sur une autre vidéo → `_epPendingSeek`),
+`media-session` (📱 écran verrouillé / écouteurs : `navigator.mediaSession`), `update-check` (🔔 relit `SV_VERSION` en ligne toutes
+les 5 min ; « Recharger » re-télécharge chaque fichier avec `cache:'reload'` puis recharge).
+Épisodes d'une vidéo : `_epList(v)` = chapitres dont le titre commence par « Épisode N » / « Episode N » (même avec une suite,
+ex. « Episode 12 - OPENING ») ; fin du dernier = chapitre suivant qui n'est pas un épisode (ex. « FIN »). Les réactions durent
+souvent 1 à 2 h par épisode (pauses du streamer) : ne pas deviner la fin d'un épisode à partir de sa durée d'anime.
 Devenues des fonctions du lecteur (ne plus les chercher dans beta.js) : lecteur intégré, lecteur personnalisé,
 épisode suivant auto, épisode suivant muet (supprimé), minuteur de veille, bouton « activer le son », écran noir.
 La barre de recherche a été retirée (à refaire plus tard, en mieux).
