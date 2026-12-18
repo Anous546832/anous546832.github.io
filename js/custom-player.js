@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.18-1';
+const SV_VERSION = '2026.12.18-2';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -242,7 +242,6 @@ function _cpBuild(video, area) {
     $('.cp-fill').style.width = pct + '%';
     $('.cp-thumb').style.left = pct + '%';
     $('.cp-time').innerHTML = '<b>' + _cpFmt(t) + '</b> / ' + _cpFmt(d);
-    if (typeof betaCpRender === 'function') betaCpRender(root, t); // bêta « épisode suivant dans la vidéo »
     let be = 0;
     const b = video.buffered;
     for (let i = 0; i < b.length; i++) if (b.start(i) <= video.currentTime + 1) be = Math.max(be, b.end(i));
@@ -592,6 +591,7 @@ function _autoNextStart() {
 
 // ─── Branchements appelés par player.js (loadVideo) ──────────────────────────
 function svVideoLoaded() {
+  _msMeta();
   _autoNextCancel();
   _blackoutHide(); // nouvelle vidéo : on repart image visible
   _cpCleanupIfDetached();
@@ -611,6 +611,14 @@ function svPlayerReady(p) {
     clearTimeout(_svPauseTimer);
     _svPauseTimer = setTimeout(() => { if (_svPaused && !_svEnded && !_svLoading) _sleepDisarm(); }, 1500);
     _blackoutShow(); // instantané : aucun délai, pour ne rien laisser voir
+  });
+  p.on('play', () => _msState('playing'));
+  p.on('pause', () => _msState('paused'));
+  let msTick = 0;
+  p.on('timeupdate', res => {
+    const now = Date.now();
+    if (now - msTick < 1000 || !res || !(res.seconds >= 0)) return;
+    msTick = now; _msTick(res.seconds);
   });
   p.on('ended', () => {
     _svEnded = true;
@@ -639,6 +647,84 @@ function svPlayerReady(p) {
     }, 400);
   }
 }
+
+// ─── Commandes sur l'écran verrouillé / notification / écouteurs (Media Session) ─
+// Titre affiché : « Épisode N · titre de la vidéo » quand la vidéo a des chapitres « Épisode N ».
+// Piste suivante : épisode suivant dans la même vidéo, sinon vidéo suivante. Piste précédente :
+// début de l'épisode en cours (ou le précédent si on vient de commencer).
+function _epList(v) { // épisodes d'une vidéo = chapitres « Épisode N » / « Episode N » (avec ou sans suite)
+  if (!v || typeof getChapters !== 'function') return [];
+  const byN = new Map();
+  getChapters(v).forEach(ch => {
+    const m = /^\s*[ÉEée]pisode\s+(\d+(?:x\d+)?)/i.exec(ch.title || '');
+    if (!m) return;
+    const cur = byN.get(m[1]);
+    if (!cur || ch.start < cur.start) byN.set(m[1], { n: m[1], start: Number(ch.start) || 0 });
+  });
+  return [...byN.values()].sort((a, b) => a.start - b.start);
+}
+function _epAt(eps, t) {
+  let i = -1;
+  eps.forEach((e, k) => { if (e.start <= t + 0.5) i = k; });
+  return i;
+}
+function _epJump(dir) {
+  if (!player || !currentVideo) return false;
+  const eps = _epList(currentVideo); if (!eps.length) return false;
+  const t = getLiveTimecode(currentVideo.id), i = _epAt(eps, t);
+  const target = dir > 0 ? eps[i + 1] : i >= 0 ? ((t - eps[i].start > 5 || i === 0) ? eps[i] : eps[i - 1]) : null;
+  if (!target) return false;
+  player.setCurrentTime(target.start);
+  saveTimecode(currentVideo.id, target.start);
+  return true;
+}
+const _msOk = 'mediaSession' in navigator;
+let _msLastEp = null;
+function _msSeekBy(d) {
+  if (player) player.getCurrentTime(t => player.setCurrentTime(Math.max(0, (Number(t) || 0) + d)));
+}
+function _msSetup() {
+  if (!_msOk) return;
+  const h = {
+    play: () => player && player.play(),
+    pause: () => player && player.pause(),
+    seekbackward: d => _msSeekBy(-((d && d.seekOffset) || 10)),
+    seekforward: d => _msSeekBy((d && d.seekOffset) || 10),
+    seekto: d => { if (player && d && d.seekTime >= 0) player.setCurrentTime(d.seekTime); },
+    previoustrack: () => { if (!_epJump(-1)) _msSeekBy(-10); },
+    nexttrack: () => { if (!_epJump(1) && getNextChapterOrVideo()) loadNextVideoOrChapter(); }
+  };
+  Object.keys(h).forEach(a => { try { navigator.mediaSession.setActionHandler(a, h[a]); } catch (e) {} });
+}
+function _msMeta(t) {
+  if (!_msOk || !currentVideo || typeof MediaMetadata === 'undefined') return;
+  const cat = data[currentCreator] && data[currentCreator].categories[currentCategory];
+  const eps = _epList(currentVideo);
+  const i = eps.length ? _epAt(eps, t !== undefined ? t : getLiveTimecode(currentVideo.id)) : -1;
+  _msLastEp = currentVideo.id + ':' + i;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: i >= 0 ? 'Épisode ' + eps[i].n + ' · ' + currentVideo.title : currentVideo.title,
+      artist: (cat && cat.title) || 'StreamVault',
+      album: (data[currentCreator] && data[currentCreator].name) || 'StreamVault',
+      artwork: [
+        { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }
+      ]
+    });
+  } catch (e) {}
+}
+function _msState(s) { if (_msOk) { try { navigator.mediaSession.playbackState = s; } catch (e) {} } }
+function _msTick(t) {
+  if (!_msOk || !currentVideo) return;
+  const eps = _epList(currentVideo);
+  if (eps.length && _msLastEp !== currentVideo.id + ':' + _epAt(eps, t)) _msMeta(t); // l'épisode a changé
+  const v = _nativeVideo, d = v && isFinite(v.duration) ? v.duration : 0;
+  if (d > 0 && player && player._native && navigator.mediaSession.setPositionState) {
+    try { navigator.mediaSession.setPositionState({ duration: d, playbackRate: v.playbackRate || 1, position: Math.min(d, Math.max(0, t)) }); } catch (e) {}
+  }
+}
+_msSetup();
 
 // ─── Onglet Réglages (menu ☰) : mêmes réglages que la roue ⚙️ du lecteur ─────
 function svRenderSettings() {
