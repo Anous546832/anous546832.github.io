@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.18-4';
+const SV_VERSION = '2026.12.18-5';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -91,12 +91,6 @@ function _cpBuild(video, area) {
         <button type="button" class="cp-item cp-toggle-black" role="switch"><span class="cp-item-label">⬛ Écran noir en pause</span><span class="cp-switch"></span></button>
         <button type="button" class="cp-item cp-cast"><span class="cp-item-label">📺 Envoyer sur un appareil</span><span class="cp-item-val cp-cast-val"></span></button>
         <button type="button" class="cp-item cp-dl"><span class="cp-item-label">⬇️ Télécharger l'épisode</span><span class="cp-item-val cp-dl-size"></span></button>
-        <div class="cp-menu-sep cp-fs-only"></div>
-        <button type="button" class="cp-item cp-fs-only" data-act="sync"><span class="cp-item-label">🔄 Synchroniser maintenant</span></button>
-        <button type="button" class="cp-item cp-fs-only" data-act="watch"><span class="cp-item-label">👥 Regarder à plusieurs</span></button>
-        <button type="button" class="cp-item cp-fs-only" data-act="link"><span class="cp-item-label">🔗 Lier un appareil</span></button>
-        <button type="button" class="cp-item cp-fs-only" data-act="settings"><span class="cp-item-label">⚙️ Réglages</span></button>
-        <button type="button" class="cp-item cp-fs-only" data-act="dev"><span class="cp-item-label">🛠 Mode développeur</span></button>
       </div>
       <div class="cp-page cp-page-sleep">
         <button type="button" class="cp-item cp-item-head cp-go-main"><span class="cp-item-arrow">‹</span><span class="cp-item-label">Minuteur de veille</span></button>
@@ -357,7 +351,6 @@ function _cpBuild(video, area) {
   $('.cp-fwd').addEventListener('click', () => skip(10), sig);
   $('.cp-next').addEventListener('click', () => { if (getNextChapterOrVideo()) loadNextVideoOrChapter(); }, sig);
   $('.cp-side').addEventListener('click', e => { e.stopPropagation(); _svFsSide(true); }, sig);
-  root.querySelectorAll('.cp-item[data-act]').forEach(b => b.addEventListener('click', () => { setMenu(false); _svFsMenuAction(b.dataset.act); }, sig));
   $('.cp-mute').addEventListener('click', () => { toggleMute(); show(); }, sig);
   $('.cp-volr').addEventListener('input', e => { const v = +e.target.value; video.volume = v; video.muted = v === 0; show(); }, sig);
   $('.cp-speed').addEventListener('click', () => {
@@ -671,7 +664,7 @@ function svPlayerReady(p) {
 
 // ─── Plein écran (sur .container) ─────────────────────────────────────────────
 // Le header n'est plus visible : la liste de gauche passe par-dessus la vidéo (poignée › à gauche, visible
-// avec les commandes), le bouton « suivant » va dans la barre et les entrées du menu ☰ dans la roue ⚙️.
+// avec les commandes), et le bouton « suivant » va dans la barre.
 function _svFsBox() { return document.querySelector('.container'); }
 function _svFsSide(open) {
   const c = _svFsBox();
@@ -695,17 +688,6 @@ function _svFsUpdate() {
 }
 document.addEventListener('fullscreenchange', _svFsUpdate);
 document.addEventListener('webkitfullscreenchange', _svFsUpdate);
-// Entrées du menu ☰ dans la roue ⚙️ : les fenêtres (Réglages, lier un appareil…) sont hors du plein écran,
-// on en sort donc d'abord. La synchro, elle, n'a pas besoin de fenêtre.
-function _svFsMenuAction(act) {
-  const fns = { sync: window.forceSyncNow, watch: window.startWatchMenu, link: window.openLinkDeviceMenu, settings: window.openSettings, dev: window.toggleDevMode };
-  const fn = fns[act];
-  if (typeof fn !== 'function') return;
-  if (act === 'sync') { fn(); return; }
-  const fe = document.fullscreenElement || document.webkitFullscreenElement, ex = document.exitFullscreen || document.webkitExitFullscreen;
-  if (fe && ex) Promise.resolve(ex.call(document)).catch(() => {}).then(() => setTimeout(fn, 60));
-  else fn();
-}
 
 // ─── Commandes sur l'écran verrouillé / notification / écouteurs (Media Session) ─
 // Titre affiché : « Épisode N · titre de la vidéo » quand la vidéo a des chapitres « Épisode N ».

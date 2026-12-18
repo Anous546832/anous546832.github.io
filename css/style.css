@@ -1498,7 +1498,7 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 #svUpdate .sv-up-go:disabled { opacity:0.7; cursor:default; }
 #svUpdate .sv-up-x { background:none; border:0; color:var(--text-dim); font-size:14px; cursor:pointer; padding:4px 6px; }
 
-/* Plein écran : liste par-dessus la vidéo (poignée › avec les commandes), « suivant » et menu ☰ dans le lecteur */
+/* Plein écran : liste par-dessus la vidéo (poignée › avec les commandes), bouton « suivant » dans le lecteur */
 .container.sv-fs { background:#000; }
 .container.sv-fs #list { display:flex; position:absolute; top:0; left:0; bottom:0; z-index:30; width:min(340px, 85vw); min-width:0; max-width:85vw; opacity:1; border-right:1px solid var(--border); background:rgba(15,15,20,0.97); box-shadow:0 0 40px rgba(0,0,0,0.6); transform:translateX(-100%); visibility:hidden; transition:transform var(--transition), visibility var(--transition); }
 .container.sv-fs.fs-side-open #list { transform:none; visibility:visible; }
@@ -1511,6 +1511,5 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 .container.sv-fs.fs-side-open .cp .cp-side { opacity:0; pointer-events:none; }
 .cp-side span { display:flex; align-items:center; justify-content:center; width:14px; height:56px; border-radius:0 6px 6px 0; background:rgba(255,255,255,0.22); color:rgba(255,255,255,0.85); font-size:12px; transition:width var(--transition), background var(--transition); }
 .cp-side:hover span { width:18px; background:var(--red); color:#fff; }
-.cp-next, .cp-fs-only { display:none; }
-.container.sv-fs .cp-next:not([hidden]), .container.sv-fs .cp-item.cp-fs-only { display:flex; }
-.container.sv-fs .cp-menu-sep.cp-fs-only { display:block; height:1px; background:var(--border); margin:4px 6px; }
+.cp-next { display:none; }
+.container.sv-fs .cp-next:not([hidden]) { display:flex; }

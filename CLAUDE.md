@@ -50,8 +50,7 @@ tout push sur `main` met le site en ligne en ~1 min.
   à chaque vidéo ; écouteurs liés à un AbortController (`_cpDestroy()` nettoie tout). Plein écran sur `.container`
   (garde l'encart « épisode suivant » visible). En plein écran (classe `.container.sv-fs`, `_svFsUpdate()`), le header est
   invisible : la liste passe par-dessus (poignée `.cp-side`, visible avec les commandes ; `.fs-side-open`, zone `.fs-scrim`
-  qui referme sans rien déclencher), bouton `.cp-next` (>|) dans la barre, entrées du menu ☰ dans ⚙️ (`.cp-fs-only`,
-  `_svFsMenuAction` : sort du plein écran avant d'ouvrir une fenêtre, sauf la synchro). Téléphone : toucher = afficher, double-toucher gauche/droite = ±10 s.
+  qui referme sans rien déclencher), bouton `.cp-next` (>|) dans la barre. Les entrées du menu ☰ dans ⚙️ ont été essayées puis retirées (pas pertinentes). Téléphone : toucher = afficher, double-toucher gauche/droite = ±10 s.
 - Intégré par défaut (anciennes bêtas) : épisode suivant auto (5 s, `SV_AUTONEXT_SECONDS`, pas si `inactivityPoints`
   non vide), pastille « son coupé » quand muet ou volume 0 (clic → son remis, 10 % si le volume était à 0),
   volume gardé par appareil.
