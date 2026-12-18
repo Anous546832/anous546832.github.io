@@ -63,7 +63,17 @@ tout push sur `main` met le site en ligne en ~1 min.
 - Menu ⚙️ façon YouTube (page principale + sous-page) : minuteur de veille (survit au passage à l'épisode suivant,
   annulé par une vraie pause), écran noir en pause (`#videoArea.sv-blackout-video` cache l'image ; bloc `.sv-blackout`
   avec le repli Embedly), téléchargement (lien direct du mp4 : Streamable l'envoie en pièce jointe).
+- Écran verrouillé / notification / écouteurs (par défaut) : `navigator.mediaSession` (`_msSetup`, `_msMeta`, `_msTick`).
+  Titre « Épisode N · vidéo » via `_epList(v)` (chapitres « Épisode N » / « Episode N », même avec une suite) ; piste suivante =
+  épisode suivant dans la vidéo (`_epJump`), sinon vidéo suivante. Les réactions durent souvent 1 à 2 h par épisode :
+  ne jamais deviner la fin d'un épisode à partir de sa durée d'anime.
 - Branchements dans `loadVideo` : `svNativeLoad`, `svVideoLoaded()`, `svPlayerReady(player)` (puis les `beta*`).
+
+## Appli installable
+`manifest.webmanifest` + `icons/` (192, 512, maskable 512, apple-touch-icon 180, dessinées comme le logo `.logo-icon`) + balises
+`apple-*` dans `index.html`. **Pas de service worker** (volontaire : pas de cache en plus). Aide dans ⚙️ Réglages → 📲
+(`renderInstallHelp()` dans `app.js`, bouton si Chrome envoie `beforeinstallprompt`). Sur iPhone, l'appli a un stockage séparé
+de Safari : il faut relier la synchro (🔗 Lier un appareil) après l'installation.
 
 ## Contraintes du repli Embedly (iframe)
 Lecture auto AVEC le son impossible : l'iframe interne d'Embedly n'a pas `allow="autoplay"` ; un clic simulé ne compte
@@ -106,14 +116,8 @@ Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `overlay-mod
 pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body.ov-side-open` au survol/toucher,
 `body.ov-pinned` quand ancrée avec 📌, zone invisible `#ovScrim` à droite de la liste ouverte (non ancrée) : un toucher la referme sans rien déclencher dessous, réglage `betaOpt('overlay-mode','pinned')` ; zone du bord 48 px, arrêtée au-dessus des
 commandes du lecteur ; libellé « CHAPITRE » masqué).
-`episode-skip` (⏭ bouton « Ép. N ⏭ » dans `.cp-bottom` + « Ép. N temps » dans `.cp-time`, via `betaCpRender(root, t)` appelé par
-`render()` du lecteur ; Maj+N), `episode-list` (📋 vidéo active dépliée en épisodes dans la liste de gauche, via `betaVideoItem()`
-appelé par `createVideoElement` ; état déduit du timecode, rien n'est stocké ; clic sur une autre vidéo → `_epPendingSeek`),
-`media-session` (📱 écran verrouillé / écouteurs : `navigator.mediaSession`), `update-check` (🔔 relit `SV_VERSION` en ligne toutes
-les 5 min ; « Recharger » re-télécharge chaque fichier avec `cache:'reload'` puis recharge).
-Épisodes d'une vidéo : `_epList(v)` = chapitres dont le titre commence par « Épisode N » / « Episode N » (même avec une suite,
-ex. « Episode 12 - OPENING ») ; fin du dernier = chapitre suivant qui n'est pas un épisode (ex. « FIN »). Les réactions durent
-souvent 1 à 2 h par épisode (pauses du streamer) : ne pas deviner la fin d'un épisode à partir de sa durée d'anime.
+Bêtas essayées puis retirées (déc. 2026, jugées inutiles par le propriétaire) : bouton « épisode suivant dans la vidéo »,
+liste par épisode dans la liste de gauche, alerte de nouvelle version. Ne pas les reproposer.
 Devenues des fonctions du lecteur (ne plus les chercher dans beta.js) : lecteur intégré, lecteur personnalisé,
 épisode suivant auto, épisode suivant muet (supprimé), minuteur de veille, bouton « activer le son », écran noir.
 La barre de recherche a été retirée (à refaire plus tard, en mieux).

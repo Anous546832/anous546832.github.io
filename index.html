@@ -6,6 +6,13 @@
 <meta name="description" content="StreamVault — Suivi de progression pour tes séries animées">
 <meta name="theme-color" content="#0f0f14">
 <title>StreamVault</title>
+<!-- Appli installable (écran d'accueil du téléphone / PC) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StreamVault">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
 <!-- preconnect sur les deux domaines Google Fonts : googleapis pour le CSS, gstatic pour les fichiers de police -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,6 +111,8 @@
     <h3>⚙️ Réglages</h3>
     <div class="settings-sec">🎬 Lecteur <small>(cet appareil)</small></div>
     <div id="settingsPlayer"></div>
+    <div class="settings-sec">📲 Installer l'appli</div>
+    <div id="settingsInstall" class="settings-install"></div>
     <div class="beta-box">
       <div class="beta-head">
         <span>🧪 Fonctionnalités bêta</span>

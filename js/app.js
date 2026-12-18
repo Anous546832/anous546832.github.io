@@ -45,8 +45,39 @@ function menuAction(fn) { closeAppMenu(); fn(); }
 function openSettings() {
   if (typeof svRenderSettings === 'function') svRenderSettings();
   if (typeof renderBetaPanel === 'function') renderBetaPanel();
+  renderInstallHelp();
   document.getElementById('settingsOverlay').classList.add('active');
 }
 function closeSettings() { document.getElementById('settingsOverlay')?.classList.remove('active'); }
+
+// ─── Appli installable (manifest.webmanifest + icons/) ───────────────────────
+// Pas de service worker : le site reste toujours en ligne, sans cache en plus à gérer.
+// Chrome peut quand même proposer « Installer » (beforeinstallprompt) : on garde l'événement pour le bouton.
+let _installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _installEvt = e; renderInstallHelp(); });
+window.addEventListener('appinstalled', () => { _installEvt = null; renderInstallHelp(); });
+function _isInstalledApp() {
+  return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+}
+function renderInstallHelp() {
+  const box = document.getElementById('settingsInstall');
+  if (!box) return;
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let html;
+  if (_isInstalledApp()) html = '✓ Tu utilises déjà l\'appli StreamVault sur cet appareil.';
+  else if (_installEvt) html = '<button type="button" class="btn-dev btn-dev-export" onclick="installApp()">📲 Installer StreamVault</button>';
+  else if (ios) html = 'Dans <b>Safari</b> : bouton <b>Partager</b> <span aria-hidden="true">⬆️</span> → <b>« Sur l\'écran d\'accueil »</b>.' +
+    '<small>Sur iPhone, l\'appli garde ses données à part de Safari : une fois installée, ouvre Menu ☰ → 🔗 Lier un appareil pour retrouver ta progression.</small>';
+  else html = 'Menu <b>⋮</b> du navigateur → <b>« Ajouter à l\'écran d\'accueil »</b> ou <b>« Installer l\'appli »</b> (Chrome, Edge, Samsung Internet).' +
+    '<small>Ta progression et tes réglages sont repris tels quels.</small>';
+  box.innerHTML = html;
+}
+async function installApp() {
+  if (!_installEvt) return;
+  const e = _installEvt; _installEvt = null;
+  try { await e.prompt(); } catch (err) {}
+  renderInstallHelp();
+}
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu-wrap')) closeAppMenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeAppMenu(); closeSettings(); } });
