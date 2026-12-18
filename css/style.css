@@ -1513,3 +1513,7 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 .cp-side:hover span { width:18px; background:var(--red); color:#fff; }
 .cp-next { display:none; }
 .container.sv-fs .cp-next:not([hidden]) { display:flex; }
+.cp-upd { display:none; }
+.container.sv-fs .cp-upd:not([hidden]) { display:flex; align-items:center; gap:5px; flex:none; height:30px; margin:0 6px; padding:0 12px; border:none; border-radius:15px; background:var(--red); color:#fff; font:600 12px var(--font-body); white-space:nowrap; cursor:pointer; }
+.container.sv-fs .cp-upd:disabled { opacity:0.7; cursor:default; }
+@media (max-width: 600px) { .container.sv-fs .cp-upd .cp-upd-t { display:none; } .container.sv-fs .cp-upd:not([hidden]) { padding:0 9px; } }

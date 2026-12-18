@@ -111,7 +111,8 @@ function _upShow(ver) {
   }
   box.innerHTML = `<span>🔔 Nouvelle version <b>v${_esc(ver)}</b> disponible</span><button type="button" class="sv-up-go">Recharger</button><button type="button" class="sv-up-x" aria-label="Plus tard">✕</button>`;
   box.querySelector('.sv-up-go').onclick = _upReload;
-  box.querySelector('.sv-up-x').onclick = () => { _upDismissed = ver; box.remove(); };
+  box.querySelector('.sv-up-x').onclick = () => { _upDismissed = ver; box.remove(); svUpdateNotice(null); };
+  svUpdateNotice(ver); // plein écran : le bandeau est caché, le lecteur affiche un bouton à la place
 }
 async function _upReload() {
   const b = document.querySelector('#svUpdate .sv-up-go');

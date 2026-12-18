@@ -123,6 +123,8 @@ liste par épisode dans la liste de gauche. Ne pas les reproposer.
 Alerte de nouvelle version (pour tous, dans `app.js`, `_upCheck`) : relit `SV_VERSION` dans `js/custom-player.js` en ligne
 toutes les 5 min (et au retour sur l'onglet) ; bandeau `#svUpdate` « Recharger » qui re-télécharge chaque fichier avec
 `cache:'reload'` puis recharge. C'est pour ça que `SV_VERSION` doit changer à chaque push.
+En plein écran le bandeau est invisible (hors de `.container`) : `svUpdateNotice(ver)` affiche à la place le bouton
+`.cp-upd` « 🔔 Mettre à jour » dans la barre du lecteur (plein écran seulement ; ✕ sur le bandeau le retire aussi).
 Devenues des fonctions du lecteur (ne plus les chercher dans beta.js) : lecteur intégré, lecteur personnalisé,
 épisode suivant auto, épisode suivant muet (supprimé), minuteur de veille, bouton « activer le son », écran noir.
 La barre de recherche a été retirée (à refaire plus tard, en mieux).

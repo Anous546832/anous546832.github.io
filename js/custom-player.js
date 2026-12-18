@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.18-5';
+const SV_VERSION = '2026.12.18-6';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -115,6 +115,7 @@ function _cpBuild(video, area) {
         <div class="cp-time"></div>
         <div class="cp-sleep" title="Minuteur de veille"></div>
         <div class="cp-spacer"><span class="cp-ver" title="Version du site">v${SV_VERSION}</span><button type="button" class="cp-chapter" aria-label="Chapitres"><span class="cp-chapter-t"></span><span class="cp-chapter-a">▾</span></button></div>
+        <button type="button" class="cp-upd" hidden>🔔<span class="cp-upd-t">Mettre à jour</span></button>
         <button type="button" class="cp-btn cp-speed" aria-label="Vitesse de lecture"></button>
         <button type="button" class="cp-btn cp-gear" aria-label="Réglages">${_cpIcon('gear')}</button>
         <button type="button" class="cp-btn cp-pip" aria-label="Image dans l'image" title="Image dans l'image">${_cpIcon('pip')}</button>
@@ -259,6 +260,10 @@ function _cpBuild(video, area) {
     $('.cp-volr').value = video.muted ? 0 : video.volume;
     $('.cp-speed').textContent = String(video.playbackRate).replace('.', ',') + '×';
     $('.cp-full').innerHTML = _cpIcon(isFs() ? 'exit' : 'full');
+    // Nouvelle version en ligne (affiché en plein écran, où le bandeau 🔔 n'est pas visible)
+    const up = $('.cp-upd');
+    up.hidden = !_svUpdVer;
+    if (_svUpdVer) up.title = 'Nouvelle version v' + _svUpdVer + ' : recharger le site';
     // Bouton « suivant » (affiché en plein écran, où le bouton du haut n'est plus visible)
     const nx = typeof getNextChapterOrVideo === 'function' ? getNextChapterOrVideo() : null, nb = $('.cp-next');
     nb.hidden = !nx;
@@ -350,6 +355,10 @@ function _cpBuild(video, area) {
   $('.cp-back').addEventListener('click', () => skip(-10), sig);
   $('.cp-fwd').addEventListener('click', () => skip(10), sig);
   $('.cp-next').addEventListener('click', () => { if (getNextChapterOrVideo()) loadNextVideoOrChapter(); }, sig);
+  $('.cp-upd').addEventListener('click', e => {
+    e.currentTarget.disabled = true; e.currentTarget.querySelector('.cp-upd-t').textContent = 'Mise à jour…';
+    if (typeof _upReload === 'function') _upReload();
+  }, sig);
   $('.cp-side').addEventListener('click', e => { e.stopPropagation(); _svFsSide(true); }, sig);
   $('.cp-mute').addEventListener('click', () => { toggleMute(); show(); }, sig);
   $('.cp-volr').addEventListener('input', e => { const v = +e.target.value; video.volume = v; video.muted = v === 0; show(); }, sig);
@@ -665,6 +674,9 @@ function svPlayerReady(p) {
 // ─── Plein écran (sur .container) ─────────────────────────────────────────────
 // Le header n'est plus visible : la liste de gauche passe par-dessus la vidéo (poignée › à gauche, visible
 // avec les commandes), et le bouton « suivant » va dans la barre.
+// Version plus récente trouvée par l'alerte de mise à jour (app.js) : null si rien ou si le bandeau a été fermé
+let _svUpdVer = null;
+function svUpdateNotice(ver) { _svUpdVer = ver || null; if (_cp && _cp.refresh) _cp.refresh(); }
 function _svFsBox() { return document.querySelector('.container'); }
 function _svFsSide(open) {
   const c = _svFsBox();
