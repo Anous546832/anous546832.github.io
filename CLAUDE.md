@@ -12,7 +12,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 - Les nouveautés expérimentales passent par le **système de bêta** (voir plus bas), pour qu'il les teste en production sans impacter le reste.
 - Il édite via GitHub web / PC : pousser directement sur `main` est accepté, **un commit par changement**, message clair en français.
 - Ne jamais écraser `data/data.json` sans demande : c'est son contenu (exporté depuis le mode développeur).
-- **À chaque push qui touche le site** : changer `SV_VERSION` en haut de `js/custom-player.js` (format `AAAA.MM.JJ-n`,
+- **À chaque push qui touche le site** : changer `SV_VERSION` en haut de `js/custom-player.js` **et la même valeur dans `version.txt`** (format `AAAA.MM.JJ-n`,
   n = numéro du push du jour). Elle s'affiche au milieu de la barre du lecteur : c'est ainsi qu'il vérifie qu'il a la mise à jour.
 - `js/utils.js` est en fins de ligne CRLF : ne pas le réécrire en entier, éviter les diffs de fins de ligne.
 
@@ -124,9 +124,9 @@ pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body
 commandes du lecteur ; libellé « CHAPITRE » masqué).
 Bêtas essayées puis retirées (déc. 2026, jugées inutiles par le propriétaire) : bouton « épisode suivant dans la vidéo »,
 liste par épisode dans la liste de gauche. Ne pas les reproposer.
-Alerte de nouvelle version (pour tous, dans `app.js`, `_upCheck`) : relit `SV_VERSION` dans `js/custom-player.js` en ligne
-toutes les 5 min (et au retour sur l'onglet) ; bandeau `#svUpdate` « Recharger » qui re-télécharge chaque fichier avec
-`cache:'reload'` puis recharge. C'est pour ça que `SV_VERSION` doit changer à chaque push.
+Alerte de nouvelle version (pour tous, dans `app.js`, `_upCheck`) : lit `version.txt` (quelques octets) en ligne
+toutes les 10 s, seulement si la page est affichée (et au retour sur l'onglet) ; bandeau `#svUpdate` « Recharger » qui re-télécharge chaque fichier avec
+`cache:'reload'` puis recharge. C'est pour ça que `SV_VERSION` et `version.txt` doivent changer ensemble à chaque push.
 En plein écran le bandeau est invisible (hors de `.container`) : `svUpdateNotice(ver)` affiche à la place le bouton
 `.cp-upd` « 🔔 Mettre à jour » dans la barre du lecteur (plein écran seulement ; ✕ sur le bandeau le retire aussi).
 Devenues des fonctions du lecteur (ne plus les chercher dans beta.js) : lecteur intégré, lecteur personnalisé,
