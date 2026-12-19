@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.19-2';
+const SV_VERSION = '2026.12.19-3';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -334,7 +334,7 @@ function _cpBuild(video, area) {
   // ── Zone de la vidéo : clic (souris) / toucher, double-toucher pour ±10 s ──
   const layer = $('.cp-click');
   let lastType = 'mouse';
-  // Gestes tactiles : appui long (0,4 s) puis glisser.
+  // Gestes tactiles : appui court (0,25 s) puis glisser.
   // ↕ sur la moitié droite = volume ; ↔ = avancer / reculer (aperçu sur la barre), appliqué au relâchement.
   const gestBox = $('.cp-gest');
   let g = null;
@@ -361,12 +361,12 @@ function _cpBuild(video, area) {
       try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
       gestShow(g.right ? '↕ Volume · ↔ Avancer / reculer' : '↔ Avancer / reculer');
       show();
-    }, 400);
+    }, 250);
   }, sig);
   layer.addEventListener('pointermove', e => {
     if (!g || e.pointerId !== g.id) return;
     let dx = e.clientX - g.x, dy = e.clientY - g.y;
-    if (!g.armed) { if (Math.hypot(dx, dy) > 10) gestEnd(false); return; } // a bougé avant l'appui long : geste normal
+    if (!g.armed) { if (Math.hypot(dx, dy) > 10) gestEnd(false); return; } // a bougé avant l'appui : geste normal
     if (!g.mode) {
       if (Math.hypot(dx, dy) < 10) return;
       if (Math.abs(dy) > Math.abs(dx)) g.mode = g.right ? 'vol' : 'none'; // volume : moitié droite seulement
@@ -383,7 +383,7 @@ function _cpBuild(video, area) {
       if (v > 0 && Math.abs(video.volume - v) > 0.02) gestShow('🔊 Ici, le volume se règle avec les boutons du téléphone'); // iPhone : volume en lecture seule
       else gestShow((v === 0 ? '🔇' : v < 0.5 ? '🔉' : '🔊') + ' ' + Math.round(v * 100) + ' %');
     } else if (g.mode === 'seek') {
-      const d = dur(), r = dx / g.w, secs = Math.sign(r) * (120 * Math.abs(r) + 480 * r * r); // plus on va loin, plus ça accélère (bord = ±10 min)
+      const d = dur(), r = dx / g.w, secs = Math.round(Math.sign(r) * (120 * Math.abs(r) + 480 * r * r) / 5) * 5; // par pas de 5 s ; plus on va loin, plus ça accélère (bord = ±10 min)
       st.dragT = Math.min(Math.max(0, g.t0 + secs), Math.max(0, d - 0.1));
       const diff = st.dragT - g.t0;
       gestShow((diff < 0 ? '⏪ − ' : '⏩ + ') + _cpFmt(Math.abs(diff)));
