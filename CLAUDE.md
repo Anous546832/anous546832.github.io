@@ -52,7 +52,7 @@ tout push sur `main` met le site en ligne en ~1 min.
   invisible : la liste passe par-dessus (poignée `.cp-side`, visible avec les commandes ; `.fs-side-open`, zone `.fs-scrim`
   qui referme sans rien déclencher), bouton `.cp-next` (>|) dans la barre. Les entrées du menu ☰ dans ⚙️ ont été essayées puis retirées (pas pertinentes). Téléphone : toucher = afficher, double-toucher gauche/droite = ±10 s.
   Gestes tactiles (appui 0,25 s puis glisser, `.cp-gest` affiche la valeur) : ↕ sur la moitié droite = volume
-  (iPhone : volume en lecture seule, message), ↔ = avancer / reculer par pas de 5 s avec accélération (bord = ±10 min), aperçu sur la
+  (iPhone : volume en lecture seule, message), ↔ = avancer / reculer par pas de 5 s avec accélération (bord = ±30 min), aperçu sur la
   barre via `st.dragging`/`tipAt`, appliqué au relâchement ; bouger avant 0,25 s = rien (geste normal).
 - Intégré par défaut (anciennes bêtas) : épisode suivant auto (5 s, `SV_AUTONEXT_SECONDS`, pas si `inactivityPoints`
   non vide), pastille « son coupé » quand muet ou volume 0 (clic → son remis, 10 % si le volume était à 0),

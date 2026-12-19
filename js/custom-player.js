@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.19-3';
+const SV_VERSION = '2026.12.19-4';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -383,7 +383,7 @@ function _cpBuild(video, area) {
       if (v > 0 && Math.abs(video.volume - v) > 0.02) gestShow('🔊 Ici, le volume se règle avec les boutons du téléphone'); // iPhone : volume en lecture seule
       else gestShow((v === 0 ? '🔇' : v < 0.5 ? '🔉' : '🔊') + ' ' + Math.round(v * 100) + ' %');
     } else if (g.mode === 'seek') {
-      const d = dur(), r = dx / g.w, secs = Math.round(Math.sign(r) * (120 * Math.abs(r) + 480 * r * r) / 5) * 5; // par pas de 5 s ; plus on va loin, plus ça accélère (bord = ±10 min)
+      const d = dur(), r = dx / g.w, secs = Math.round(Math.sign(r) * (360 * Math.abs(r) + 1440 * r * r) / 5) * 5; // par pas de 5 s ; plus on va loin, plus ça accélère (bord = ±30 min)
       st.dragT = Math.min(Math.max(0, g.t0 + secs), Math.max(0, d - 0.1));
       const diff = st.dragT - g.t0;
       gestShow((diff < 0 ? '⏪ − ' : '⏩ + ') + _cpFmt(Math.abs(diff)));
