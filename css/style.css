@@ -1316,7 +1316,9 @@ header {
 /* ═══ Bêta : lecteur personnalisé (js/custom-player.js) ═══ */
 .cp { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; justify-content:flex-end; color:#fff; font-family:var(--font-body); user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
 .cp.hide-cursor { cursor:none; }
-.cp-click { position:absolute; inset:0; }
+.cp-click { position:absolute; inset:0; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.cp-gest { position:absolute; top:18%; left:50%; transform:translateX(-50%); padding:9px 16px; border-radius:22px; background:rgba(0,0,0,0.7); font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; opacity:0; transition:opacity 0.2s; pointer-events:none; z-index:3; }
+.cp-gest.on { opacity:1; }
 .cp-big { position:absolute; top:50%; left:50%; width:72px; height:72px; border-radius:50%; border:none; background:rgba(232,25,44,0.92); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 0 30px var(--red-glow); opacity:0; pointer-events:none; transform:translate(-50%,-50%) scale(0.85); transition:opacity var(--transition), transform var(--transition); }
 .cp-big svg { width:34px; height:34px; margin-left:4px; fill:currentColor; }
 .cp.is-paused .cp-big { opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }

@@ -10,7 +10,7 @@
 
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.18-6';
+const SV_VERSION = '2026.12.19-1';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -82,7 +82,7 @@ function _cpBuild(video, area) {
     <div class="cp-click"></div>
     <button type="button" class="cp-big" aria-label="Lecture">${_cpIcon('play')}</button>
     <div class="cp-spinner"></div>
-    <div class="cp-hint left"></div><div class="cp-hint right"></div>
+    <div class="cp-hint left"></div><div class="cp-hint right"></div><div class="cp-gest"></div>
     <button type="button" class="cp-side" aria-label="Ouvrir la liste" title="Liste des vidéos"><span>›</span></button>
     <button type="button" class="cp-soundpill">🔇 Son coupé · toucher pour l'activer</button>
     <div class="cp-menu" role="dialog" aria-label="Réglages du lecteur">
@@ -334,6 +334,71 @@ function _cpBuild(video, area) {
   // ── Zone de la vidéo : clic (souris) / toucher, double-toucher pour ±10 s ──
   const layer = $('.cp-click');
   let lastType = 'mouse';
+  // Gestes tactiles : appui long (0,4 s) puis glisser.
+  // ↕ sur la moitié droite = volume ; ↔ = avancer / reculer (aperçu sur la barre), appliqué au relâchement.
+  const gestBox = $('.cp-gest');
+  let g = null;
+  function gestShow(txt) { clearTimeout(gestBox._t); gestBox.textContent = txt; gestBox.classList.add('on'); }
+  function gestEnd(apply) {
+    if (!g) return;
+    clearTimeout(g.timer);
+    if (g.mode === 'seek') {
+      st.dragging = false; root.classList.remove('dragging'); tip.classList.remove('on');
+      if (apply) setPos(st.dragT);
+      render();
+    }
+    if (g.armed) { clearTimeout(gestBox._t); gestBox._t = setTimeout(() => gestBox.classList.remove('on'), g.mode ? 500 : 0); show(); }
+    g = null;
+  }
+  layer.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || st.menuOpen) return;
+    if (g) { gestEnd(false); return; } // 2e doigt : on annule
+    const r = layer.getBoundingClientRect();
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, right: e.clientX - r.left > r.width / 2, w: r.width, h: r.height, armed: false, mode: null };
+    g.timer = setTimeout(() => {
+      if (!g) return;
+      g.armed = true;
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+      gestShow(g.right ? '↕ Volume · ↔ Avancer / reculer' : '↔ Avancer / reculer');
+      show();
+    }, 400);
+  }, sig);
+  layer.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    let dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.armed) { if (Math.hypot(dx, dy) > 10) gestEnd(false); return; } // a bougé avant l'appui long : geste normal
+    if (!g.mode) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dy) > Math.abs(dx)) g.mode = g.right ? 'vol' : 'none'; // volume : moitié droite seulement
+      else if (dur()) { g.mode = 'seek'; g.t0 = curT(); st.dragging = true; st.dragT = g.t0; root.classList.add('dragging'); }
+      else g.mode = 'none';
+      g.x = e.clientX; g.y = e.clientY; dx = dy = 0;
+      g.v0 = video.muted ? 0 : video.volume;
+      show();
+    }
+    if (g.mode === 'vol') {
+      const v = Math.round(Math.min(1, Math.max(0, g.v0 - dy / Math.min(320, Math.max(150, g.h * 0.7)))) * 100) / 100;
+      video.muted = v === 0;
+      if (v > 0) video.volume = v;
+      if (v > 0 && Math.abs(video.volume - v) > 0.02) gestShow('🔊 Ici, le volume se règle avec les boutons du téléphone'); // iPhone : volume en lecture seule
+      else gestShow((v === 0 ? '🔇' : v < 0.5 ? '🔉' : '🔊') + ' ' + Math.round(v * 100) + ' %');
+    } else if (g.mode === 'seek') {
+      const d = dur(), r = dx / g.w, secs = Math.sign(r) * (120 * Math.abs(r) + 480 * r * r); // plus on va loin, plus ça accélère (bord = ±10 min)
+      st.dragT = Math.min(Math.max(0, g.t0 + secs), Math.max(0, d - 0.1));
+      const diff = st.dragT - g.t0;
+      gestShow((diff < 0 ? '⏪ − ' : '⏩ + ') + _cpFmt(Math.abs(diff)));
+      render(); tipAt(st.dragT / d);
+    }
+  }, sig);
+  layer.addEventListener('pointerup', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const armed = g.armed;
+    gestEnd(true);
+    if (armed) { e.stopImmediatePropagation(); st.lastTap = 0; } // pas de toucher / pause après un geste
+  }, sig);
+  layer.addEventListener('pointercancel', () => gestEnd(false), sig);
+  layer.addEventListener('touchmove', e => { if (g && g.armed && e.cancelable) e.preventDefault(); }, { passive: false, signal: ac.signal }); // pas de défilement de la page pendant le geste
+  layer.addEventListener('contextmenu', e => { if (lastType !== 'mouse' || g) e.preventDefault(); }, sig); // pas de menu de l'appui long
   layer.addEventListener('pointerup', e => {
     lastType = e.pointerType;
     if (st.menuOpen) { setMenu(false); return; } // un toucher à côté ferme le menu ⚙️
