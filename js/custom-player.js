@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.19-5';
+const SV_VERSION = '2026.12.19-6';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -748,10 +748,19 @@ function _svFsSide(open) {
   const c = _svFsBox();
   if (c) c.classList.toggle('fs-side-open', !!open && c.classList.contains('sv-fs'));
 }
+// Liste des chapitres (#chapterDropdown, dans le header) : en plein écran, seul .container est affiché.
+// On la déplace dedans le temps du plein écran (bouton chapitre de la barre), puis on la remet à sa place.
+let _svDdHome = null;
+function _svFsDropdown(c, on) {
+  const dd = document.getElementById('chapterDropdown'); if (!dd) return;
+  if (on && dd.parentElement !== c) { _svDdHome = { parent: dd.parentElement, next: dd.nextSibling }; c.appendChild(dd); }
+  else if (!on && _svDdHome && dd.parentElement === c) { _svDdHome.parent.insertBefore(dd, _svDdHome.next); _svDdHome = null; }
+}
 function _svFsUpdate() {
   const c = _svFsBox(); if (!c) return;
   const on = (document.fullscreenElement || document.webkitFullscreenElement) === c;
   c.classList.toggle('sv-fs', on);
+  _svFsDropdown(c, on);
   if (!on) { c.classList.remove('fs-side-open'); return; }
   if (!c.querySelector('.fs-scrim')) {
     // Zone à droite de la liste ouverte : un toucher la referme sans rien déclencher dessous (pause, plein écran…)
