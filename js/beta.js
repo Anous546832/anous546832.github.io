@@ -214,7 +214,9 @@ function _ovSetup(on) {
   edge.innerHTML = '<span>›</span>';
   edge.title = 'Ouvrir la liste';
   document.body.appendChild(edge);
-  edge.addEventListener('mouseenter', () => _ovSetSide(true), sig);
+  // Souris : ouverture au survol. Toucher : seulement au clic (sinon la liste s'ouvrait avant le clic,
+  // qui retombait alors sur la vidéo de la liste sous le doigt et la lançait)
+  edge.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') _ovSetSide(true); }, sig);
   edge.addEventListener('click', () => _ovSetSide(true), sig);
 
   // Bouton 📌 en haut de la liste

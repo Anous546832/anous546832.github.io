@@ -118,7 +118,8 @@ Pour ajouter une bêta :
 2. dans le code : `if (betaOn('mon-id')) { ... }`, ou en CSS `body.beta-mon-id ...` ;
 3. pour réagir au lecteur : `betaPlayerReady(player)` est appelé dans `loadVideo` (événements play/pause/ended).
 Bêta existantes : `real-time-grab` (⏱️ lit la vraie position), `overlay-mode` (🪟 header flottant sans logo, caché
-pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body.ov-side-open` au survol/toucher,
+pendant la lecture via `body.ov-idle` ; liste repliée sur le bord gauche, `body.ov-side-open` au survol (souris seulement : `pointerenter` + `pointerType`) ou au clic/toucher
+(ouvrir au survol tactile faisait retomber le clic sur une vidéo de la liste),
 `body.ov-pinned` quand ancrée avec 📌, zone invisible `#ovScrim` à droite de la liste ouverte (non ancrée) : un toucher la referme sans rien déclencher dessous, réglage `betaOpt('overlay-mode','pinned')` ; zone du bord 48 px, arrêtée au-dessus des
 commandes du lecteur ; libellé « CHAPITRE » masqué).
 Bêtas essayées puis retirées (déc. 2026, jugées inutiles par le propriétaire) : bouton « épisode suivant dans la vidéo »,
