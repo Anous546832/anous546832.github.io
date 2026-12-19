@@ -8,9 +8,10 @@
 //  • Épisode suivant automatique (5 s), minuteur de veille (⚙️), pastille « son coupé ».
 // Réglages par appareil : localStorage sv_player_v1 ({ sleepMin }).
 
-// Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push
+// Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
+// avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.19-4';
+const SV_VERSION = '2026.12.19-5';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {

@@ -86,22 +86,24 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeApp
 // Relit SV_VERSION dans js/custom-player.js en ligne (sans cache) et la compare à celle qui tourne.
 let _upTimer = null, _upLast = 0, _upFound = null, _upDismissed = null;
 function _upSetup() {
-  _upTimer = setInterval(_upCheck, 5 * 60 * 1000);
+  _upTimer = setInterval(_upCheck, 10 * 1000); // version.txt fait quelques octets : on peut vérifier souvent
   document.addEventListener('visibilitychange', _upVisible);
   setTimeout(_upCheck, 15000);
 }
-function _upVisible() { if (!document.hidden && Date.now() - _upLast > 60000) _upCheck(); }
+function _upVisible() { if (!document.hidden && Date.now() - _upLast > 5000) _upCheck(); }
 async function _upCheck() {
   if (document.hidden || typeof SV_VERSION === 'undefined') return;
   _upLast = Date.now();
   try {
-    const r = await fetch('js/custom-player.js?v=' + Date.now(), { cache: 'no-store' });
+    // version.txt = même valeur que SV_VERSION (custom-player.js), mise à jour à chaque push
+    const r = await fetch('version.txt?v=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
-    const m = /SV_VERSION\s*=\s*'([^']+)'/.exec(await r.text());
+    const m = /^\s*(\d{4}\.\d{2}\.\d{2}-\d+)\s*$/.exec(await r.text());
     if (m && m[1] !== SV_VERSION && m[1] !== _upDismissed) _upShow(m[1]);
   } catch (e) {}
 }
 function _upShow(ver) {
+  if (ver === _upFound && document.getElementById('svUpdate')) return; // déjà affiché (vérif toutes les 10 s)
   _upFound = ver;
   let box = document.getElementById('svUpdate');
   if (!box) {
