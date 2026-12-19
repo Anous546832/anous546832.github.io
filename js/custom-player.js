@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.19-6';
+const SV_VERSION = '2026.12.19-7';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -48,7 +48,9 @@ const _CP_SVG = {
   next:  '<path d="M6 18l8.5-6L6 6v12zM16 6h2v12h-2z"/>',
   gear:  '<path fill-rule="evenodd" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L14.9 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>'
 };
-const _CP_RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
+const _CP_RATES = [0.5, 0.75, 1, 1.1, 1.25, 1.5, 1.75, 2]; // choix rapides du menu vitesse
+const _CP_RATE_MIN = 0.25, _CP_RATE_MAX = 3, _CP_RATE_STEP = 0.05;   // boutons − / +
+function _cpRate(r) { return String(+(+r).toFixed(2)).replace('.', ',') + '×'; }
 
 function _cpIcon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + _CP_SVG[n] + '</svg>'; }
 function _cpFmt(s) {
@@ -88,10 +90,17 @@ function _cpBuild(video, area) {
     <button type="button" class="cp-soundpill">🔇 Son coupé · toucher pour l'activer</button>
     <div class="cp-menu" role="dialog" aria-label="Réglages du lecteur">
       <div class="cp-page cp-page-main">
+        <button type="button" class="cp-item cp-go-speed"><span class="cp-item-label">⏩ Vitesse de lecture</span><span class="cp-item-val cp-speed-val"></span><span class="cp-item-arrow">›</span></button>
         <button type="button" class="cp-item cp-go-sleep"><span class="cp-item-label">😴 Minuteur de veille</span><span class="cp-item-val"></span><span class="cp-item-arrow">›</span></button>
         <button type="button" class="cp-item cp-toggle-black" role="switch"><span class="cp-item-label">⬛ Écran noir en pause</span><span class="cp-switch"></span></button>
         <button type="button" class="cp-item cp-cast"><span class="cp-item-label">📺 Envoyer sur un appareil</span><span class="cp-item-val cp-cast-val"></span></button>
         <button type="button" class="cp-item cp-dl"><span class="cp-item-label">⬇️ Télécharger l'épisode</span><span class="cp-item-val cp-dl-size"></span></button>
+      </div>
+      <div class="cp-page cp-page-speed">
+        <button type="button" class="cp-item cp-item-head cp-go-main"><span class="cp-item-arrow">‹</span><span class="cp-item-label">Vitesse de lecture</span></button>
+        <div class="cp-rate-step"><button type="button" class="cp-rate-btn" data-step="-1" aria-label="Moins vite">−</button><span class="cp-rate-val"></span><button type="button" class="cp-rate-btn" data-step="1" aria-label="Plus vite">+</button></div>
+        <div class="cp-rates">${_CP_RATES.map(r => `<button type="button" class="cp-rate" data-rate="${r}">${r === 1 ? 'Normale' : _cpRate(r)}</button>`).join('')}</div>
+        <div class="cp-menu-sub">Gardée sur cet appareil pour les prochaines vidéos.</div>
       </div>
       <div class="cp-page cp-page-sleep">
         <button type="button" class="cp-item cp-item-head cp-go-main"><span class="cp-item-arrow">‹</span><span class="cp-item-label">Minuteur de veille</span></button>
@@ -176,6 +185,11 @@ function _cpBuild(video, area) {
     root.querySelectorAll('.cp-opt').forEach(c => c.classList.toggle('on', Number(c.dataset.min) === cur));
     const label = (SV_SLEEP_CHOICES.find(([m]) => m === cur) || [0, 'Désactivé'])[1];
     $('.cp-go-sleep .cp-item-val').textContent = label;
+    const rate = video.playbackRate;
+    $('.cp-speed-val').textContent = rate === 1 ? 'Normale' : _cpRate(rate);
+    $('.cp-rate-val').textContent = _cpRate(rate);
+    root.querySelectorAll('.cp-rate').forEach(b => b.classList.toggle('on', Math.abs(Number(b.dataset.rate) - rate) < 0.001));
+    root.querySelectorAll('.cp-rate-btn').forEach(b => { b.disabled = b.dataset.step < 0 ? rate <= _CP_RATE_MIN + 0.001 : rate >= _CP_RATE_MAX - 0.001; });
     $('.cp-toggle-black').setAttribute('aria-checked', String(!!s.blackout));
     $('.cp-toggle-black').classList.toggle('on', !!s.blackout);
     const f = _svCurrentFile;
@@ -259,7 +273,7 @@ function _cpBuild(video, area) {
     $('.cp-play').innerHTML = _cpIcon(paused ? 'play' : 'pause');
     $('.cp-mute').innerHTML = _cpIcon(video.muted || video.volume === 0 ? 'mute' : 'vol');
     $('.cp-volr').value = video.muted ? 0 : video.volume;
-    $('.cp-speed').textContent = String(video.playbackRate).replace('.', ',') + '×';
+    $('.cp-speed').textContent = _cpRate(video.playbackRate);
     $('.cp-full').innerHTML = _cpIcon(isFs() ? 'exit' : 'full');
     // Nouvelle version en ligne (affiché en plein écran, où le bandeau 🔔 n'est pas visible)
     const up = $('.cp-upd');
@@ -428,16 +442,24 @@ function _cpBuild(video, area) {
   $('.cp-side').addEventListener('click', e => { e.stopPropagation(); _svFsSide(true); }, sig);
   $('.cp-mute').addEventListener('click', () => { toggleMute(); show(); }, sig);
   $('.cp-volr').addEventListener('input', e => { const v = +e.target.value; video.volume = v; video.muted = v === 0; show(); }, sig);
+  // Vitesse : menu avec choix rapides + boutons −/+ (pas de 0,05), gardée sur cet appareil
+  function setRate(r) {
+    r = Math.min(_CP_RATE_MAX, Math.max(_CP_RATE_MIN, Math.round(r * 100) / 100));
+    video.playbackRate = r; video.defaultPlaybackRate = r; // garde la vitesse d'un épisode à l'autre
+    _svSetSetting('speed', r);
+    renderMenu(); show();
+  }
   $('.cp-speed').addEventListener('click', () => {
-    const i = _CP_RATES.indexOf(video.playbackRate);
-    const next = _CP_RATES[(i + 1) % _CP_RATES.length];
-    video.playbackRate = next; video.defaultPlaybackRate = next; // garde la vitesse d'un épisode à l'autre
-    show();
+    if (st.menuOpen && root.dataset.menuPage === 'speed') { setMenu(false); return; }
+    setMenu(true); setPage('speed');
   }, sig);
+  $('.cp-go-speed').addEventListener('click', () => { setPage('speed'); show(); }, sig);
+  root.querySelectorAll('.cp-rate').forEach(b => b.addEventListener('click', () => setRate(Number(b.dataset.rate)), sig));
+  root.querySelectorAll('.cp-rate-btn').forEach(b => b.addEventListener('click', () => setRate(video.playbackRate + Number(b.dataset.step) * _CP_RATE_STEP), sig));
   $('.cp-full').addEventListener('click', () => { toggleFs(); show(); }, sig);
   $('.cp-gear').addEventListener('click', () => setMenu(!st.menuOpen), sig);
   $('.cp-go-sleep').addEventListener('click', () => { setPage('sleep'); show(); }, sig);
-  $('.cp-go-main').addEventListener('click', () => { setPage('main'); show(); }, sig);
+  root.querySelectorAll('.cp-go-main').forEach(b => b.addEventListener('click', () => { setPage('main'); show(); }, sig));
   root.querySelectorAll('.cp-opt').forEach(c => c.addEventListener('click', () => {
     _svSetSetting('sleepMin', Number(c.dataset.min) || 0);
     _sleepDisarm();
@@ -570,6 +592,8 @@ function svNativeLoad(id, embedUrl) {
   video.pause(); video.muted = false;
   const savedVol = Number(_svSettings().volume);
   if (_svSettings().volume !== undefined && savedVol >= 0 && savedVol <= 1) video.volume = savedVol; // volume de cet appareil
+  const savedRate = Number(_svSettings().speed); // vitesse de cet appareil
+  if (savedRate >= _CP_RATE_MIN && savedRate <= _CP_RATE_MAX) { video.defaultPlaybackRate = savedRate; video.playbackRate = savedRate; }
   _svCurrentFile = null;
   _cpBuild(video, area);
 

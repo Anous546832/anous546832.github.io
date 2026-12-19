@@ -65,7 +65,9 @@ tout push sur `main` met le site en ligne en ~1 min.
   répond « aucun appareil » : on charge le kit Google Cast (`_gc`, Default Media Receiver). La TV lit le mp4,
   la `<video>` du PC reste en pause ; `toggle/setPos` et l'adaptateur (`play/pause/setCurrentTime/getCurrentTime`)
   pilotent la TV via `_gcActive()`. Fin sur la TV → `ended` local → épisode suivant envoyé à la TV.
-- Menu ⚙️ façon YouTube (page principale + sous-page) : minuteur de veille (survit au passage à l'épisode suivant,
+- Vitesse : le bouton de la barre (et ⚙️ → ⏩) ouvre la sous-page `speed` : choix rapides `_CP_RATES` (dont 1,1×) + boutons
+  −/+ par 0,05 (0,25× à 3×), gardée par appareil (`speed`), réappliquée à chaque vidéo.
+- Menu ⚙️ façon YouTube (page principale + sous-pages) : minuteur de veille (survit au passage à l'épisode suivant,
   annulé par une vraie pause), écran noir en pause (`#videoArea.sv-blackout-video` cache l'image ; bloc `.sv-blackout`
   avec le repli Embedly), téléchargement (lien direct du mp4 : Streamable l'envoie en pièce jointe).
 - Écran verrouillé / notification / écouteurs (par défaut) : `navigator.mediaSession` (`_msSetup`, `_msMeta`, `_msTick`).
@@ -95,7 +97,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Stockage local (localStorage)
 `sv_res_v1` (reprise), `sv_wat_v1` (vus), `sv_time_v1` (timecodes), `sv_dev_chapters` (chapitres ajoutés en mode dev,
 **non synchronisés**), `sv_sync_id`, `sv_device_id`, `sv_doc_v4` / `sv_dirty_v4` (document de synchro),
-`sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `sleepMin`, `blackout`).
+`sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`).
 
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.
