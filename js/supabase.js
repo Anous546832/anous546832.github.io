@@ -264,6 +264,9 @@ async function _sampleTick() {
       _resetSampler(id, _loadDoc().timecodes[id]?.v ?? null);
       return;
     }
+    // Video encore en chargement : le lecteur StreamVault renvoie 0 tant qu'il n'est
+    // pas pret. Sans ce garde-fou, ce 0 etait confirme et effacait la position.
+    if (player._native && !player._ready) { _samp.pending = null; return; }
 
     const pos = await _livePosition();
     if (pos == null || !isFinite(pos) || pos < 0) return;

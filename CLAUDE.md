@@ -104,7 +104,8 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Verrou optimiste : PATCH avec filtre `updated_at=eq.<valeur>` (jamais d'écrasement aveugle).
 - Realtime + polling. Les modifications natives (timecode, vu) doivent être **absorbées**
   (`_absorbNativeChanges()`) avant `_project()`, sinon elles sont perdues entre appareils.
-- Bugs déjà corrigés à ne pas réintroduire : tampon `_tcBuf` obsolète qui écrase, timecodes non absorbés,
+- Bugs déjà corrigés à ne pas réintroduire : 0 enregistré pendant le chargement de la vidéo (l'échantillonneur
+  `_sampleTick` attend `player._ready` du lecteur StreamVault), tampon `_tcBuf` obsolète qui écrase, timecodes non absorbés,
   règle de conflit sur la reprise, course au démarrage, push/flush qui écrase à l'aveugle.
 - `loadVideo(v, ch, restoring)` : la restauration au démarrage (`restoring=true`) n'écrit pas la reprise ; toute
   ouverture par l'utilisateur met à jour `time` (c'est elle qui choisit la série rouverte à l'actualisation).
