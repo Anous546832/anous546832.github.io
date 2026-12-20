@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.20-3';
+const SV_VERSION = '2026.12.20-4';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -506,7 +506,17 @@ function _cpBuild(video, area) {
     else if (k === 'arrowright' || k === 'l') { e.preventDefault(); skip(10); }
     else if (k === 'f') { e.preventDefault(); toggleFs(); }
     else if (k === 'm') { e.preventDefault(); toggleMute(); show(); }
+    else if (k === 'arrowup' || k === 'arrowdown') { e.preventDefault(); keyVol(k === 'arrowup' ? 0.05 : -0.05); }
   }, sig);
+  // ↑/↓ : volume par pas de 5 %, valeur affichée dans la bulle du milieu
+  function keyVol(d) {
+    let v = video.muted ? 0 : video.volume;
+    v = Math.min(1, Math.max(0, Math.round((v + d) * 100) / 100));
+    video.volume = v; video.muted = v === 0;
+    gestShow((v === 0 ? '🔇' : v < 0.5 ? '🔉' : '🔊') + ' ' + Math.round(v * 100) + ' %');
+    gestBox._t = setTimeout(() => gestBox.classList.remove('on'), 900);
+    show();
+  }
 
   // ── Événements de la vidéo ──
   ['play', 'pause', 'ended', 'ratechange'].forEach(ev => video.addEventListener(ev, () => { syncState(); show(); }, sig));
