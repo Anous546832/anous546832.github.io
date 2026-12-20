@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.20-2';
+const SV_VERSION = '2026.12.20-3';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -880,30 +880,6 @@ function _msTick(t) {
   }
 }
 _msSetup();
-
-// ─── Onglet Réglages (menu ☰) : mêmes réglages que la roue ⚙️ du lecteur ─────
-function svRenderSettings() {
-  const box = document.getElementById('settingsPlayer');
-  if (!box) return;
-  const s = _svSettings(), cur = Number(s.sleepMin) || 0;
-  const opts = SV_SLEEP_CHOICES.map(([m, t]) => `<option value="${m}" ${m === cur ? 'selected' : ''}>${t}</option>`).join('');
-  box.innerHTML = `
-    <label class="beta-row">
-      <input type="checkbox" ${s.blackout ? 'checked' : ''} onchange="svSettingChange('blackout', this.checked)" />
-      <span><b>⬛ Écran noir en pause</b><small>Cache l'image quand la vidéo est en pause (anti-spoil)</small></span>
-    </label>
-    <div class="beta-row">
-      <span><b>😴 Minuteur de veille</b><small>Met la vidéo en pause au bout du temps choisi, même si l'épisode suivant démarre</small>
-        <select class="beta-select" onchange="svSettingChange('sleepMin', Number(this.value))">${opts}</select></span>
-    </div>`;
-}
-function svSettingChange(key, val) {
-  _svSetSetting(key, val);
-  const v = _cp && _cp.root.isConnected ? _cp.video : null;
-  if (key === 'sleepMin') { _sleepDisarm(); if (v && !v.paused) _sleepArm(); }
-  if (key === 'blackout') { if (!val) _blackoutHide(); else if (v && v.paused && v.currentTime > 0) _blackoutShow(); }
-  if (_cp) _cp.refresh();
-}
 
 // ─── Écran noir en pause (réglé dans ⚙️, anti-spoil) ─────────────────────────
 // Lecteur StreamVault : on cache seulement l'image, le lecteur garde ses commandes.

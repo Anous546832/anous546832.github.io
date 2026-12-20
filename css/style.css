@@ -1484,10 +1484,6 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 .settings-modal h3 { text-align:center; }
 .settings-sec { font-size:10px; color:var(--text-dim); margin:4px 0 6px; text-transform:uppercase; letter-spacing:1px; }
 .settings-sec small { text-transform:none; letter-spacing:0; }
-#settingsPlayer .beta-row { margin-bottom:6px; }
-#settingsPlayer .beta-row input { accent-color:var(--red); }
-.settings-install { font-size:12px; color:var(--text); line-height:1.5; margin:0 0 14px; }
-.settings-install small { display:block; margin-top:4px; color:var(--text-dim); font-size:11px; }
 /* Marquage rapide des épisodes (mode développeur) */
 .qm-open { width:100%; margin:8px 0; padding:8px; font-size:11px; }
 .qm-bar { position:fixed; top:calc(var(--header-h) + 8px); left:50%; transform:translateX(-50%); z-index:1200; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; max-width:calc(100vw - 16px); padding:8px 10px; background:rgba(10,10,12,0.94); border:1px solid #ff8800; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,0.5); font-family:var(--font-body); font-size:12px; color:var(--text); }

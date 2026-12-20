@@ -24,8 +24,8 @@ tout push sur `main` met le site en ligne en ~1 min.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
 - `js/supabase.js` : synchro v4 (voir ci-dessous). `js/database.js` : accès aux données locales.
 - `js/devmode.js` : mode développeur (chapitres, export data.json, import/copie de progression, logs sync).
-- Onglet **⚙️ Réglages** (menu ☰, `openSettings()` dans `app.js`, `#settingsOverlay`) : réglages pour tous les utilisateurs
-  (écran noir, minuteur de veille via `svRenderSettings()` / `svSettingChange()` de `custom-player.js`, + les bêtas).
+- Onglet **⚙️ Réglages** (menu ☰, `openSettings()` dans `app.js`, `#settingsOverlay`) : contient seulement les bêtas
+  (réglages du lecteur et aide d'installation retirés à la demande : ils sont dans la roue ⚙️ du lecteur).
   Le mode développeur reste réservé au chapitrage / export / logs.
 - `js/beta.js` : fonctionnalités bêta.
 - Chapitrage automatique au son (empreinte de l'opening, WebCodecs) : **essayé puis retiré** à la demande du propriétaire
@@ -78,8 +78,8 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Appli installable
 `manifest.webmanifest` + `icons/` (192, 512, maskable 512, apple-touch-icon 180, dessinées comme le logo `.logo-icon`) + balises
-`apple-*` dans `index.html`. **Pas de service worker** (volontaire : pas de cache en plus). Aide dans ⚙️ Réglages → 📲
-(`renderInstallHelp()` dans `app.js`, bouton si Chrome envoie `beforeinstallprompt`). Sur iPhone, l'appli a un stockage séparé
+`apple-*` dans `index.html`. **Pas de service worker** (volontaire : pas de cache en plus). L'aide d'installation (onglet Réglages)
+a été retirée à la demande du propriétaire. Sur iPhone, l'appli a un stockage séparé
 de Safari : il faut relier la synchro (🔗 Lier un appareil) après l'installation.
 
 ## Contraintes du repli Embedly (iframe)
