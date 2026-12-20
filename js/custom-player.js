@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.20-4';
+const SV_VERSION = '2026.12.20-5';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -442,6 +442,15 @@ function _cpBuild(video, area) {
   $('.cp-side').addEventListener('click', e => { e.stopPropagation(); _svFsSide(true); }, sig);
   $('.cp-mute').addEventListener('click', () => { toggleMute(); show(); }, sig);
   $('.cp-volr').addEventListener('input', e => { const v = +e.target.value; video.volume = v; video.muted = v === 0; show(); }, sig);
+  // Molette sur le volume (bouton + barre) : ±5 % par cran ; le pavé tactile envoie de petits pas, on les cumule
+  let wheelAcc = 0;
+  $('.cp-vol').addEventListener('wheel', e => {
+    e.preventDefault();
+    wheelAcc += e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 400 : 1);
+    if (Math.abs(wheelAcc) < 40) return;
+    keyVol(wheelAcc < 0 ? 0.05 : -0.05);
+    wheelAcc = 0;
+  }, { passive: false, signal: sig.signal });
   // Vitesse : menu avec choix rapides + boutons −/+ (pas de 0,05), gardée sur cet appareil
   function setRate(r) {
     r = Math.min(_CP_RATE_MAX, Math.max(_CP_RATE_MIN, Math.round(r * 100) / 100));
