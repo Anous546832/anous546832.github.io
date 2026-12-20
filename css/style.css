@@ -684,7 +684,8 @@ header {
 #nextOverlay {
   display: none;
   position: absolute;
-  bottom: 30px;
+  z-index: 20; /* au-dessus des commandes du lecteur (.cp), sous la liste du plein écran */
+  bottom: 96px; /* au-dessus de la barre de commandes */
   right: 30px;
   max-width: 300px;
   background: rgba(10,10,12,0.92);
@@ -703,6 +704,10 @@ header {
 #nextOverlay p { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; letter-spacing: 0.5px; }
 #nextOverlay .next-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 12px; }
 #nextOverlay .btn { width: 100%; text-align: center; }
+/* Décompte de l'épisode suivant : le bouton se remplit en SV_AUTONEXT_SECONDS */
+#nextOverlay .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+#nextOverlay.sv-counting .btn-primary::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(255,255,255,0.22); transform-origin: left; animation: svFill var(--sv-an, 5s) linear forwards; }
+@keyframes svFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ═══════════════════════════════════════════
    CATEGORY GRID VIEW
@@ -964,7 +969,7 @@ header {
     min-width: 0;
     opacity: 0;
   }
-  #nextOverlay { bottom: 10px; right: 10px; left: 10px; }
+  #nextOverlay { bottom: 84px; right: 10px; left: 10px; max-width: none; }
   
   .chapter-dropdown {
     left: 10px;
@@ -1300,7 +1305,7 @@ header {
 .beta-select { margin-top:6px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:4px; font-size:10px; padding:3px 6px; }
 .sv-blackout { position:absolute; inset:0; z-index:5; background:#000; display:flex; align-items:center; justify-content:center; cursor:pointer; color:rgba(255,255,255,0.18); font-size:48px; }
 .sv-autonext { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:11px; color:var(--text-dim); }
-.sv-autonext .btn { width:auto; padding:4px 10px; font-size:11px; }
+#nextOverlay .sv-autonext .btn, .sv-autonext .btn { width:auto; padding:4px 10px; font-size:11px; }
 .sv-autonext span { white-space:nowrap; }
 .video-area video { width:100%; height:100%; background:#000; outline:none; }
 

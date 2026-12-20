@@ -4,9 +4,6 @@ let player = null;
 let cinemaMode = false;
 let currentChapterIndex = 0, chapterDropdownOpen = false;
 let lastTimecodeSave = {}, lastTimecodeValue = {};
-let inactivityPoints = [];
-let lastInteraction = Date.now();
-let lastInactivitySave = 0;
 
 // ─── Escape HTML ─────────────────────────────────────────────────────────────
 function _escHtml(s) {
@@ -136,9 +133,6 @@ function loadVideo(v, chapterIndex = 0, restoring = false) {
   document.getElementById("nextOverlay").style.display = "none";
   currentVideo = v; currentCreator = creator; currentCategory = category; currentChapterIndex = chapterIndex;
   if (typeof svVideoChanged === 'function') svVideoChanged(v.id);
-  inactivityPoints = [];
-  lastInteraction = Date.now();
-  lastInactivitySave = 0;
   const chapters = getChapters(v);
   const chapter = chapters[chapterIndex] || chapters[0];
   updateChapterDisplay(chapter, chapters);
@@ -181,12 +175,6 @@ function loadVideo(v, chapterIndex = 0, restoring = false) {
     player.on('timeupdate', res => {
       if (res.seconds > 0) {
         saveTimecode(v.id, res.seconds, false); // mémoire seulement (la persistance est faite par l'échantillonneur)
-
-        const now = Date.now();
-        if (now - lastInteraction > 1200000 && now - lastInactivitySave > 1200000) {
-          inactivityPoints.push({ timecode: Math.floor(res.seconds), timestamp: now });
-          lastInactivitySave = now;
-        }
         const activeInput = document.querySelector('.item.active .time-input');
         if (activeInput) activeInput.value = formatSeconds(res.seconds);
         const newIdx = findCurrentChapterIndex(res.seconds, chapters);
@@ -253,51 +241,15 @@ function showNextOverlay() {
 
   if (idx !== -1 && idx < vids.length - 1) {
     const nextVideo = vids[idx + 1];
-    const hasPoints = inactivityPoints.length > 0;
 
     document.getElementById("nextTitle").textContent = nextVideo.title;
     // overlay est déjà la référence, pas besoin de getElementById une seconde fois
     const pEl = overlay.querySelector("p");
     if (pEl) pEl.textContent = "ÉPISODE SUIVANT";
 
-    // Nettoie les éléments inactivité de la session précédente
-    document.getElementById("inactivitySelect")?.remove();
-    document.getElementById("resumeInactivityBtn")?.remove();
-
-    if (hasPoints) {
-      const select = document.createElement("select");
-      select.id = "inactivitySelect";
-      select.style.cssText = "width:100%;margin-bottom:8px;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px;font-size:11px;font-family:var(--font-body);box-sizing:border-box;";
-      select.innerHTML = `<option value="">💤 Moments d'inactivité</option>
-        ${inactivityPoints.slice().reverse().map(p => `<option value="${p.timecode}">${formatSeconds(p.timecode)}</option>`).join('')}`;
-
-      const btn = document.createElement("button");
-      btn.id = "resumeInactivityBtn";
-      btn.className = "btn btn-ghost";
-      btn.style.cssText = "width:100%;margin-bottom:4px;";
-      btn.textContent = "↩ Reprendre au point sélectionné";
-      btn.onclick = resumeFromInactivity;
-
-      const primaryBtn = overlay.querySelector(".btn-primary");
-      overlay.insertBefore(btn, primaryBtn);
-      overlay.insertBefore(select, primaryBtn);
-    }
-
     overlay.style.display = "block";
   } else {
     overlay.style.display = "none";
-  }
-}
-
-function resumeFromInactivity() {
-  const select = document.getElementById("inactivitySelect");
-  if (!select || !select.value) return;
-  const timecode = parseInt(select.value);
-  document.getElementById("nextOverlay").style.display = "none";
-  if (player && currentVideo) {
-    player.setCurrentTime(timecode);
-    player.play();
-    document.getElementById("headerNextBtn").style.display = "none";
   }
 }
 

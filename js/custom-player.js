@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.20-1';
+const SV_VERSION = '2026.12.20-2';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -663,16 +663,16 @@ function _sleepUpdate() {
 // ─── Épisode suivant automatique (5 s) ───────────────────────────────────────
 // Le compte à rebours s'affiche dans l'encart "ÉPISODE SUIVANT" (#nextOverlay) ;
 // le fermer (✕), cliquer sur Annuler ou changer de vidéo l'arrête.
-// Ne se déclenche pas s'il y a des moments d'inactivité (garde le choix « Reprendre au point… »).
+// Pendant le décompte, le bouton « Regarder maintenant » se remplit (classe .sv-counting).
 let _autoNextTick = null, _autoNextLeft = 0, _autoNextLaunching = false, _autoPlayThis = false;
 
 function _autoNextCancel() {
   if (_autoNextTick) { clearInterval(_autoNextTick); _autoNextTick = null; }
   document.getElementById('svAutoNext')?.remove();
+  document.getElementById('nextOverlay')?.classList.remove('sv-counting');
 }
 function _autoNextStart() {
   _autoNextCancel();
-  if (typeof inactivityPoints !== 'undefined' && inactivityPoints.length) return;
   const next = typeof getNextChapterOrVideo === 'function' ? getNextChapterOrVideo() : null;
   const overlay = document.getElementById('nextOverlay');
   if (!next || next.type !== 'video' || !overlay || overlay.style.display !== 'block') return;
@@ -685,6 +685,9 @@ function _autoNextStart() {
   overlay.insertBefore(box, overlay.querySelector('.btn-primary'));
 
   _autoNextLeft = SV_AUTONEXT_SECONDS;
+  overlay.style.setProperty('--sv-an', SV_AUTONEXT_SECONDS + 's');
+  void overlay.offsetWidth; // relance l'animation de remplissage
+  overlay.classList.add('sv-counting');
   const update = () => {
     if (overlay.style.display !== 'block') { _autoNextCancel(); return; } // encart fermé
     if (_autoNextLeft <= 0) {

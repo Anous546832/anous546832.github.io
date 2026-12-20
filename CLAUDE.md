@@ -54,8 +54,8 @@ tout push sur `main` met le site en ligne en ~1 min.
   Gestes tactiles (appui 0,25 s puis glisser, `.cp-gest` affiche la valeur) : ↕ sur la moitié droite = volume
   (iPhone : volume en lecture seule, message), ↔ = avancer / reculer par pas de 5 s avec accélération (bord = ±30 min), aperçu sur la
   barre via `st.dragging`/`tipAt`, appliqué au relâchement ; bouger avant 0,25 s = rien (geste normal).
-- Intégré par défaut (anciennes bêtas) : épisode suivant auto (5 s, `SV_AUTONEXT_SECONDS`, pas si `inactivityPoints`
-  non vide), pastille « son coupé » quand muet ou volume 0 (clic → son remis, 10 % si le volume était à 0),
+- Intégré par défaut (anciennes bêtas) : épisode suivant auto (5 s, `SV_AUTONEXT_SECONDS`, le bouton « Regarder maintenant » se remplit pendant le décompte ;
+  `#nextOverlay` en `z-index:20`, au-dessus de la barre ; la reprise aux « moments d'inactivité » a été retirée), pastille « son coupé » quand muet ou volume 0 (clic → son remis, 10 % si le volume était à 0),
   volume gardé par appareil.
 - Aperçu au survol de la barre : 2e `<video>` muette dans `.cp-tip` (chargée au survol seulement, une recherche
   à la fois). Coût réseau : quelques Mo par position survolée.
