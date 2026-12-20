@@ -18,7 +18,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Structure
 - `index.html` : une seule page. Ordre des scripts important :
-  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → app.js`
+  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → app.js`
 - `css/style.css` : tout le style (variables `--bg`, `--bg3`, `--text`, `--text-dim`, `--border`, `--red`).
 - `data/data.json` : créateurs → catégories → vidéos (id Streamable), chapitres, sagas/arcs.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
@@ -37,6 +37,11 @@ tout push sur `main` met le site en ligne en ~1 min.
   (N deviné : dernier « Épisode N » avant ce moment + 1, sinon `startEp`) puis saut de 20 min (`QM_JUMP`) ; N = +20 min,
   Maj+←/→ = ±1 min (la touche n'atteint pas le lecteur), U = annuler, Échap = fermer. Autre vidéo ouverte → repart
   de son 1er épisode.
+- `js/ctxmenu.js` : **menu clic droit maison** (appui long sur Android ; Maj + clic droit = menu du navigateur ; champs de texte
+  exclus). Vidéo du lecteur (souris seulement : l'appui long y reste aux gestes), épisode, carte « Reprendre », série (`.cat-card`),
+  saga, arc. Les éléments de la liste portent leurs infos dans `el._sv` (posé dans `database.js`). Un clic à côté ferme sans rien
+  déclencher dessous ; ajouté dans l'élément en plein écran. « Marquer vu » suit `toggleWatched` (efface la position) ; actions
+  groupées → `confirm()` avec le nombre de vidéos.
 - `js/custom-player.js` : **lecteur StreamVault (lecteur par défaut)**. Voir « Lecteur » ci-dessous.
 
 ## Lecteur StreamVault (`js/custom-player.js`)

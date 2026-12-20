@@ -51,6 +51,7 @@ function render() {
         card.innerHTML = `<div class="resume-thumb" style="overflow:hidden;">${icon}</div>
           <div class="resume-info"><div class="resume-title">${item.video.title}</div><div class="resume-sub">${item.creatorName} · ${item.categoryName}</div></div>
           <button class="resume-delete">✕</button>`;
+        card._sv = { key: k, item }; // menu clic droit (ctxmenu.js)
         card.onclick = () => { creator = item.creator; category = item.category; view = "videos"; loadVideo(item.video, item.chapterIndex || 0); };
         card.querySelector('.resume-delete').onclick = (e) => { e.stopPropagation(); deleteFromResume(k); render(); };
         scroll.appendChild(card);
@@ -87,6 +88,7 @@ function render() {
       const card = document.createElement("div");
       card.className = "cat-card";
       card.innerHTML = `<div class="cat-card-icon">${getCategoryIcon(k, cat)}</div><div class="cat-card-info"><div class="cat-card-title">${cat.title}</div><div class="cat-card-count">${total} vidéos${watchedCount>0?` · ${watchedCount} vus`:''}</div></div>`;
+      card._sv = { cat: k }; // menu clic droit (ctxmenu.js)
       card.onclick = () => { category = k; view = "videos"; render(); };
       grid.appendChild(card);
     });
@@ -116,6 +118,7 @@ function render() {
         const sagaHeader = document.createElement("div");
         sagaHeader.className = "saga-header";
         sagaHeader.innerHTML = `<span class="saga-icon">▶</span><div class="saga-info"><div class="saga-title">${saga.title}</div><div class="saga-count">${sagaVideos.length} vidéo${sagaVideos.length>1?'s':''}${sagaArcs.length ? ` · ${sagaArcs[0].startEp}-${sagaArcs[sagaArcs.length-1].endEp}` : ''}</div></div>`;
+        sagaHeader._sv = { kind: 'saga', title: saga.title, videos: sagaVideos }; // menu clic droit (ctxmenu.js)
         const sagaContent = document.createElement("div");
         sagaContent.className = "saga-content";
         const sagaKey = creator + "__" + category + "__" + saga.title;
@@ -217,6 +220,7 @@ function createArcHeaderElement(arc, cat) {
   header.innerHTML = `<span style="background:${arc.color};width:8px;height:8px;border-radius:50%;flex-shrink:0;box-shadow:0 0 8px ${arc.color}44;"></span>
     <span class="arc-header-title" style="border-color:${arc.color}33;color:${arc.color};">${arc.title}</span>
     <span class="arc-header-count">${arcVideos.length} vidéo${arcVideos.length>1?'s':''}</span><span class="arc-header-line"></span>`;
+  header._sv = { kind: 'arc', title: arc.title, videos: arcVideos }; // menu clic droit (ctxmenu.js)
   return header;
 }
 function createVideoElement(v, catData, watched, timecodes, resume) {
@@ -230,6 +234,7 @@ function createVideoElement(v, catData, watched, timecodes, resume) {
   const el = document.createElement("div");
   el.className = `item ${isCurrent?'active':''} ${isW?'watched':''} ${isInResume && !isCurrent?'resume-marked':''}`;
   el.setAttribute('data-video-id', v.id);
+  el._sv = { v }; // menu clic droit (ctxmenu.js)
   let nextArcDot = '';
   if (catData?.arcs && v.startEp && v.endEp) {
     const colors = [];
