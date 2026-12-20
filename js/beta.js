@@ -231,8 +231,9 @@ function _ovSetup(on) {
 
   // La liste se referme quand la souris en sort (petit délai pour ne pas clignoter)
   list.addEventListener('mouseenter', () => clearTimeout(_ovCloseTimer), sig);
+  // (pas pendant le menu clic droit : il est hors de la liste, la souris la « quitte » pour aller dessus)
   list.addEventListener('mouseleave', () => {
-    if (_ovPinned()) return;
+    if (_ovPinned() || (typeof _ctxEl !== 'undefined' && _ctxEl)) return;
     clearTimeout(_ovCloseTimer);
     _ovCloseTimer = setTimeout(() => _ovSetSide(false), 300);
   }, sig);
@@ -250,7 +251,13 @@ function _ovSetup(on) {
   // Clic ailleurs (au-dessus de la zone, ex. une fenêtre) : referme aussi
   document.addEventListener('pointerdown', (e) => {
     if (_ovPinned() || !document.body.classList.contains('ov-side-open')) return;
-    if (!list.contains(e.target) && !edge.contains(e.target) && e.target !== scrim) _ovSetSide(false);
+    if (!list.contains(e.target) && !edge.contains(e.target) && e.target !== scrim && !e.target.closest?.('.ctx-menu')) _ovSetSide(false);
+  }, sig);
+  // Menu clic droit refermé : la liste se replie si la souris n'est plus dessus (au doigt, elle reste ouverte)
+  document.addEventListener('sv-ctx-close', () => {
+    if (_ovPinned() || !document.body.classList.contains('ov-side-open') || _ctxPtr !== 'mouse' || list.matches(':hover')) return;
+    clearTimeout(_ovCloseTimer);
+    _ovCloseTimer = setTimeout(() => _ovSetSide(false), 300);
   }, sig);
   ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => document.addEventListener(ev, _ovWake, { passive: true, signal: _ovAc.signal }));
   _ovWake();

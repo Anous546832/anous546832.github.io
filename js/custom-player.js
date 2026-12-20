@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.20-6';
+const SV_VERSION = '2026.12.20-7';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -504,13 +504,12 @@ function _cpBuild(video, area) {
     show();
   }, sig);
 
-  // ── Clavier (pas quand on tape dans un champ) ──
+  // ── Clavier (partout, sauf quand on tape dans un champ de texte) ──
+  // Un bouton ou le volume qui a gardé le focus n'empêche rien : Espace met pause au lieu de « recliquer » le bouton.
   document.addEventListener('keydown', e => {
-    if (!root.isConnected || e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.target instanceof Element ? e.target : null;
-    if (t && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (!root.isConnected || e.ctrlKey || e.metaKey || e.altKey || _svIsTyping(e.target)) return;
     const k = e.key.toLowerCase();
-    if (k === ' ' || k === 'k') { if (k === ' ' && t && t.closest('button')) return; e.preventDefault(); toggle(); show(); }
+    if (k === ' ' || k === 'k') { e.preventDefault(); toggle(); show(); }
     else if (k === 'arrowleft' || k === 'j') { e.preventDefault(); skip(-10); }
     else if (k === 'arrowright' || k === 'l') { e.preventDefault(); skip(10); }
     else if (k === 'f') { e.preventDefault(); toggleFs(); }
@@ -782,6 +781,24 @@ function svPlayerReady(p) {
     }, 400);
   }
 }
+
+// ─── Le lecteur garde le clavier ──────────────────────────────────────────────
+// Seuls les champs où l'on tape gardent les touches. Un bouton cliqué à la souris / au doigt ne garde pas
+// le focus (sinon Espace le « recliquait » : › rouvrait la liste au lieu de mettre pause), et Entrée / Échap
+// dans un champ de texte rendent la main au lecteur (Entrée valide la case de temps de la liste).
+function _svIsTyping(t) {
+  if (!(t instanceof Element)) return false;
+  if (t.isContentEditable || t.closest('textarea, select')) return true;
+  return t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|color|file)$/i.test(t.type);
+}
+document.addEventListener('click', e => {
+  if (!e.detail) return; // clic fait au clavier : le focus reste
+  const b = e.target instanceof Element && e.target.closest('button, [role="button"], input[type="range"], input[type="checkbox"]');
+  if (b && b === document.activeElement) b.blur();
+}, true);
+document.addEventListener('keydown', e => {
+  if (_svIsTyping(e.target) && (e.key === 'Escape' || (e.key === 'Enter' && e.target.tagName === 'INPUT'))) e.target.blur();
+});
 
 // ─── Plein écran (sur .container) ─────────────────────────────────────────────
 // Le header n'est plus visible : la liste de gauche passe par-dessus la vidéo (poignée › à gauche, visible

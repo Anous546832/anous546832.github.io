@@ -5,7 +5,8 @@
 // Les éléments de la liste portent leurs infos dans `el._sv` (posé par database.js).
 let _ctxEl = null, _ctxOpenedAt = 0, _ctxPtr = 'mouse', _ctxEat = false;
 
-function _ctxClose() { if (_ctxEl) { _ctxEl.remove(); _ctxEl = null; } }
+// Fermeture : la liste de gauche (mode overlay) écoute « sv-ctx-close » pour se replier si la souris l'a quittée.
+function _ctxClose() { if (_ctxEl) { _ctxEl.remove(); _ctxEl = null; document.dispatchEvent(new Event('sv-ctx-close')); } }
 
 function _ctxOpen(x, y, items) {
   _ctxClose();

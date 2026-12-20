@@ -42,6 +42,7 @@ tout push sur `main` met le site en ligne en ~1 min.
   saga, arc. Les éléments de la liste portent leurs infos dans `el._sv` (posé dans `database.js`). Un clic à côté ferme sans rien
   déclencher dessous ; ajouté dans l'élément en plein écran. « Marquer vu » suit `toggleWatched` (efface la position) ; actions
   groupées → `confirm()` avec le nombre de vidéos.
+  Mode overlay : la liste de gauche reste ouverte tant que le menu est ouvert (événement `sv-ctx-close` à la fermeture).
 - `js/custom-player.js` : **lecteur StreamVault (lecteur par défaut)**. Voir « Lecteur » ci-dessous.
 
 ## Lecteur StreamVault (`js/custom-player.js`)
@@ -55,7 +56,7 @@ tout push sur `main` met le site en ligne en ~1 min.
   à chaque vidéo ; écouteurs liés à un AbortController (`_cpDestroy()` nettoie tout). Plein écran sur `.container`
   (garde l'encart « épisode suivant » visible). En plein écran (classe `.container.sv-fs`, `_svFsUpdate()`), le header est
   invisible : la liste passe par-dessus (poignée `.cp-side`, visible avec les commandes ; `.fs-side-open`, zone `.fs-scrim`
-  qui referme sans rien déclencher), bouton `.cp-next` (>|) dans la barre, `#chapterDropdown` déplacée dans `.container` le temps du plein écran (`_svFsDropdown`). Les entrées du menu ☰ dans ⚙️ ont été essayées puis retirées (pas pertinentes). Clavier : espace/K, ←/→ (J/L) ±10 s, ↑/↓ volume ±5 % (bulle `.cp-gest`, aussi à la molette sur `.cp-vol`), F, M. Téléphone : toucher = afficher, double-toucher gauche/droite = ±10 s.
+  qui referme sans rien déclencher), bouton `.cp-next` (>|) dans la barre, `#chapterDropdown` déplacée dans `.container` le temps du plein écran (`_svFsDropdown`). Les entrées du menu ☰ dans ⚙️ ont été essayées puis retirées (pas pertinentes). Clavier (partout sauf champs de texte, `_svIsTyping` ; un bouton cliqué perd le focus, Entrée/Échap dans un champ rendent la main) : espace/K, ←/→ (J/L) ±10 s, ↑/↓ volume ±5 % (bulle `.cp-gest`, aussi à la molette sur `.cp-vol`), F, M. Téléphone : toucher = afficher, double-toucher gauche/droite = ±10 s.
   Gestes tactiles (appui 0,25 s puis glisser, `.cp-gest` affiche la valeur) : ↕ sur la moitié droite = volume
   (iPhone : volume en lecture seule, message), ↔ = avancer / reculer par pas de 5 s avec accélération (bord = ±30 min), aperçu sur la
   barre via `st.dragging`/`tipAt`, appliqué au relâchement ; bouger avant 0,25 s = rien (geste normal).
