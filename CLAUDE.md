@@ -60,7 +60,7 @@ tout push sur `main` met le site en ligne en ~1 min.
   Gestes tactiles (appui 0,25 s puis glisser, `.cp-gest` affiche la valeur) : ↕ sur la moitié droite = volume
   (iPhone : volume en lecture seule, message), ↔ = avancer / reculer par pas de 5 s avec accélération (bord = ±30 min), aperçu sur la
   barre via `st.dragging`/`tipAt`, appliqué au relâchement ; bouger avant 0,25 s = rien (geste normal).
-- Intégré par défaut (anciennes bêtas) : épisode suivant auto (5 s, `SV_AUTONEXT_SECONDS`, le bouton « Regarder maintenant » se remplit pendant le décompte ;
+- Intégré par défaut (anciennes bêtas) : épisode suivant auto (5 s, `SV_AUTONEXT_SECONDS`, interrupteur dans ⚙️ réglage `autonext`, activé par défaut : coupé, l'encart reste mais sans décompte ; le bouton « Regarder maintenant » se remplit pendant le décompte ;
   `#nextOverlay` en `z-index:20`, au-dessus de la barre ; la reprise aux « moments d'inactivité » a été retirée), pastille « son coupé » quand muet ou volume 0 (clic → son remis, 10 % si le volume était à 0),
   volume gardé par appareil.
 - Aperçu au survol de la barre : 2e `<video>` muette dans `.cp-tip` (chargée au survol seulement, une recherche
@@ -103,7 +103,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Stockage local (localStorage)
 `sv_res_v1` (reprise), `sv_wat_v1` (vus), `sv_time_v1` (timecodes), `sv_dev_chapters` (chapitres ajoutés en mode dev,
 **non synchronisés**), `sv_sync_id`, `sv_device_id`, `sv_doc_v4` / `sv_dirty_v4` (document de synchro),
-`sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`).
+`sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
 
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.

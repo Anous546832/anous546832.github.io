@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.20-7';
+const SV_VERSION = '2026.12.21-1';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -92,6 +92,7 @@ function _cpBuild(video, area) {
       <div class="cp-page cp-page-main">
         <button type="button" class="cp-item cp-go-speed"><span class="cp-item-label">⏩ Vitesse de lecture</span><span class="cp-item-val cp-speed-val"></span><span class="cp-item-arrow">›</span></button>
         <button type="button" class="cp-item cp-go-sleep"><span class="cp-item-label">😴 Minuteur de veille</span><span class="cp-item-val"></span><span class="cp-item-arrow">›</span></button>
+        <button type="button" class="cp-item cp-toggle-next" role="switch"><span class="cp-item-label">⏭️ Épisode suivant auto</span><span class="cp-switch"></span></button>
         <button type="button" class="cp-item cp-toggle-black" role="switch"><span class="cp-item-label">⬛ Écran noir en pause</span><span class="cp-switch"></span></button>
         <button type="button" class="cp-item cp-cast"><span class="cp-item-label">📺 Envoyer sur un appareil</span><span class="cp-item-val cp-cast-val"></span></button>
         <button type="button" class="cp-item cp-dl"><span class="cp-item-label">⬇️ Télécharger l'épisode</span><span class="cp-item-val cp-dl-size"></span></button>
@@ -190,6 +191,8 @@ function _cpBuild(video, area) {
     $('.cp-rate-val').textContent = _cpRate(rate);
     root.querySelectorAll('.cp-rate').forEach(b => b.classList.toggle('on', Math.abs(Number(b.dataset.rate) - rate) < 0.001));
     root.querySelectorAll('.cp-rate-btn').forEach(b => { b.disabled = b.dataset.step < 0 ? rate <= _CP_RATE_MIN + 0.001 : rate >= _CP_RATE_MAX - 0.001; });
+    $('.cp-toggle-next').setAttribute('aria-checked', String(s.autonext !== false));
+    $('.cp-toggle-next').classList.toggle('on', s.autonext !== false);
     $('.cp-toggle-black').setAttribute('aria-checked', String(!!s.blackout));
     $('.cp-toggle-black').classList.toggle('on', !!s.blackout);
     const f = _svCurrentFile;
@@ -475,6 +478,12 @@ function _cpBuild(video, area) {
     if (!video.paused) _sleepArm(); // pris en compte tout de suite si la vidéo tourne
     setPage('main'); show();
   }, sig));
+  $('.cp-toggle-next').addEventListener('click', () => {
+    const on = _svSettings().autonext === false; // activé par défaut (jamais réglé = activé)
+    _svSetSetting('autonext', on);
+    if (!on) _autoNextCancel(); else if (_svEnded) _autoNextStart(); // décompte arrêté / relancé tout de suite
+    renderMenu(); show();
+  }, sig);
   $('.cp-toggle-black').addEventListener('click', () => {
     const on = !_svSettings().blackout;
     _svSetSetting('blackout', on);
@@ -679,6 +688,8 @@ function _sleepUpdate() {
 }
 
 // ─── Épisode suivant automatique (5 s) ───────────────────────────────────────
+// Interrupteur dans ⚙️ (réglage `autonext`, par appareil, activé par défaut) : désactivé,
+// l'encart s'affiche toujours à la fin, mais sans décompte.
 // Le compte à rebours s'affiche dans l'encart "ÉPISODE SUIVANT" (#nextOverlay) ;
 // le fermer (✕), cliquer sur Annuler ou changer de vidéo l'arrête.
 // Pendant le décompte, le bouton « Regarder maintenant » se remplit (classe .sv-counting).
@@ -691,6 +702,7 @@ function _autoNextCancel() {
 }
 function _autoNextStart() {
   _autoNextCancel();
+  if (_svSettings().autonext === false) return;
   const next = typeof getNextChapterOrVideo === 'function' ? getNextChapterOrVideo() : null;
   const overlay = document.getElementById('nextOverlay');
   if (!next || next.type !== 'video' || !overlay || overlay.style.display !== 'block') return;
