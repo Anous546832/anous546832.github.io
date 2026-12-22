@@ -1,0 +1,536 @@
+/* global SUPABASE_URL, _headers, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn */
+
+// ─── Statistiques de visionnage (par profil = identifiant de synchro) ────────
+// 1. SUIVI : chaque seconde, on regarde si la position a avancé « normalement ». Tant que oui, on prolonge
+//    le passage en cours ; un saut, une pause (> 5 s), un changement de vidéo / vitesse / jour en ouvre un autre.
+//    Un passage = { id, p profil, v vidéo, c série, k appareil, s début, e fin, w secondes regardées,
+//                   a position début, b position fin, r vitesse, d durée de la vidéo }.
+//    File d'attente locale (sv_stats_q_v1), envoyée à Supabase (fonction stats_save, table watch_segments).
+//    Totalement séparé de la synchro de progression (supabase.js).
+// 2. CALCULS : tout est déduit des passages (temps, part vue, nombre de fois, pauses, sauts, séances…).
+// 3. PAGE : menu ☰ → 📊 Statistiques.
+
+const ST_QUEUE_KEY   = 'sv_stats_q_v1';
+const ST_PROFILE_KEY = 'sv_stats_prof_v1';
+const ST_IDLE_MS     = 5000;     // position immobile plus longtemps = pause
+const ST_SEND_MS     = 120000;   // envoi régulier pendant la lecture
+const ST_MIN_S       = 3;        // passage plus court : ignoré
+const ST_PAUSE_MAX_S = 30 * 60;  // au-delà, ce n'est plus une pause mais une nouvelle séance
+const ST_BUCKET_S    = 10;       // finesse du calcul « quelles parties ont été vues »
+
+/* ═══ 1. SUIVI ═══════════════════════════════════════════════════════════════ */
+
+let _stCur = null;      // passage en cours
+let _stLast = null;     // dernier relevé { id, pos, at, rate, kind, moved }
+let _stTicking = false, _stSending = null, _stSentAt = 0, _stSavedAt = 0, _stSendTimer = null;
+
+function _stQueue() {
+  let q = null;
+  try { q = JSON.parse(localStorage.getItem(ST_QUEUE_KEY) || 'null'); } catch (e) {}
+  return { segs: (q && q.segs) || {}, moves: (q && q.moves) || [] };
+}
+function _stQueueSave(q) {
+  const ids = Object.keys(q.segs);
+  if (ids.length > 3000) ids.sort((x, y) => q.segs[x].s - q.segs[y].s).slice(0, ids.length - 3000).forEach(id => delete q.segs[id]);
+  try { localStorage.setItem(ST_QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
+}
+function _stPut(seg) {
+  if (!seg || seg.w < ST_MIN_S) return;
+  const q = _stQueue();
+  q.segs[seg.id] = { ...seg, w: +seg.w.toFixed(1), a: +seg.a.toFixed(1), b: +seg.b.toFixed(1) };
+  _stQueueSave(q);
+}
+function _stId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
+}
+function _stClose() {
+  if (!_stCur) return;
+  _stPut(_stCur);
+  _stCur = null;
+  clearTimeout(_stSendTimer);
+  _stSendTimer = setTimeout(() => _stSend(), 10000); // plusieurs sauts d'affilée = un seul envoi
+}
+function _stKind() {
+  if (typeof _gcActive === 'function' && _gcActive()) return 'tv';
+  const v = player && player._native ? _nativeVideo : null;
+  if (v && ((v.remote && v.remote.state === 'connected') || v.webkitCurrentPlaybackTargetIsWireless)) return 'tv';
+  return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? 'mobile' : 'pc';
+}
+const _stDay = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+
+// Appareil lié à un autre profil : ce qu'il a enregistré suit (comme la progression, qui est fusionnée)
+function _stCheckProfile() {
+  if (!syncId) return;
+  const old = localStorage.getItem(ST_PROFILE_KEY);
+  if (old === syncId) return;
+  localStorage.setItem(ST_PROFILE_KEY, syncId);
+  if (!old) return;
+  const q = _stQueue();
+  Object.values(q.segs).forEach(s => { if (s.p === old) s.p = syncId; });
+  q.moves.push([old, syncId]);
+  _stQueueSave(q);
+  if (_stCur) _stCur.p = syncId;
+}
+
+async function _stTick() {
+  if (_stTicking) return;
+  _stTicking = true;
+  try {
+    _stCheckProfile();
+    const p = player, id = currentVideo && currentVideo.id;
+    // Rien à suivre : pas de vidéo, vidéo en chargement, ou marquage des épisodes en cours (ce n'est pas du visionnage)
+    if (!p || !id || (p._native && !p._ready) || (typeof _qmOn !== 'undefined' && _qmOn)) { _stClose(); _stLast = null; return; }
+    const pos = await _livePosition();
+    if (player !== p || !currentVideo || currentVideo.id !== id || pos == null || !isFinite(pos)) return;
+    const now = Date.now(), kind = _stKind();
+    const vid = p._native ? _nativeVideo : null;
+    const rate = vid && kind !== 'tv' ? (vid.playbackRate || 1) : 1;
+    const last = _stLast;
+    if (!last || last.id !== id) { _stClose(); _stLast = { id, pos, at: now, rate, kind, moved: now }; return; }
+
+    const el = (now - last.at) / 1000, d = pos - last.pos, top = Math.max(rate, last.rate);
+    let moved = last.moved;
+    if (d > 0.05 && d <= el * top + 1.5 && !(el > 30 && d / top < el * 0.5)) {
+      // Lecture normale (y compris écran verrouillé : la page dort mais la position a bien avancé d'autant)
+      const w = Math.min(el, d / last.rate);
+      if (!_stCur) {
+        _stCur = { id: _stId(), p: syncId, v: id, c: currentCreator + '/' + currentCategory, k: last.kind,
+                   s: Math.round(now - w * 1000), e: now, w: 0, a: last.pos, b: last.pos, r: last.rate, d: null };
+      }
+      _stCur.w += w; _stCur.b = pos; _stCur.e = now; moved = now;
+      if (vid && isFinite(vid.duration) && vid.duration > 0) _stCur.d = Math.round(vid.duration);
+    } else if (Math.abs(d) <= 0.05) {
+      if (now - moved > ST_IDLE_MS) _stClose();
+    } else {
+      _stClose(); // saut
+    }
+    if (_stCur && (rate !== last.rate || kind !== last.kind || _stDay(now) !== _stDay(last.at))) _stClose();
+    _stLast = { id, pos, at: now, rate, kind, moved };
+
+    if (_stCur && now - _stSavedAt > 10000) { _stSavedAt = now; _stPut(_stCur); }
+    if (_stCur && now - _stSentAt > ST_SEND_MS) _stSend();
+  } catch (e) { /* un relevé raté n'a aucune conséquence */ }
+  finally { _stTicking = false; }
+}
+
+function _stRpc(fn, body, leaving) {
+  return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: _headers, body: JSON.stringify(body), cache: 'no-store', keepalive: !!leaving });
+}
+// Envoie la file. Un passage renvoyé avec le même id est simplement prolongé : jamais compté deux fois.
+function _stSend(leaving = false) {
+  if (_stCur) _stPut(_stCur);
+  if (_stSending && !leaving) return _stSending;
+  _stSentAt = Date.now();
+  const run = (async () => {
+    let q = _stQueue();
+    for (const m of q.moves) {
+      const r = await _stRpc('stats_move', { p_from: m[0], p_to: m[1], p_device: deviceId }, leaving);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      q = _stQueue(); q.moves = q.moves.filter(x => x[0] !== m[0] || x[1] !== m[1]); _stQueueSave(q);
+    }
+    const by = {};
+    Object.values(_stQueue().segs).forEach(s => { const p = s.p || syncId; if (p) (by[p] ||= []).push(s); });
+    for (const p of Object.keys(by)) {
+      for (let i = 0; i < by[p].length; i += 200) {
+        const part = by[p].slice(i, i + 200);
+        const r = await _stRpc('stats_save', { p_profile: p, p_device: deviceId, p_segments: part.map(({ p: _p, ...s }) => s) }, leaving);
+        if (!r.ok && r.status !== 400) throw new Error('HTTP ' + r.status);
+        if (!r.ok) console.warn('[stats] lot refusé', await r.text().catch(() => '')); // inutile de le renvoyer sans fin
+        const now = _stQueue();
+        part.forEach(s => { if (now.segs[s.id] && now.segs[s.id].w === s.w) delete now.segs[s.id]; }); // sinon il a grandi entre-temps
+        _stQueueSave(now);
+      }
+    }
+    return true;
+  })().catch(e => { console.log('[stats] envoi reporté :', e.message); return false; })
+      .finally(() => { if (_stSending === run) _stSending = null; });
+  _stSending = run;
+  return run;
+}
+
+setInterval(_stTick, 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _stSend(true); });
+window.addEventListener('pagehide', () => _stSend(true));
+window.addEventListener('online', () => _stSend());
+setTimeout(() => { const q = _stQueue(); if (q.moves.length || Object.keys(q.segs).length) _stSend(); }, 8000); // reste de la dernière fois
+
+
+/* ═══ 2. CALCULS ═════════════════════════════════════════════════════════════ */
+
+function _stCatalog() { // id de vidéo → sa place dans le catalogue
+  const m = new Map();
+  for (const [cK, c] of Object.entries(data || {})) for (const [k, cat] of Object.entries(c.categories || {}))
+    (cat.videos || []).forEach((v, i) => m.set(v.id, { v, i, key: cK + '/' + k, title: cat.title || k, cat }));
+  return m;
+}
+const _stEpCount = v => (v && v.startEp != null && v.endEp != null) ? Math.max(1, v.endEp - v.startEp + 1) : 1;
+
+// Épisodes d'une vidéo avec leur début et leur fin DANS la vidéo (chapitres « Épisode N »).
+function _stUnits(v, dur) {
+  if (!v) return [];
+  const eps = _epList(v);
+  if (!eps.length) return _stEpCount(v) === 1 && dur ? [{ label: v.startEp != null ? 'Épisode ' + v.startEp : v.title, a: 0, b: dur }] : [];
+  const lastA = eps[eps.length - 1].start;
+  const fin = getChapters(v).find(c => c.start > lastA && /^\s*fin\b/i.test(c.title || ''));
+  return eps.map((e, i) => {
+    const next = eps[i + 1], n = Number(e.n);
+    const hi = next ? Number(next.n) - 1 : Number(v.endEp); // épisode non chapitré entre deux : « Épisodes 9-12 »
+    return { label: hi > n ? `Épisodes ${e.n}-${hi}` : 'Épisode ' + e.n, a: e.start, b: next ? next.start : Math.max(e.start + 1, fin ? fin.start : dur || e.start + 1) };
+  });
+}
+
+// Secondes lues par tranche de 10 s → part vue, et nombre de fois (au moins la moitié vue N fois)
+function _stPasses(segs, dur) {
+  const t = new Float32Array(Math.max(1, Math.ceil(dur / ST_BUCKET_S)));
+  segs.forEach(s => {
+    for (let i = Math.floor(s.a / ST_BUCKET_S); i < t.length && i * ST_BUCKET_S < s.b; i++)
+      t[i] += Math.min(s.b, (i + 1) * ST_BUCKET_S) - Math.max(s.a, i * ST_BUCKET_S);
+  });
+  return Array.from(t, x => Math.floor(x / ST_BUCKET_S + 0.5));
+}
+function _stSeen(passes, a, b) {
+  const i0 = Math.floor(a / ST_BUCKET_S), part = passes.slice(i0, Math.max(i0 + 1, Math.ceil(b / ST_BUCKET_S)));
+  if (!part.length) return { cov: 0, times: 0 };
+  let times = 0;
+  while (part.filter(x => x >= times + 1).length >= part.length / 2) times++;
+  return { cov: part.filter(x => x >= 1).length / part.length, times };
+}
+const _stOver = (s, a, b) => { // secondes regardées d'un passage qui tombent entre a et b (positions)
+  const o = Math.min(s.b, b) - Math.max(s.a, a);
+  return o > 0 ? s.w * o / Math.max(0.001, s.b - s.a) : 0;
+};
+
+function _stModel(rows) {
+  const cat = _stCatalog();
+  const segs = rows.map(r => ({ v: r[0], s: r[1] * 1000, e: r[2] * 1000, w: r[3], a: r[4], b: r[5], r: r[6], k: r[7], d: r[8], c: r[9] || (cat.get(r[0]) || {}).key || '?' }))
+                   .sort((x, y) => x.s - y.s);
+  const videos = new Map(), pauses = [], jumps = [], sessions = [], prevOf = {};
+  for (const s of segs) {
+    let V = videos.get(s.v);
+    if (!V) videos.set(s.v, V = { id: s.v, info: cat.get(s.v), c: s.c, segs: [], dur: 0, max: 0, w: 0, first: s.s, last: 0 });
+    V.segs.push(s); V.w += s.w; V.last = Math.max(V.last, s.e);
+    V.dur = Math.max(V.dur, s.d || 0); V.max = Math.max(V.max, s.b);
+
+    const p = prevOf[s.v]; prevOf[s.v] = s;
+    if (p) {
+      const gap = (s.s - p.e) / 1000, step = s.a - p.b;
+      if (Math.abs(step) >= 5) jumps.push({ v: s.v, t: s.s, from: p.b, to: s.a, len: step });
+      else if (gap > ST_IDLE_MS / 1000 && gap <= ST_PAUSE_MAX_S) pauses.push({ v: s.v, t: p.e, pos: p.b, len: gap });
+    }
+    const S = sessions[sessions.length - 1];
+    if (S && s.s - S.e <= ST_PAUSE_MAX_S * 1000) { S.e = Math.max(S.e, s.e); S.w += s.w; } else sessions.push({ s: s.s, e: s.e, w: s.w });
+  }
+  for (const V of videos.values()) {
+    V.dur = V.dur || V.max;
+    V.passes = _stPasses(V.segs, V.dur);
+    V.pause = pauses.filter(p => p.v === V.id);
+    V.seen = _stSeen(V.passes, 0, V.dur);
+    V.units = _stUnits(V.info && V.info.v, V.dur).map(u => {
+      const len = u.b - u.a, seen = _stSeen(V.passes, u.a, u.b);
+      // Sauté = presque rien vu ET on a vraiment sauté par-dessus (sinon : vu avant le début du suivi, on ne sait pas)
+      const j = seen.cov < 0.1 && jumps.find(x => x.v === V.id && x.from <= u.a + len * 0.1 && x.to >= u.b - len * 0.1);
+      return { ...u, ...seen, w: V.segs.reduce((n, s) => n + _stOver(s, u.a, u.b), 0),
+               pause: V.pause.reduce((n, p) => n + (p.pos >= u.a && p.pos < u.b ? p.len : 0), 0), skipped: j ? j.t : 0 };
+    });
+  }
+  // Vidéos sautées : dans une série, on est passé d'une vidéo à une autre plus loin sans jamais ouvrir celles du milieu
+  const watched = new Set(getWatched()), skippedVideos = [], lastIn = {};
+  [...videos.values()].filter(V => V.info && V.w >= 60).sort((x, y) => x.first - y.first).forEach(V => {
+    const { key, i, cat: C } = V.info, from = lastIn[key];
+    if (from !== undefined) for (let k = from + 1; k < i; k++) {
+      const o = C.videos[k];
+      if (!watched.has(o.id) && !(videos.get(o.id)?.w >= 60) && !skippedVideos.some(x => x.v === o)) skippedVideos.push({ v: o, key, t: V.first });
+    }
+    lastIn[key] = i;
+  });
+  return { segs, videos, pauses, jumps, sessions, skippedVideos, cat, watched };
+}
+
+// ── Périodes ──
+const ST_PERIODS = [['day', 'Jour'], ['week', 'Semaine'], ['month', 'Mois'], ['year', 'Année'], ['all', 'Tout']];
+function _stRange(per, off, first) {
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+  if (per === 'day')   return [new Date(y, m, d + off), new Date(y, m, d + off + 1)];
+  if (per === 'week')  { const w = d - (n.getDay() + 6) % 7 + off * 7; return [new Date(y, m, w), new Date(y, m, w + 7)]; }
+  if (per === 'month') return [new Date(y, m + off, 1), new Date(y, m + off + 1, 1)];
+  if (per === 'year')  return [new Date(y + off, 0, 1), new Date(y + off + 1, 0, 1)];
+  const f = new Date(first || n);
+  return [new Date(f.getFullYear(), f.getMonth(), 1), new Date(y, m + 1, 1)];
+}
+const _stFmtD = (d, o) => new Date(d).toLocaleDateString('fr-FR', o);
+function _stRangeLabel(per, off, [a, b]) {
+  if (per === 'day')   return off === 0 ? "Aujourd'hui" : off === -1 ? 'Hier' : _stFmtD(a, { weekday: 'long', day: 'numeric', month: 'long' });
+  if (per === 'week')  return off === 0 ? 'Cette semaine' : off === -1 ? 'Semaine dernière' : 'Du ' + _stFmtD(a, { day: 'numeric', month: 'short' }) + ' au ' + _stFmtD(b - 1, { day: 'numeric', month: 'short' });
+  if (per === 'month') return off === 0 ? 'Ce mois-ci' : _stFmtD(a, { month: 'long', year: 'numeric' });
+  if (per === 'year')  return off === 0 ? 'Cette année' : String(a.getFullYear());
+  return 'Depuis le début';
+}
+function _stByHour(segs) { // un passage à cheval sur plusieurs heures est réparti
+  const h = new Array(24).fill(0);
+  segs.forEach(s => {
+    const len = Math.max(1, s.e - s.s);
+    for (let t = s.s; t < s.e || t === s.s;) {
+      const d = new Date(t), end = Math.min(s.e, new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + 1).getTime());
+      h[d.getHours()] += s.w * Math.max(1, end - t) / len;
+      if (end <= t) break;
+      t = end;
+    }
+  });
+  return h;
+}
+function _stBins(per, [a, b], segs) {
+  if (per === 'day') return _stByHour(segs).map((w, h) => ({ w, tick: h % 6 ? '' : h + ' h', label: `De ${h} h à ${h + 1} h` }));
+  let months = per === 'year' || per === 'all';
+  if (per === 'all' && segs.length && b - segs[0].s < 63 * 864e5) { // suivi récent : par jour plutôt que par mois
+    const f = new Date(segs[0].s), n = new Date();
+    months = false; a = new Date(f.getFullYear(), f.getMonth(), f.getDate()); b = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+  }
+  const bins = [];
+  for (let d = new Date(a); d < b;) {
+    const next = months ? new Date(d.getFullYear(), d.getMonth() + 1, 1) : new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    bins.push({ a: +d, b: +next, w: 0,
+      tick: months ? _stFmtD(d, { month: 'short' }).replace('.', '') : per === 'week' ? _stFmtD(d, { weekday: 'short' }).replace('.', '') : (d.getDate() === 1 || d.getDate() % 5 === 0 ? String(d.getDate()) : ''),
+      label: months ? _stFmtD(d, { month: 'long', year: 'numeric' }) : _stFmtD(d, { weekday: 'long', day: 'numeric', month: 'long' }) });
+    d = next;
+  }
+  let i = 0;
+  segs.forEach(s => { while (i < bins.length - 1 && s.s >= bins[i].b) i++; bins[i].w += s.w; });
+  if (bins.length > 14 && months) bins.forEach((x, k) => { if ((bins.length - 1 - k) % Math.ceil(bins.length / 12)) x.tick = ''; });
+  return bins;
+}
+function _stPeriod(M, per, range) {
+  const [a, b] = [+range[0], +range[1]], inP = t => t >= a && t < b;
+  const segs = M.segs.filter(s => inP(s.s)), sum = (l, f) => l.reduce((n, x) => n + f(x), 0);
+  const fwd = M.jumps.filter(j => inP(j.t) && j.len > 0), back = M.jumps.filter(j => inP(j.t) && j.len < 0);
+  const vids = new Map();
+  segs.forEach(s => { let x = vids.get(s.v); if (!x) vids.set(s.v, x = { V: M.videos.get(s.v), segs: [], w: 0, last: 0 }); x.segs.push(s); x.w += s.w; x.last = Math.max(x.last, s.e); });
+  let eps = 0, approx = false;
+  const series = {};
+  vids.forEach(x => {
+    const ps = _stPasses(x.segs, x.V.dur), v = x.V.info && x.V.info.v;
+    if (x.V.units.length) eps += x.V.units.filter(u => _stSeen(ps, u.a, u.b).cov >= 0.5).length;
+    else { eps += _stSeen(ps, 0, x.V.dur).cov * _stEpCount(v); approx = true; } // vidéo non chapitrée : estimation
+    series[x.V.c] = (series[x.V.c] || 0) + x.w;
+  });
+  const skipped = [];
+  M.videos.forEach(V => V.units.forEach(u => { if (u.skipped && inP(u.skipped)) skipped.push({ t: u.skipped, txt: u.label, sub: V.info ? V.info.v.title : '' }); }));
+  M.skippedVideos.forEach(x => { if (inP(x.t)) skipped.push({ t: x.t, txt: x.v.title, sub: 'vidéo jamais ouverte' }); });
+  return {
+    segs, watch: sum(segs, s => s.w), content: sum(segs, s => s.b - s.a), pause: sum(M.pauses.filter(p => inP(p.t)), p => p.len), pauses: M.pauses.filter(p => inP(p.t)).length,
+    fwd: fwd.length, fwdS: sum(fwd, j => j.len), back: back.length, backS: -sum(back, j => j.len),
+    vids: [...vids.values()].filter(x => x.w >= 10).sort((x, y) => y.last - x.last), eps: approx ? Math.round(eps) : eps, approx,
+    series: Object.entries(series).sort((x, y) => y[1] - x[1]), skipped: skipped.sort((x, y) => y.t - x.t),
+    sessions: M.sessions.filter(s => inP(s.s)), days: new Set(segs.map(s => _stDay(s.s))).size
+  };
+}
+function _stRecords(M) {
+  const days = new Map(), dev = { pc: 0, mobile: 0, tv: 0 }, wd = new Array(7).fill(0);
+  let watch = 0, content = 0;
+  M.segs.forEach(s => {
+    const d = new Date(s.s), k = +new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    days.set(k, (days.get(k) || 0) + s.w); dev[s.k] = (dev[s.k] || 0) + s.w; wd[(d.getDay() + 6) % 7] += s.w; watch += s.w; content += s.b - s.a;
+  });
+  const active = [...days].filter(([, w]) => w >= 60).sort((x, y) => x[0] - y[0]);
+  const nextDay = k => { const d = new Date(k); return +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); };
+  let best = 0, run = 0, prev = null;
+  active.forEach(([k]) => { run = prev !== null && nextDay(prev) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; });
+  const n = new Date(), today = +new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const current = prev !== null && (prev === today || nextDay(prev) === today) ? run : 0;
+  const top = active.reduce((x, y) => (!x || y[1] > x[1] ? y : x), null);
+  const long = M.sessions.reduce((x, y) => (!x || y.w > x.w ? y : x), null);
+  const again = [...M.videos.values()].flatMap(V => V.units.length ? V.units.map(u => ({ t: (V.info ? V.info.v.title + ' · ' : '') + u.label, n: u.times })) : [{ t: V.info ? V.info.v.title : 'Vidéo retirée', n: V.seen.times }])
+    .reduce((x, y) => (y.n > 1 && (!x || y.n > x.n) ? y : x), null);
+  return { best, current, top, long, dev, wd, watch, content, active: active.length, again };
+}
+
+
+/* ═══ 3. PAGE ════════════════════════════════════════════════════════════════ */
+
+const _stUI = { per: 'week', off: 0, open: new Set(), more: false, M: null, req: 0 };
+
+function _stDur(s) {
+  s = Math.round(s || 0);
+  if (s < 60) return s + ' s';
+  const m = Math.round(s / 60);
+  return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
+}
+const _stPct = x => (x > 0 && x < 0.01 ? '< 1' : Math.min(100, Math.round(x * 100))) + ' %';
+const _stN = (n, one, many) => n + ' ' + (n > 1 ? many || one + 's' : one);
+
+function openStats() {
+  let o = document.getElementById('statsOverlay');
+  if (!o) {
+    o = document.createElement('div');
+    o.id = 'statsOverlay'; o.className = 'watch-overlay';
+    o.innerHTML = `<div class="watch-modal st-modal" role="dialog" aria-label="Statistiques">
+      <div class="st-top"><h3>📊 Statistiques</h3><button type="button" class="st-x" data-st="close" aria-label="Fermer">✕</button></div>
+      <div class="st-body"></div><div class="st-tip" role="status"></div></div>`;
+    document.body.appendChild(o);
+    o.addEventListener('click', _stClick);
+    o.addEventListener('pointerover', e => _stTip(e.target.closest('[data-tip]')));
+    o.addEventListener('focusin', e => _stTip(e.target.closest('[data-tip]')));
+    o.addEventListener('pointerleave', () => _stTip(null));
+    o.querySelector('.st-modal').addEventListener('scroll', () => _stTip(null), { passive: true });
+  }
+  o.classList.add('active');
+  _stUI.off = 0;
+  _stLoad();
+}
+function closeStats() { document.getElementById('statsOverlay')?.classList.remove('active'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats(); });
+
+async function _stLoad() {
+  const body = document.querySelector('#statsOverlay .st-body'), req = ++_stUI.req;
+  if (_stUI.M) _stRender(); else body.innerHTML = '<div class="st-empty">Chargement…</div>';
+  try {
+    await _stSend(); // le visionnage en cours est compris
+    const r = await _stRpc('stats_get', { p_profile: syncId });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const rows = await r.json();
+    if (req !== _stUI.req) return;
+    _stUI.M = _stModel(rows);
+    _stRender();
+  } catch (e) {
+    console.warn('[stats]', e);
+    if (req === _stUI.req && !_stUI.M) body.innerHTML = '<div class="st-empty">Impossible de charger les statistiques.<br><small>Ton visionnage reste enregistré sur cet appareil et sera envoyé plus tard.</small><br><button type="button" class="btn btn-ghost" data-st="reload">Réessayer</button></div>';
+  }
+}
+
+function _stClick(e) {
+  if (e.target.id === 'statsOverlay') return closeStats();
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const [act, val] = [b.dataset.st, b.dataset.val];
+  if (act === 'close') return closeStats();
+  if (act === 'reload') return _stLoad();
+  if (act === 'per') { _stUI.per = val; _stUI.off = 0; _stUI.more = false; }
+  if (act === 'nav') { _stUI.off = Math.min(0, _stUI.off + Number(val)); _stUI.more = false; }
+  if (act === 'more') _stUI.more = true;
+  if (act === 'vid') { if (_stUI.open.has(val)) _stUI.open.delete(val); else _stUI.open.add(val); }
+  _stTip(null);
+  _stRender();
+}
+function _stTip(el) {
+  const tip = document.querySelector('#statsOverlay .st-tip'); if (!tip) return;
+  if (!el) { tip.classList.remove('on'); return; }
+  tip.textContent = el.dataset.tip;
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = Math.max(8, r.top - tip.offsetHeight - 6) + 'px';
+  tip.classList.add('on');
+}
+
+function _stChart(bins, cls = '') {
+  const max = Math.max(...bins.map(b => b.w), 1);
+  const step = [300, 600, 900, 1800, 3600, 7200, 14400, 21600, 36000, 72000, 144000, 288000, 720000].find(x => max / x <= 3) || Math.ceil(max / 3 / 3600) * 3600;
+  const top = Math.ceil(max / step) * step, lines = [];
+  for (let v = step; v <= top; v += step) lines.push(`<i style="bottom:${v / top * 100}%"><span>${_stDur(v)}</span></i>`);
+  return `<div class="st-chart ${cls}"><div class="st-grid">${lines.join('')}</div><div class="st-bars">${bins.map(b => {
+    const t = `${b.label} : ${b.w >= 1 ? _stDur(b.w) : 'rien'}`;
+    return `<div class="st-col" tabindex="0" role="img" aria-label="${_escHtml(t)}" data-tip="${_escHtml(t)}"><b style="height:${b.w >= 1 ? Math.max(1, b.w / top * 100) : 0}%"></b><em>${b.tick}</em></div>`;
+  }).join('')}</div></div>`;
+}
+const _stTile = (label, value, sub = '') => `<div class="st-tile"><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+const _stSec = (title, html, note = '') => html ? `<section class="st-sec"><h4>${title}</h4>${note ? `<p class="st-note">${note}</p>` : ''}${html}</section>` : '';
+
+function _stStrip(V) { // bande de la vidéo : ce qui a été vu, revu, jamais vu
+  const n = V.passes.length, runs = [];
+  V.passes.forEach((x, i) => { const l = Math.min(2, x), r = runs[runs.length - 1]; if (r && r.l === l) r.n++; else runs.push({ l, n: 1, i }); });
+  return `<svg class="st-strip" viewBox="0 0 ${n} 10" preserveAspectRatio="none" role="img" aria-label="${_stPct(V.seen.cov)} de la vidéo vue">${
+    runs.filter(r => r.l).map(r => `<rect class="l${r.l}" x="${r.i}" y="0" width="${r.n}" height="10"/>`).join('')}${
+    V.units.map(u => `<line x1="${u.a / ST_BUCKET_S}" x2="${u.a / ST_BUCKET_S}" y1="0" y2="10"/>`).join('')}</svg>`;
+}
+function _stBadge(u, wasSeen) {
+  if (u.times > 1) return `<span class="st-badge ok">Vu ${u.times} fois</span>`;
+  if (u.cov >= 0.85) return '<span class="st-badge ok">Vu</span>';
+  if (u.skipped) return '<span class="st-badge skip">⏭ Sauté</span>';
+  if (u.cov >= 0.01) return `<span class="st-badge">${_stPct(u.cov)} vu</span>`;
+  return `<span class="st-badge">${wasSeen ? '✓ avant le suivi' : 'Pas vu'}</span>`;
+}
+function _stStay(w, pause, dur) { // temps resté dessus / vraie durée
+  return `<b>${_stDur(w + pause)}</b> passé${w + pause >= 7200 ? 's' : ''} dessus${pause >= 60 ? ` <i>(dont ${_stDur(pause)} de pause)</i>` : ''} · dure ${_stDur(dur)}`;
+}
+function _stVideoRow(x, M) {
+  const V = x.V, v = V.info && V.info.v, open = _stUI.open.has(V.id), was = M.watched.has(V.id);
+  const pause = V.pause.reduce((n, p) => n + p.len, 0);
+  let more = '';
+  if (open) {
+    more = `<div class="st-detail"><p>${_stStay(V.w, pause, V.dur)}</p>${_stStrip(V)}
+      <p class="st-key"><span><i class="l1"></i>vu</span><span><i class="l2"></i>revu</span><span><i></i>pas vu</span></p>
+      ${V.units.map(u => `<div class="st-ep"><span>${_escHtml(u.label)}</span>${_stBadge(u, was)}<small>${_stStay(u.w, u.pause, u.b - u.a)}</small></div>`).join('')}
+      ${!V.units.length && _stEpCount(v) > 1 ? '<p class="st-note">Les épisodes de cette vidéo ne sont pas chapitrés : pas de détail épisode par épisode.</p>' : ''}</div>`;
+  }
+  return `<div class="st-vid${open ? ' open' : ''}"><button type="button" data-st="vid" data-val="${_escHtml(V.id)}" aria-expanded="${open}">
+      <span class="st-vid-t">${_escHtml(v ? v.title : 'Vidéo retirée du site')}<small>${_escHtml(V.info ? V.info.title : V.c.split('/')[1] || '')}</small></span>
+      <span class="st-vid-w">${_stDur(x.w)}<small>${V.seen.times > 1 ? 'vue ' + V.seen.times + ' fois' : _stPct(V.seen.cov) + ' vu'}</small></span><span class="st-arrow">▾</span></button>${more}</div>`;
+}
+
+function _stRender() {
+  const body = document.querySelector('#statsOverlay .st-body'), M = _stUI.M; if (!body || !M) return;
+  const { per, off } = _stUI, first = M.segs.length ? M.segs[0].s : Date.now();
+  const range = _stRange(per, off, first), P = _stPeriod(M, per, range);
+  const tabs = `<div class="st-tabs" role="tablist">${ST_PERIODS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === per}" class="${k === per ? 'on' : ''}" data-st="per" data-val="${k}">${l}</button>`).join('')}</div>`;
+  if (!M.segs.length) {
+    body.innerHTML = `<div class="st-empty">Rien d'enregistré pour le moment.<br><small>Le suivi est actif : lance une vidéo, puis reviens ici. Ce que tu as regardé avant n'a pas été mesuré.</small></div>`;
+    return;
+  }
+  const canPrev = per !== 'all' && +range[0] > first;
+  const nav = `<div class="st-nav"><button type="button" data-st="nav" data-val="-1" ${canPrev ? '' : 'disabled'} aria-label="Période précédente">‹</button><span>${_stRangeLabel(per, off, range)}</span><button type="button" data-st="nav" data-val="1" ${per !== 'all' && off < 0 ? '' : 'disabled'} aria-label="Période suivante">›</button></div>`;
+  let versus = '';
+  if (canPrev) {
+    const before = _stPeriod(M, per, _stRange(per, off - 1, first)).watch;
+    versus = `${{ day: 'La veille', week: 'La semaine d\'avant', month: 'Le mois d\'avant', year: 'L\'année d\'avant' }[per]} : ${before >= 1 ? _stDur(before) : 'rien'}`;
+  }
+  const hero = `<div class="st-hero"><b>${_stDur(P.watch)}</b><span>de visionnage</span>${versus ? `<small>${versus}</small>` : ''}</div>`;
+  const R = _stRecords(M);
+  let html = tabs + nav + hero;
+
+  if (!P.segs.length) html += '<div class="st-empty">Aucun visionnage sur cette période.</div>';
+  else {
+    const saved = P.content - P.watch;
+    html += _stChart(_stBins(per, range, P.segs));
+    html += `<div class="st-tiles">${[
+      _stTile('Épisodes vus', (P.approx ? '≈ ' : '') + P.eps, 'au moins à moitié'),
+      _stTile('Vidéos ouvertes', P.vids.length, _stN(P.sessions.length, 'séance')),
+      per !== 'day' ? _stTile('Moyenne par jour', _stDur(P.watch / Math.max(1, P.days)), _stN(P.days, 'jour actif', 'jours actifs')) : '',
+      _stTile('En pause', _stDur(P.pause), _stN(P.pauses, 'pause')),
+      _stTile('Passé en avançant', _stDur(P.fwdS), _stN(P.fwd, 'saut')),
+      _stTile('Revu en reculant', _stDur(P.backS), _stN(P.back, 'retour')),
+      Math.abs(saved) >= 60 ? _stTile(saved > 0 ? 'Gagné avec la vitesse' : 'Perdu avec la vitesse', _stDur(Math.abs(saved)), 'vitesse moyenne ' + (P.content / P.watch).toFixed(2).replace('.', ',') + '×') : ''
+    ].join('')}</div>`;
+
+    const maxS = P.series.length ? P.series[0][1] : 1;
+    html += _stSec('Par série', P.series.map(([key, w]) => {
+      const [cK, k] = key.split('/'), C = data[cK] && data[cK].categories[k];
+      let sub = '';
+      if (C) {
+        const tot = C.videos.reduce((n, v) => n + _stEpCount(v), 0), done = C.videos.reduce((n, v) => n + (M.watched.has(v.id) ? _stEpCount(v) : 0), 0);
+        sub = `${done} épisode${done > 1 ? 's' : ''} marqué${done > 1 ? 's' : ''} vu${done > 1 ? 's' : ''} sur ${tot} (${_stPct(done / tot)})`;
+      }
+      return `<div class="st-serie"><span>${_escHtml(C ? C.title : k || key)}</span><b>${_stDur(w)}</b><div class="st-hbar"><i style="width:${Math.max(1, w / maxS * 100)}%"></i></div><small>${sub}</small></div>`;
+    }).join(''));
+
+    const list = _stUI.more ? P.vids : P.vids.slice(0, 8);
+    html += _stSec('Vidéos et épisodes', list.map(x => _stVideoRow(x, M)).join('') + (P.vids.length > list.length ? `<button type="button" class="btn btn-ghost st-more" data-st="more">Voir les ${P.vids.length - list.length} autres</button>` : ''),
+      'Le temps à droite est celui de la période. Touche une vidéo pour voir le détail depuis le début du suivi.');
+    html += _stSec('Sautés', P.skipped.slice(0, 40).map(s => `<div class="st-ep"><span>${_escHtml(s.txt)}</span><span class="st-badge skip">⏭ Sauté</span><small>${_escHtml(s.sub)} · le ${_stFmtD(s.t, { day: 'numeric', month: 'long' })}</small></div>`).join(''));
+    if (per !== 'day') {
+      html += _stSec('À quelle heure', _stChart(_stBins('day', range, P.segs), 'small'));
+      if (per !== 'week') {
+        const wd = new Array(7).fill(0); P.segs.forEach(s => { wd[(new Date(s.s).getDay() + 6) % 7] += s.w; });
+        html += _stSec('Quel jour de la semaine', _stChart(['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'].map((l, i) => ({ w: wd[i], label: l, tick: l.slice(0, 3).toLowerCase() })), 'small'));
+      }
+    }
+  }
+  const devTot = R.dev.pc + R.dev.mobile + R.dev.tv || 1;
+  html += _stSec('Records', `<div class="st-tiles">${[
+    _stTile('Temps total', _stDur(R.watch), 'depuis le ' + _stFmtD(first, { day: 'numeric', month: 'long', year: 'numeric' })),
+    R.long ? _stTile('Plus longue séance', _stDur(R.long.w), 'le ' + _stFmtD(R.long.s, { day: 'numeric', month: 'long' })) : '',
+    R.top ? _stTile('Plus grosse journée', _stDur(R.top[1]), 'le ' + _stFmtD(R.top[0], { day: 'numeric', month: 'long' })) : '',
+    _stTile("Jours d'affilée", R.current, 'record : ' + R.best),
+    R.again ? _stTile('Le plus revu', R.again.n + ' fois', _escHtml(R.again.t)) : '',
+    _stTile('Appareils', [['PC', R.dev.pc], ['Tél.', R.dev.mobile], ['TV', R.dev.tv]].filter(x => x[1] >= 1).map(x => `${x[0]} ${_stPct(x[1] / devTot)}`).join(' · ') || '—')
+  ].join('')}</div>`);
+  html += '<p class="st-note st-foot">Une pause de plus de 30 minutes compte comme une nouvelle séance. Les statistiques sont communes à tous les appareils liés à ce profil.</p>';
+  body.innerHTML = html;
+}

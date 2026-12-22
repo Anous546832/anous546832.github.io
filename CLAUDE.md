@@ -18,7 +18,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Structure
 - `index.html` : une seule page. Ordre des scripts important :
-  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → app.js`
+  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → stats.js → app.js`
 - `css/style.css` : tout le style (variables `--bg`, `--bg3`, `--text`, `--text-dim`, `--border`, `--red`).
 - `data/data.json` : créateurs → catégories → vidéos (id Streamable), chapitres, sagas/arcs.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
@@ -43,6 +43,7 @@ tout push sur `main` met le site en ligne en ~1 min.
   déclencher dessous ; ajouté dans l'élément en plein écran. « Marquer vu » suit `toggleWatched` (efface la position) ; actions
   groupées → `confirm()` avec le nombre de vidéos.
   Mode overlay : la liste de gauche reste ouverte tant que le menu est ouvert (événement `sv-ctx-close` à la fermeture).
+- `js/stats.js` : **📊 Statistiques** (menu ☰, `openStats()`), par profil (= `syncId`, commun aux appareils liés). Voir « Statistiques » ci-dessous.
 - `js/custom-player.js` : **lecteur StreamVault (lecteur par défaut)**. Voir « Lecteur » ci-dessous.
 
 ## Lecteur StreamVault (`js/custom-player.js`)
@@ -103,7 +104,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Stockage local (localStorage)
 `sv_res_v1` (reprise), `sv_wat_v1` (vus), `sv_time_v1` (timecodes), `sv_dev_chapters` (chapitres ajoutés en mode dev,
 **non synchronisés**), `sv_sync_id`, `sv_device_id`, `sv_doc_v4` / `sv_dirty_v4` (document de synchro),
-`sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
+`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
 
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.
@@ -116,6 +117,17 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - `loadVideo(v, ch, restoring)` : la restauration au démarrage (`restoring=true`) n'écrit pas la reprise ; toute
   ouverture par l'utilisateur met à jour `time` (c'est elle qui choisit la série rouverte à l'actualisation).
 - Après toute modif de synchro : tester avec deux "appareils" simulés (PC → téléphone et inverse).
+
+## Statistiques (`js/stats.js`) — indépendant de la synchro
+- Suivi : `_stTick` (1 s) prolonge un « passage » tant que la position avance normalement ; saut, pause > 5 s, changement de vidéo /
+  vitesse / jour → nouveau passage. Rien n'est suivi pendant le chargement ni pendant le marquage rapide (`_qmOn`).
+- File locale `sv_stats_q_v1` → Supabase, table `watch_segments` (1 ligne = 1 passage : vidéo, positions, secondes regardées, vitesse,
+  appareil). Accès **uniquement** par les fonctions `stats_save` / `stats_get` / `stats_move` (RLS sans règle, voulu). Même id renvoyé =
+  passage prolongé, jamais compté deux fois. Appareil lié à un autre profil → `stats_move` (`sv_stats_prof_v1` = dernier profil connu).
+- Tout le reste est calculé dans la page (`_stModel`, `_stPeriod`, `_stRecords`) : part vue par tranches de 10 s, « vu N fois » = au moins
+  la moitié vue N fois, « sauté » = presque rien vu ET un vrai saut par-dessus (sinon on ne sait pas : vu avant le suivi).
+- Détail par épisode seulement si la vidéo a des chapitres « Épisode N » ; sinon estimation (`≈`). Suivi commencé le 22/12/2026, rien avant.
+- Tests : remplacer `fetch` pour `rpc/stats_*`, ou utiliser un profil `sv_test_…` et supprimer ses lignes ensuite.
 
 ## Système de bêta (`js/beta.js`)
 Interrupteurs **par appareil** (non synchronisés), dans Menu ☰ → ⚙️ Réglages → 🧪 Fonctionnalités bêta (plus dans le mode dev)
