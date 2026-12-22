@@ -1,4 +1,4 @@
-/* global SUPABASE_URL, _headers, _normalizeRemote, _loadDoc, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn */
+/* global SUPABASE_URL, _headers, _normalizeRemote, _loadDoc, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn, admOn, admOverview */
 
 // ─── Statistiques de visionnage (par profil = identifiant de synchro) ────────
 // 1. SUIVI : chaque seconde, on regarde si la position a avancé « normalement ». Tant que oui, on prolonge
@@ -449,14 +449,14 @@ function _stDur(s) {
 const _stPct = x => (x > 0 && x < 0.01 ? '< 1' : Math.min(100, Math.round(x * 100))) + ' %';
 const _stN = (n, one, many) => n + ' ' + (n > 1 ? many || one + 's' : one);
 
-function openStats() {
+function openStats(who = null) { // who : autre profil (menu admin)
   let o = document.getElementById('statsOverlay');
   if (!o) {
     o = document.createElement('div');
     o.id = 'statsOverlay'; o.className = 'watch-overlay';
     o.innerHTML = `<div class="watch-modal st-modal" role="dialog" aria-label="Statistiques">
       <div class="st-top"><h3>📊 Statistiques</h3><button type="button" class="st-x" data-st="close" aria-label="Fermer">✕</button></div>
-      <div class="st-who"></div><input type="file" id="stFile" accept=".json,application/json" multiple hidden><div class="st-body"></div><div class="st-tip" role="status"></div></div>`;
+      <div class="st-who adm-only"></div><input type="file" id="stFile" accept=".json,application/json" multiple hidden><div class="st-body"></div><div class="st-tip" role="status"></div></div>`;
     document.body.appendChild(o);
     o.addEventListener('click', _stClick);
     o.addEventListener('change', e => {
@@ -476,7 +476,8 @@ function openStats() {
   }
   o.classList.add('active');
   _stUI.off = 0; _stUI.edit = false; _stUI.msg = '';
-  if (_stUI.who) { _stUI.who = null; _stUI.M = null; } // on rouvre toujours sur son propre profil
+  if (who === syncId || !admOn()) who = null;
+  if (_stUI.who !== who) { _stUI.who = who; _stUI.M = null; _stUI.more = false; _stUI.open.clear(); } // sans précision : toujours son propre profil
   _stWhoRender();
   _stLoad();
   _stWhoLoad();
@@ -492,11 +493,10 @@ function _stAgo(t) {
   const n = Math.round((d0(Date.now()) - d0(t * 1000)) / 864e5);
   return n <= 0 ? "aujourd'hui" : n === 1 ? 'hier' : n < 60 ? `il y a ${n} jours` : 'il y a ' + Math.round(n / 30) + ' mois';
 }
-async function _stWhoLoad() {
+async function _stWhoLoad() { // liste réservée au propriétaire (jeton du menu admin)
+  if (!admOn()) return;
   try {
-    const r = await _stRpc('stats_profiles', {});
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    _stUI.list = await r.json();
+    _stUI.list = (await admOverview()).profiles;
     _stWhoRender();
   } catch (e) { console.warn('[stats] liste des profils', e); }
 }

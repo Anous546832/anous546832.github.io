@@ -18,12 +18,13 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Structure
 - `index.html` : une seule page. Ordre des scripts important :
-  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → stats.js → journal.js → app.js`
+  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → stats.js → journal.js → admin.js → app.js`
 - `css/style.css` : tout le style (variables `--bg`, `--bg3`, `--text`, `--text-dim`, `--border`, `--red`).
 - `data/data.json` : créateurs → catégories → vidéos (id Streamable), chapitres, sagas/arcs.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
 - `js/supabase.js` : synchro v4 (voir ci-dessous). `js/database.js` : accès aux données locales.
-- `js/devmode.js` : mode développeur (chapitres, export data.json, import/copie de progression, logs sync).
+- `js/devmode.js` : mode développeur (chapitres, export data.json, import/copie de progression, logs sync). Réservé au propriétaire (`admOn()`).
+- `js/admin.js` : **🔑 menu Admin** (menu ☰, code secret). Voir « Menu admin » ci-dessous.
 - Onglet **⚙️ Réglages** (menu ☰, `openSettings()` dans `app.js`, `#settingsOverlay`) : contient seulement les bêtas
   (réglages du lecteur et aide d'installation retirés à la demande : ils sont dans la roue ⚙️ du lecteur).
   Le mode développeur reste réservé au chapitrage / export / logs.
@@ -104,7 +105,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Stockage local (localStorage)
 `sv_res_v1` (reprise), `sv_wat_v1` (vus), `sv_time_v1` (timecodes), `sv_dev_chapters` (chapitres ajoutés en mode dev,
 **non synchronisés**), `sv_sync_id`, `sv_device_id`, `sv_doc_v4` / `sv_dirty_v4` (document de synchro),
-`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_stats_local_v1` / `sv_stats_names_v1` (profils importés, noms des profils : jamais envoyés), `sv_journal_q_v1` (journal en attente d'envoi), `sv_journal_ch_v1` (chapitres locaux déjà notés), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
+`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_stats_local_v1` / `sv_stats_names_v1` (profils importés, noms des profils : jamais envoyés), `sv_journal_q_v1` (journal en attente d'envoi), `sv_journal_ch_v1` (chapitres locaux déjà notés), `sv_admin_v1` (jeton du menu Admin, jamais le code), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
 
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.
@@ -124,8 +125,9 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - File locale `sv_stats_q_v1` → Supabase, table `watch_segments` (1 ligne = 1 passage : vidéo, positions, secondes regardées, vitesse,
   appareil). Accès **uniquement** par les fonctions `stats_save` / `stats_get` / `stats_move` / `stats_known` (RLS sans règle, voulu). Même id renvoyé =
   passage prolongé, jamais compté deux fois. Appareil lié à un autre profil → `stats_move` (`sv_stats_prof_v1` = dernier profil connu).
-- Liste « Profil » en haut de la page (`_stWhoRender`, fonction `stats_profiles`) : tous les identifiants, visible par tout le monde (demande du
-  propriétaire). Identifiants abrégés à l'écran exprès (`_stShort`). La page se rouvre toujours sur son propre profil.
+- Liste « Profil » en haut de la page (`_stWhoRender`) : tous les identifiants, **visible seulement si l'appareil est connecté au menu Admin** (classe `.adm-only`,
+  liste donnée par `admin_overview`) ; les autres ne voient que leurs propres statistiques. Identifiants abrégés à l'écran exprès (`_stShort`).
+  La page se rouvre toujours sur son propre profil, sauf `openStats(id)` depuis le menu Admin.
 - Profils importés (📥, `_stImport` / `_stParse`) : fichier JSON `type:'streamvault-stats'` (`id`, `name`, `simulation`, `source` = vrais profils
   abrégés, `progress` = doc v4, `segments` = lignes de `stats_get`), gardé sur l'appareil sous l'identifiant `local:<id>`, rien n'est envoyé.
   ✏️ renomme n'importe quel profil, sur l'appareil seulement ; la ligne `.st-link` rappelle le vrai profil. Fichiers du propriétaire dans
@@ -148,7 +150,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Il **observe seulement** : aucune erreur n'en sort (`_jrTry`), ne jamais y mettre de logique de lecture ou de synchro.
 - Table `watch_events` (1 ligne = 1 évènement : `page` = ouverture du site, `seq`, heure, `type`, vidéo, position, `d` = détails). Types : `site ouvre pret
   demarre lit pause saut fin ferme attente vitesse son image erreur vu 'pas vu' position clic reglages beta 'plein ecran' pip tv ensemble cache visible
-  fenetre reseau quitte bug chapitre chapitres ailleurs navigue liste suite apercu menu choix message repli synchro profil maj retour gel degel`.
+  fenetre reseau quitte bug chapitre chapitres ailleurs navigue liste suite apercu menu choix message repli synchro profil maj retour gel degel admin`.
   `d.via` = geste qui a causé l'action (`auto` = aucun, `système …` = écran verrouillé / écouteurs, `lecteur iPhone`, `synchro`, `ensemble`, `veille`) ;
   `d.qm` = pendant le marquage rapide ; `d.tv` = sur la TV ; `d.emb` = repli Embedly. Valeur absente = non / zéro.
 - `ailleurs` = vus et positions changés par un autre appareil, un autre onglet ou un import (`_jrElsewhere` ; `pos` = `id:avant>après`, seulement un recul
@@ -158,9 +160,21 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - `watch_segments.ctx` (`jrPass`) = contexte d'un passage, en secondes : `mu` sans son, `fs` plein écran, `hi` onglet caché, `nf` autre fenêtre devant,
   `pi` PiP, `en` regarder ensemble ; `vo` volume, `h` hauteur d'image, `sn`/`ss` coupures, `ac` souris/doigt/clavier en action, `ia` plus longue durée sans geste, `n` page, `ver`, `tz`, `emb` repli Embedly, `f` raison de l'arrêt.
 - Table `progress_history` : photo de la progression, 1 par profil et par jour (faite par `events_save`). Sert à dater ce qui a été coché, et de sauvegarde.
-- Envoi par `events_save` toutes les 2 min, à la mise en arrière-plan et au retour. **Aucune fonction de lecture publique, voulu** (la liste des profils est
-  visible par tous) : lire en SQL. Jamais noté : texte tapé, IP, position géographique, identifiant de
+- Envoi par `events_save` toutes les 2 min, à la mise en arrière-plan et au retour. Lecture : seulement avec le jeton du menu Admin
+  (`admin_events`), ou en SQL. Jamais noté : texte tapé, IP, position géographique, identifiant de
   synchro complet, noms donnés aux profils et profils importés. Environ 200 octets par évènement.
+
+## Menu admin (`js/admin.js`) — réservé au propriétaire
+- Le code secret est choisi par le propriétaire dans l'éditeur SQL de Supabase (`select private.admin_set_code('…');`, 8 caractères minimum ; le changer
+  déconnecte tous les appareils). **Ne jamais le demander, l'écrire dans le dépôt ni le noter** ; seule son empreinte bcrypt est dans `private.admin_code`.
+- `admin_login` (8 erreurs = 15 min d'attente) → jeton par appareil (`sv_admin_v1`, 180 jours sans utilisation), exigé par `admin_overview`, `admin_events`,
+  `admin_export`, `admin_delete` (`private.admin_check`, refus = HTTP 403 `PT403` → l'appareil est déconnecté). Le schéma `private` n'est pas exposé par l'API.
+- Réellement protégé : journal, liste des profils, copie, suppression. Seulement **caché** (`body:not(.is-admin) .adm-only`) : mode développeur, choix du profil
+  dans les statistiques ; la table `progress` reste ouverte (choix du propriétaire).
+- Onglets : Profils (appareils et leur version, 📊, 📖, 💾 copie, 🗑 suppression possible seulement après la copie, jamais son propre profil), Journal (un jour à la fois,
+  noms en clair dans `ADM_EV` : y ajouter chaque nouveau type de `jrLog`), Place utilisée (limite gratuite 500 Mo).
+- La copie est au format `streamvault-stats` (réimportable avec 📥 dans les statistiques) avec toutes les lignes brutes dans `complet`.
+- Le contenu de la base peut avoir été écrit par n'importe qui : tout passe par `_escHtml`. Le journal ne note ni texte ni valeur choisie dans `#adminOverlay`.
 
 ## Système de bêta (`js/beta.js`)
 Interrupteurs **par appareil** (non synchronisés), dans Menu ☰ → ⚙️ Réglages → 🧪 Fonctionnalités bêta (plus dans le mode dev)

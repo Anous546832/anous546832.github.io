@@ -59,7 +59,7 @@ function _jrLabel(el) {
   if (!(el instanceof Element)) return '';
   const b = el.closest('button, a, input, select, [role="button"], .item, .cat-card, .resume-card, .saga-header, .arc-header, .cp-bar, .cp-click, .chapter-item, #chapterDisplay, #nextOverlay') || el;
   const cls = [...b.classList].filter(c => !/^(on|open|active|current|show)$/.test(c)).slice(0, 2).join('.');
-  const x = b.dataset || {}, extra = [x.st, x.val, x.rate, x.min, x.step, x.chapterIndex].filter(k => k !== undefined).join(':');
+  const x = b.dataset || {}, extra = [x.st, x.adm, x.val, x.rate, x.min, x.step, x.chapterIndex].filter(k => k !== undefined).join(':');
   return ((b.id ? '#' + b.id : cls ? '.' + cls : b.tagName.toLowerCase()) + (extra ? '=' + extra : '')).slice(0, 60);
 }
 function _jrVia(ms = 1500) {
@@ -91,7 +91,7 @@ window.addEventListener('wheel', _jrTry(e => {
 window.addEventListener('click', _jrTry(e => {
   if (!e.isTrusted || !(e.target instanceof Element)) return;
   const b = e.target.closest('button, a, select, [role="button"], .item, .cat-card, .resume-card, .saga-header, .arc-header, .chapter-item, #chapterDisplay'); if (!b) return;
-  const txt = (b.getAttribute('aria-label') || (b.matches('.item, .cat-card, .resume-card, .saga-header, .arc-header, select') || b.closest('.st-who') ? '' : b.textContent) || '').replace(/\s+/g, ' ').trim();
+  const txt = (b.getAttribute('aria-label') || (b.matches('.item, .cat-card, .resume-card, .saga-header, .arc-header, select') || b.closest('.st-who, #adminOverlay') ? '' : b.textContent) || '').replace(/\s+/g, ' ').trim();
   jrLog('clic', { b: _jrLabel(b), l: /sv_\w{6}/.test(txt) ? '' : txt.slice(0, 40), ..._jrHost(b) });
 }), true);
 window.addEventListener('contextmenu', _jrTry(e => {
@@ -99,7 +99,7 @@ window.addEventListener('contextmenu', _jrTry(e => {
 }), true);
 // Cases, listes déroulantes, curseurs : la valeur choisie (jamais un champ de texte, ni les noms des profils)
 window.addEventListener('change', _jrTry(e => {
-  const t = e.target; if (!e.isTrusted || !(t instanceof Element) || t.closest('.st-who')) return;
+  const t = e.target; if (!e.isTrusted || !(t instanceof Element) || t.closest('.st-who, #adminOverlay')) return;
   if (t.matches('select')) jrLog('choix', { b: _jrLabel(t), val: String(t.value).slice(0, 40) });
   else if (t.matches('input[type="checkbox"], input[type="radio"]')) jrLog('choix', { b: _jrLabel(t), val: t.checked ? 1 : 0 });
 }), true);

@@ -45,7 +45,8 @@
         <button type="button" role="menuitem" onclick="menuAction(openStats)"><span class="mi-icon">📊</span><span class="mi-text"><b>Statistiques</b><small>Temps de visionnage, épisodes vus, sautés…</small></span></button>
         <button type="button" role="menuitem" onclick="menuAction(openSettings)"><span class="mi-icon">⚙️</span><span class="mi-text"><b>Réglages</b><small>Lecteur et fonctionnalités bêta</small></span></button>
         <div class="app-menu-sep"></div>
-        <button type="button" role="menuitem" onclick="menuAction(toggleDevMode)"><span class="mi-icon">🛠</span><span class="mi-text"><b>Mode développeur</b><small>Ajouter des chapitres · Ctrl+Maj+D</small></span></button>
+        <button type="button" role="menuitem" onclick="menuAction(openAdmin)"><span class="mi-icon">🔑</span><span class="mi-text"><b>Admin</b><small>Réservé au propriétaire du site</small></span></button>
+        <button type="button" role="menuitem" class="adm-only" onclick="menuAction(toggleDevMode)"><span class="mi-icon">🛠</span><span class="mi-text"><b>Mode développeur</b><small>Ajouter des chapitres · Ctrl+Maj+D</small></span></button>
       </div>
     </div>
     <button type="button" class="btn btn-ghost icon-btn" id="cinemaBtnHeader" onclick="toggleCinema()" title="Mode cinéma : masquer la liste" aria-label="Mode cinéma">⊞</button>
@@ -183,6 +184,7 @@
 <script src="js/ctxmenu.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/journal.js"></script>
+<script src="js/admin.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
