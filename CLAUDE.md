@@ -168,11 +168,13 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Le code secret est choisi par le propriétaire dans l'éditeur SQL de Supabase (`select private.admin_set_code('…');`, 8 caractères minimum ; le changer
   déconnecte tous les appareils). **Ne jamais le demander, l'écrire dans le dépôt ni le noter** ; seule son empreinte bcrypt est dans `private.admin_code`.
 - `admin_login` (8 erreurs = 15 min d'attente) → jeton par appareil (`sv_admin_v1`, 180 jours sans utilisation), exigé par `admin_overview`, `admin_events`,
-  `admin_export`, `admin_delete` (`private.admin_check`, refus = HTTP 403 `PT403` → l'appareil est déconnecté). Le schéma `private` n'est pas exposé par l'API.
-- Réellement protégé : journal, liste des profils, copie, suppression. Seulement **caché** (`body:not(.is-admin) .adm-only`) : mode développeur, choix du profil
+  `admin_export` (`private.admin_check`, refus = HTTP 403 `PT403` → l'appareil est déconnecté). Le schéma `private` n'est pas exposé par l'API.
+- Réellement protégé : journal, liste des profils, copie. Seulement **caché** (`body:not(.is-admin) .adm-only`) : mode développeur, choix du profil
   dans les statistiques ; la table `progress` reste ouverte (choix du propriétaire).
-- Onglets : Profils (appareils et leur version, 📊, 📖, 💾 copie, 🗑 suppression possible seulement après la copie, jamais son propre profil), Journal (un jour à la fois,
+- Onglets : Profils (appareils et leur version, 📊, 📖, 💾 copie), Journal (un jour à la fois,
   noms en clair dans `ADM_EV` : y ajouter chaque nouveau type de `jrLog`), Place utilisée (limite gratuite 500 Mo).
+- **Pas de bouton de suppression, voulu** : le propriétaire la demande à Claude, qui la fait en SQL (sauvegarde dans `Documents/StreamVault-sauvegardes` d'abord,
+  puis `progress`, `progress_history`, `watch_segments`, `watch_events`). Ne pas remettre le bouton.
 - **Piège** : par l'API, Supabase refuse tout `DELETE`/`UPDATE` sans `WHERE` (`safeupdate`, erreur 400), même dans une fonction ; l'éditeur SQL, lui, l'accepte.
   Une fonction appelée par le site doit donc être essayée **par l'API** (HTTP), pas seulement en SQL.
 - La copie est au format `streamvault-stats` (réimportable avec 📥 dans les statistiques) avec toutes les lignes brutes dans `complet`.

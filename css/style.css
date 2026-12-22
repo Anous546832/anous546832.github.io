@@ -1640,9 +1640,6 @@ body:not(.is-admin) .adm-only { display:none !important; }
 .adm-dev small { display:block; margin-top:2px; font-size:12px; line-height:1.45; color:var(--text-dim); }
 .adm-acts { display:flex; flex-wrap:wrap; gap:8px; }
 .adm-acts .btn { height:40px; padding:0 12px; font:500 13px var(--font-body); }
-.adm-acts .btn:disabled { opacity:0.4; cursor:default; }
-.adm-del { margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; color:var(--text); }
-.adm-del p { margin:6px 0 12px; line-height:1.5; color:var(--text-mid); }
 .adm-count { margin-top:10px; }
 .adm-ev { border-top:1px solid var(--border); }
 .adm-ev summary { display:grid; grid-template-columns:58px 22px 1fr; gap:6px; align-items:baseline; padding:9px 4px; font-size:13px; line-height:1.4; color:var(--text-mid); list-style:none; cursor:pointer; }
