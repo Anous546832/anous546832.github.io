@@ -105,6 +105,7 @@ function updateChapterDropdownHighlight(index) {
 function saveTimecode(id, value, immediate = true) {
   const sec = Math.max(0, Math.floor((typeof value === 'string' ? parseTimeToSeconds(value) : value) || 0));
   _liveTc[id] = sec;
+  if (immediate && typeof jrLog === 'function') jrLog('position', { a: sec }, id);
   if (_syncAvailable()) { if (immediate) svSetTimecode(id, sec); }
   else _legacyWriteTc(id, sec, immediate);
 }
@@ -124,6 +125,7 @@ function toggleWatched(id, e) {
   const nowWatched = !w.includes(id);
   localStorage.setItem(WATCHED_KEY, JSON.stringify(nowWatched ? [...w, id] : w.filter(wId => wId !== id)));
   if (nowWatched) { delete _liveTc[id]; if (_syncAvailable()) svSetTimecode(id, null); else _legacyWriteTc(id, 0, true); }
+  if (typeof jrLog === 'function') jrLog(nowWatched ? 'vu' : 'pas vu', { via: 'case' }, id);
   saveWithSync(); skipAutoScroll = true; render();
 }
 
@@ -133,6 +135,7 @@ function loadVideo(v, chapterIndex = 0, restoring = false) {
   document.getElementById("nextOverlay").style.display = "none";
   currentVideo = v; currentCreator = creator; currentCategory = category; currentChapterIndex = chapterIndex;
   if (typeof svVideoChanged === 'function') svVideoChanged(v.id);
+  if (typeof jrOpen === 'function') jrOpen(v, chapterIndex, restoring);
   const chapters = getChapters(v);
   const chapter = chapters[chapterIndex] || chapters[0];
   updateChapterDisplay(chapter, chapters);
@@ -217,6 +220,7 @@ function loadNextVideoOrChapter() {
     const w = getWatched();
     if (!w.includes(currentVideo.id)) {
       w.push(currentVideo.id);
+      if (typeof jrLog === 'function') jrLog('vu', { via: 'suivant' });
       localStorage.setItem(WATCHED_KEY, JSON.stringify(w));
       delete _liveTc[currentVideo.id];
       if (_syncAvailable()) svSetTimecode(currentVideo.id, null); else _legacyWriteTc(currentVideo.id, 0, true);

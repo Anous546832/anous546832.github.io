@@ -257,6 +257,7 @@ function unmarkAllInCategory() {
   if (!confirm("Réinitialiser les épisodes vus de cette série ?")) return;
   const ids = new Set(data[creator].categories[category].videos.map(v => v.id));
   const w = getWatched().filter(id => !ids.has(id));
+  if (typeof jrLog === 'function') getWatched().forEach(id => { if (ids.has(id)) jrLog('pas vu', { via: 'série réinitialisée' }, id); });
   localStorage.setItem(WATCHED_KEY, JSON.stringify(w));
   saveWithSync();
   render();

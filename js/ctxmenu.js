@@ -49,8 +49,9 @@ function _ctxOpen(x, y, items) {
 function _ctxSetWatched(ids, on) {
   const w = new Set(getWatched());
   ids.forEach(id => {
+    if (w.has(id) === on) return;
+    if (typeof jrLog === 'function') jrLog(on ? 'vu' : 'pas vu', { via: 'menu', nb: ids.length > 1 ? ids.length : null }, id);
     if (!on) { w.delete(id); return; }
-    if (w.has(id)) return;
     w.add(id);
     delete _liveTc[id];
     if (_syncAvailable()) svSetTimecode(id, null); else _legacyWriteTc(id, 0, true);
@@ -67,6 +68,7 @@ function _ctxBulk(videos, on) {
   _ctxSetWatched(ids, on);
 }
 function _ctxClearTc(id) {
+  if (typeof jrLog === 'function') jrLog('position', { a: 0, via: 'menu' }, id);
   delete _liveTc[id];
   if (_syncAvailable()) svSetTimecode(id, null); else _legacyWriteTc(id, 0, true);
   saveWithSync(); skipAutoScroll = true; render();

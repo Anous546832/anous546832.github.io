@@ -4,7 +4,7 @@
 // 1. SUIVI : chaque seconde, on regarde si la position a avancé « normalement ». Tant que oui, on prolonge
 //    le passage en cours ; un saut, une pause (> 5 s), un changement de vidéo / vitesse / jour en ouvre un autre.
 //    Un passage = { id, p profil, v vidéo, c série, k appareil, s début, e fin, w secondes regardées,
-//                   a position début, b position fin, r vitesse, d durée de la vidéo }.
+//                   a position début, b position fin, r vitesse, d durée de la vidéo, x contexte (journal.js) }.
 //    File d'attente locale (sv_stats_q_v1), envoyée à Supabase (fonction stats_save, table watch_segments).
 //    Totalement séparé de la synchro de progression (supabase.js).
 // 2. CALCULS : tout est déduit des passages (temps, part vue, nombre de fois, pauses, sauts, séances…).
@@ -46,8 +46,9 @@ function _stId() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
 }
-function _stClose() {
+function _stClose(why) { // why : raison de l'arrêt, gardée avec le passage
   if (!_stCur) return;
+  if (_stCur.x && why) _stCur.x.f = why;
   _stPut(_stCur);
   _stCur = null;
   clearTimeout(_stSendTimer);
@@ -82,14 +83,14 @@ async function _stTick() {
     _stCheckProfile();
     const p = player, id = currentVideo && currentVideo.id;
     // Rien à suivre : pas de vidéo, vidéo en chargement, ou marquage des épisodes en cours (ce n'est pas du visionnage)
-    if (!p || !id || (p._native && !p._ready) || (typeof _qmOn !== 'undefined' && _qmOn)) { _stClose(); _stLast = null; return; }
+    if (!p || !id || (p._native && !p._ready) || (typeof _qmOn !== 'undefined' && _qmOn)) { _stClose('arrêt'); _stLast = null; return; }
     const pos = await _livePosition();
     if (player !== p || !currentVideo || currentVideo.id !== id || pos == null || !isFinite(pos)) return;
     const now = Date.now(), kind = _stKind();
     const vid = p._native ? _nativeVideo : null;
     const rate = vid && kind !== 'tv' ? (vid.playbackRate || 1) : 1;
     const last = _stLast;
-    if (!last || last.id !== id) { _stClose(); _stLast = { id, pos, at: now, rate, kind, moved: now }; return; }
+    if (!last || last.id !== id) { _stClose('vidéo'); _stLast = { id, pos, at: now, rate, kind, moved: now }; return; }
 
     const el = (now - last.at) / 1000, d = pos - last.pos, top = Math.max(rate, last.rate);
     let moved = last.moved;
@@ -101,13 +102,14 @@ async function _stTick() {
                    s: Math.round(now - w * 1000), e: now, w: 0, a: last.pos, b: last.pos, r: last.rate, d: null };
       }
       _stCur.w += w; _stCur.b = pos; _stCur.e = now; moved = now;
+      if (typeof jrPass === 'function') jrPass(_stCur, w); // contexte : son, plein écran, onglet caché…
       if (vid && isFinite(vid.duration) && vid.duration > 0) _stCur.d = Math.round(vid.duration);
     } else if (Math.abs(d) <= 0.05) {
-      if (now - moved > ST_IDLE_MS) _stClose();
+      if (now - moved > ST_IDLE_MS) _stClose('pause');
     } else {
-      _stClose(); // saut
+      _stClose('saut');
     }
-    if (_stCur && (rate !== last.rate || kind !== last.kind || _stDay(now) !== _stDay(last.at))) _stClose();
+    if (_stCur && (rate !== last.rate || kind !== last.kind || _stDay(now) !== _stDay(last.at))) _stClose(rate !== last.rate ? 'vitesse' : kind !== last.kind ? 'appareil' : 'minuit');
     _stLast = { id, pos, at: now, rate, kind, moved };
 
     if (_stCur && now - _stSavedAt > 10000) { _stSavedAt = now; _stPut(_stCur); }
