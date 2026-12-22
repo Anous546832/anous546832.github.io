@@ -390,7 +390,11 @@ function openStats() {
       if (e.target.id === 'stFile') { _stImport([...e.target.files]); e.target.value = ''; }
     });
     o.addEventListener('submit', e => { e.preventDefault(); _stRename(document.getElementById('stName').value); });
-    o.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.id === 'stName') { e.stopPropagation(); _stEdit(false); } });
+    o.addEventListener('keydown', e => {
+      if (e.target.id !== 'stName') return;
+      if (e.key === 'Enter') e.stopPropagation(); // sinon le lecteur reprend le clavier avant que le nom soit validé
+      if (e.key === 'Escape') { e.stopPropagation(); _stEdit(false); }
+    });
     o.addEventListener('pointerover', e => _stTip(e.target.closest('[data-tip]')));
     o.addEventListener('focusin', e => _stTip(e.target.closest('[data-tip]')));
     o.addEventListener('pointerleave', () => _stTip(null));
