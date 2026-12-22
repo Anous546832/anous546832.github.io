@@ -12,6 +12,8 @@
 
 const ST_QUEUE_KEY   = 'sv_stats_q_v1';
 const ST_PROFILE_KEY = 'sv_stats_prof_v1';
+const ST_LOCAL_KEY   = 'sv_stats_local_v1'; // profils importés d'un fichier (cet appareil seulement)
+const ST_NAMES_KEY   = 'sv_stats_names_v1'; // noms donnés aux profils (cet appareil seulement)
 const ST_IDLE_MS     = 5000;     // position immobile plus longtemps = pause
 const ST_SEND_MS     = 120000;   // envoi régulier pendant la lecture
 const ST_MIN_S       = 3;        // passage plus court : ignoré
@@ -360,7 +362,7 @@ function _stRecords(M) {
 
 /* ═══ 3. PAGE ════════════════════════════════════════════════════════════════ */
 
-const _stUI = { per: 'week', off: 0, open: new Set(), more: false, M: null, req: 0, who: null, list: [] }; // who : profil affiché (null = le mien)
+const _stUI = { per: 'week', off: 0, open: new Set(), more: false, M: null, req: 0, who: null, list: [], edit: false, msg: '' }; // who : profil affiché (null = le mien, « local:… » = importé)
 
 function _stDur(s) {
   s = Math.round(s || 0);
@@ -378,17 +380,22 @@ function openStats() {
     o.id = 'statsOverlay'; o.className = 'watch-overlay';
     o.innerHTML = `<div class="watch-modal st-modal" role="dialog" aria-label="Statistiques">
       <div class="st-top"><h3>📊 Statistiques</h3><button type="button" class="st-x" data-st="close" aria-label="Fermer">✕</button></div>
-      <div class="st-who"></div><div class="st-body"></div><div class="st-tip" role="status"></div></div>`;
+      <div class="st-who"></div><input type="file" id="stFile" accept=".json,application/json" multiple hidden><div class="st-body"></div><div class="st-tip" role="status"></div></div>`;
     document.body.appendChild(o);
     o.addEventListener('click', _stClick);
-    o.addEventListener('change', e => { if (e.target.id === 'stWho') _stShow(e.target.value); });
+    o.addEventListener('change', e => {
+      if (e.target.id === 'stWho') _stShow(e.target.value);
+      if (e.target.id === 'stFile') { _stImport([...e.target.files]); e.target.value = ''; }
+    });
+    o.addEventListener('submit', e => { e.preventDefault(); _stRename(document.getElementById('stName').value); });
+    o.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.id === 'stName') { e.stopPropagation(); _stEdit(false); } });
     o.addEventListener('pointerover', e => _stTip(e.target.closest('[data-tip]')));
     o.addEventListener('focusin', e => _stTip(e.target.closest('[data-tip]')));
     o.addEventListener('pointerleave', () => _stTip(null));
     o.querySelector('.st-modal').addEventListener('scroll', () => _stTip(null), { passive: true });
   }
   o.classList.add('active');
-  _stUI.off = 0;
+  _stUI.off = 0; _stUI.edit = false; _stUI.msg = '';
   if (_stUI.who) { _stUI.who = null; _stUI.M = null; } // on rouvre toujours sur son propre profil
   _stWhoRender();
   _stLoad();
@@ -414,23 +421,96 @@ async function _stWhoLoad() {
   } catch (e) { console.warn('[stats] liste des profils', e); }
 }
 function _stWhoRender() {
-  const box = document.querySelector('#statsOverlay .st-who'); if (!box) return;
-  const cur = _stUI.who || syncId, others = _stUI.list.filter(p => p.id !== syncId);
+  const box = document.querySelector('#statsOverlay .st-who'); if (!box || _stUI.edit) return; // un nom est en train d'être tapé
+  const cur = _stUI.who || syncId, others = _stUI.list.filter(p => p.id !== syncId), names = _stStore(ST_NAMES_KEY);
   const opt = (id, txt) => `<option value="${_escHtml(id)}"${id === cur ? ' selected' : ''}>${_escHtml(txt)}</option>`;
-  const line = p => opt(p.id, [_stShort(p.id), p.w >= 1 ? _stDur(p.w) : '', _stAgo(p.t)].filter(Boolean).join(' · '));
+  const line = p => opt(p.id, [names[p.id], _stShort(p.id), p.w >= 1 ? _stDur(p.w) : '', _stAgo(p.t)].filter(Boolean).join(' · '));
   const has = others.filter(p => p.w >= 1), none = others.filter(p => p.w < 1).sort((x, y) => (y.t || 0) - (x.t || 0));
-  box.hidden = !others.length;
-  box.innerHTML = `<label for="stWho">Profil</label><select id="stWho">${opt(syncId, 'Moi · ' + _stShort(syncId))}${
+  const local = Object.entries(_stStore(ST_LOCAL_KEY));
+  box.innerHTML = `<label for="stWho">Profil</label><select id="stWho">${opt(syncId, ['Moi', names[syncId], _stShort(syncId)].filter(Boolean).join(' · '))}${
+    local.length ? `<optgroup label="Importés (sur cet appareil)">${local.map(([id, p]) => opt(id, _stName(id) + ' · ' + _stDur(p.segs.reduce((n, r) => n + r[3], 0)))).join('')}</optgroup>` : ''}${
     has.length ? `<optgroup label="Avec des statistiques">${has.map(line).join('')}</optgroup>` : ''}${
-    none.length ? `<optgroup label="Aucun visionnage mesuré">${none.map(line).join('')}</optgroup>` : ''}</select>`;
+    none.length ? `<optgroup label="Aucun visionnage mesuré">${none.map(line).join('')}</optgroup>` : ''}</select>
+    <button type="button" class="st-ico" data-st="edit" title="Renommer ce profil" aria-label="Renommer ce profil">✏️</button>
+    <button type="button" class="st-ico" data-st="import" title="Importer un profil (fichier)" aria-label="Importer un profil">📥</button>${_stLink(cur)}`;
 }
 function _stShow(id) {
   _stUI.who = id && id !== syncId ? id : null;
-  _stUI.M = null; _stUI.off = 0; _stUI.more = false; _stUI.open.clear();
+  _stUI.M = null; _stUI.off = 0; _stUI.more = false; _stUI.open.clear(); _stUI.msg = '';
   _stTip(null);
-  document.getElementById('stWho')?.blur(); // le clavier revient au lecteur
+  _stWhoRender(); // le clavier revient au lecteur
   _stLoad();
 }
+
+// ── Profils importés et noms : tout reste sur cet appareil, rien n'est envoyé ──
+function _stStore(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } }
+const _stIsLocal = id => String(id).startsWith('local:');
+function _stName(id) {
+  const p = _stIsLocal(id) && _stStore(ST_LOCAL_KEY)[id];
+  return _stStore(ST_NAMES_KEY)[id] || (p ? p.name : '');
+}
+// Ligne sous la liste : à quel vrai profil le profil affiché correspond
+function _stLink(id) {
+  const p = _stIsLocal(id) && _stStore(ST_LOCAL_KEY)[id], msg = _stUI.msg ? `<span class="st-msg" role="status">${_escHtml(_stUI.msg)}</span>` : '';
+  if (!p) return msg || _stName(id) ? `<div class="st-link">${msg || 'Identifiant : ' + _escHtml(_stShort(id))}</div>` : '';
+  const real = [syncId, ..._stUI.list.map(x => x.id)];
+  const src = p.source.map(s => { // identifiants abrégés dans le fichier : on retrouve le profil, son nom, et si c'est le mien
+    const r = real.find(x => _stShort(x) === s), n = r === syncId ? 'Moi' : r ? _stName(r) : '';
+    return n ? `${n} (${s})` : s;
+  });
+  return `<div class="st-link">${msg}<span>${p.sim ? 'Simulation' : 'Copie'}${src.length ? ' de ' + _escHtml(src.join(' + ')) : ''} · visible sur cet appareil seulement</span><button type="button" data-st="forget">Retirer</button></div>`;
+}
+function _stEdit(on) {
+  _stUI.edit = false; _stUI.msg = '';
+  if (!on) return _stWhoRender();
+  const box = document.querySelector('#statsOverlay .st-who'), id = _stUI.who || syncId;
+  _stUI.edit = true;
+  box.innerHTML = `<form class="st-form"><input id="stName" type="text" maxlength="40" autocomplete="off" aria-label="Nom du profil" placeholder="Nom du profil" value="${_escHtml(_stName(id))}">
+    <button type="submit" class="btn btn-ghost">OK</button><button type="button" class="btn btn-ghost" data-st="noedit">Annuler</button></form>
+    <div class="st-link">${_stIsLocal(id) ? '' : _escHtml(_stShort(id)) + ' · '}Ce nom reste sur cet appareil. Vide = nom d'origine.</div>`;
+  document.getElementById('stName').select();
+}
+function _stRename(name) {
+  const id = _stUI.who || syncId, names = _stStore(ST_NAMES_KEY);
+  name = name.trim().slice(0, 40);
+  if (name) names[id] = name; else delete names[id];
+  _stUI.edit = false;
+  try { localStorage.setItem(ST_NAMES_KEY, JSON.stringify(names)); _stUI.msg = ''; } catch (e) { _stUI.msg = 'Nom non enregistré : mémoire du navigateur pleine.'; }
+  _stWhoRender();
+}
+// Fichier « streamvault-stats » → { id, nom, vrais profils, passages, vidéos vues }. Tout est vérifié avant d'être gardé.
+function _stParse(txt) {
+  const o = JSON.parse(txt), num = x => typeof x === 'number' && isFinite(x);
+  if (!o || o.type !== 'streamvault-stats' || !/^[\w-]{4,80}$/.test(o.id) || !Array.isArray(o.segments)) throw new Error('format');
+  const segs = o.segments.filter(r => Array.isArray(r) && /^[\w-]{1,40}$/.test(r[0]) && r.slice(1, 7).length === 6 && r.slice(1, 7).every(num) && r[2] >= r[1] && r[3] > 0 && r[4] >= 0 && r[5] >= r[4] && r[6] > 0)
+    .map(r => [...r.slice(0, 7), ['pc', 'mobile', 'tv'].includes(r[7]) ? r[7] : 'pc', num(r[8]) ? r[8] : null, /^[\w-]+\/[\w-]+$/.test(r[9]) ? r[9] : null]);
+  if (!segs.length) throw new Error('vide');
+  const doc = _normalizeRemote(o.progress), d = doc.watched;
+  return ['local:' + o.id, { name: String(o.name || _stShort(o.id)).slice(0, 40), sim: !!o.simulation, source: (Array.isArray(o.source) ? o.source : []).slice(0, 6).map(s => String(s).slice(0, 80)),
+    segs, watched: Object.keys(d).filter(v => d[v].v), unread: [..._stUnread(doc)] }];
+}
+async function _stImport(files) {
+  let last = null; const bad = [];
+  for (const f of files) {
+    try {
+      const [id, p] = _stParse(await f.text()), all = _stStore(ST_LOCAL_KEY);
+      all[id] = p; // même profil importé deux fois : remplacé
+      localStorage.setItem(ST_LOCAL_KEY, JSON.stringify(all));
+      last = id;
+    } catch (e) { console.warn('[stats] import', f.name, e); bad.push(f.name + (e.name === 'QuotaExceededError' ? ' (mémoire du navigateur pleine)' : ' (pas un profil StreamVault)')); }
+  }
+  if (last) _stShow(last);
+  _stUI.msg = bad.length ? 'Non importé : ' + bad.join(', ') : '';
+  _stWhoRender();
+}
+function _stForget() {
+  const id = _stUI.who, all = _stStore(ST_LOCAL_KEY), names = _stStore(ST_NAMES_KEY);
+  if (!all[id] || !confirm(`Retirer « ${_stName(id)} » de cet appareil ?\n\nTon fichier n'est pas touché : tu pourras le réimporter.`)) return;
+  delete all[id]; delete names[id];
+  localStorage.setItem(ST_LOCAL_KEY, JSON.stringify(all)); localStorage.setItem(ST_NAMES_KEY, JSON.stringify(names));
+  _stShow(null);
+}
+
 // Progression synchronisée d'un autre profil : vidéos marquées vues, et celles cochées sans lecture
 async function _stProgressOf(id) {
   try {
@@ -445,6 +525,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats()
 async function _stLoad() {
   const body = document.querySelector('#statsOverlay .st-body'), req = ++_stUI.req, who = _stUI.who;
   if (_stUI.M) _stRender(); else body.innerHTML = '<div class="st-empty">Chargement…</div>';
+  if (_stIsLocal(who)) { // profil importé : déjà sur l'appareil, aucun réseau
+    const p = _stStore(ST_LOCAL_KEY)[who]; if (!p) return _stShow(null);
+    _stUI.M = _stModel(p.segs, new Set(p.watched), new Set(p.unread));
+    return _stRender();
+  }
   try {
     if (!who) await _stSend(); // le visionnage en cours est compris
     const [r, prog] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stProgressOf(who) : []]);
@@ -465,6 +550,10 @@ function _stClick(e) {
   const [act, val] = [b.dataset.st, b.dataset.val];
   if (act === 'close') return closeStats();
   if (act === 'reload') return _stLoad();
+  if (act === 'edit') return _stEdit(true);
+  if (act === 'noedit') return _stEdit(false);
+  if (act === 'import') return document.getElementById('stFile').click();
+  if (act === 'forget') return _stForget();
   if (act === 'per') { _stUI.per = val; _stUI.off = 0; _stUI.more = false; }
   if (act === 'nav') { _stUI.off = Math.min(0, _stUI.off + Number(val)); _stUI.more = false; }
   if (act === 'more') _stUI.more = true;

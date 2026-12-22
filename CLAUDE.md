@@ -104,7 +104,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Stockage local (localStorage)
 `sv_res_v1` (reprise), `sv_wat_v1` (vus), `sv_time_v1` (timecodes), `sv_dev_chapters` (chapitres ajoutés en mode dev,
 **non synchronisés**), `sv_sync_id`, `sv_device_id`, `sv_doc_v4` / `sv_dirty_v4` (document de synchro),
-`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
+`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_stats_local_v1` / `sv_stats_names_v1` (profils importés, noms des profils : jamais envoyés), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
 
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.
@@ -126,6 +126,10 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
   passage prolongé, jamais compté deux fois. Appareil lié à un autre profil → `stats_move` (`sv_stats_prof_v1` = dernier profil connu).
 - Liste « Profil » en haut de la page (`_stWhoRender`, fonction `stats_profiles`) : tous les identifiants, visible par tout le monde (demande du
   propriétaire). Identifiants abrégés à l'écran exprès (`_stShort`). La page se rouvre toujours sur son propre profil.
+- Profils importés (📥, `_stImport` / `_stParse`) : fichier JSON `type:'streamvault-stats'` (`id`, `name`, `simulation`, `source` = vrais profils
+  abrégés, `progress` = doc v4, `segments` = lignes de `stats_get`), gardé sur l'appareil sous l'identifiant `local:<id>`, rien n'est envoyé.
+  ✏️ renomme n'importe quel profil, sur l'appareil seulement ; la ligne `.st-link` rappelle le vrai profil. Fichiers du propriétaire dans
+  `Documents/StreamVault-sauvegardes` : **ne jamais les mettre dans ce dépôt (public)**.
 - Tout le reste est calculé dans la page (`_stModel`, `_stPeriod`, `_stRecords`) : part vue par tranches de 10 s, « vu N fois » = au moins
   la moitié vue N fois, « sauté » = presque rien vu ET un vrai saut par-dessus (sinon on ne sait pas : vu avant le suivi).
   Vidéo « cochée vue, jamais lue » (`_stUnread`) : compteur `vv` de sa position entre 1 et 59 (une lecture fait ~1 toutes les 3 s), entre deux

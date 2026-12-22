@@ -1533,10 +1533,17 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 .st-top h3 { margin:0; }
 .st-x { width:36px; height:36px; border:none; border-radius:8px; background:none; color:var(--text-dim); font-size:16px; cursor:pointer; }
 .st-x:hover { background:var(--bg3); color:var(--text); }
-.st-who { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:13px; color:var(--text-mid); }
-.st-who[hidden] { display:none; }
+.st-who { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; font-size:13px; color:var(--text-mid); }
 .st-who select { flex:1; min-width:0; height:40px; padding:0 10px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--text); font:500 13px var(--font-body); color-scheme:dark; cursor:pointer; text-overflow:ellipsis; }
 .st-who select:focus-visible { outline:2px solid var(--text); outline-offset:-2px; }
+.st-ico { width:40px; height:40px; flex:none; background:var(--bg3); border:1px solid var(--border); border-radius:8px; font-size:15px; cursor:pointer; }
+.st-ico:hover { border-color:var(--text-dim); }
+.st-link { flex-basis:100%; font-size:12px; line-height:1.5; color:var(--text-dim); }
+.st-link button { margin-left:8px; padding:4px 0; background:none; border:none; color:var(--text-mid); font:inherit; text-decoration:underline; cursor:pointer; }
+.st-msg { display:block; color:var(--text); }
+.st-form { display:flex; flex:1; min-width:0; gap:8px; }
+.st-form input { flex:1; min-width:0; height:40px; padding:0 10px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--text); font:500 16px var(--font-body); }
+.st-form .btn { flex:none; height:40px; padding:0 12px; }
 .st-tabs { display:flex; gap:4px; padding:4px; background:var(--bg3); border-radius:10px; }
 .st-tabs button { flex:1; min-width:0; padding:8px 4px; border:none; border-radius:7px; background:none; color:var(--text-mid); font:500 13px var(--font-body); cursor:pointer; }
 .st-tabs button.on { background:var(--red); color:#fff; }
