@@ -1,4 +1,4 @@
-/* global SUPABASE_URL, _headers, _normalizeRemote, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn */
+/* global SUPABASE_URL, _headers, _normalizeRemote, _loadDoc, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn */
 
 // ─── Statistiques de visionnage (par profil = identifiant de synchro) ────────
 // 1. SUIVI : chaque seconde, on regarde si la position a avancé « normalement ». Tant que oui, on prolonge
@@ -201,7 +201,18 @@ const _stOver = (s, a, b) => { // secondes regardées d'un passage qui tombent e
   return o > 0 ? s.w * o / Math.max(0.001, s.b - s.a) : 0;
 };
 
-function _stModel(rows, watched = new Set(getWatched())) {
+// Vidéos cochées « vu » à la main : cocher laisse une position avec un compteur presque nul, alors qu'une lecture
+// l'augmente d'environ 1 toutes les 3 s. Sans compteur (anciennes versions du site) : on ne sait pas, on n'accuse pas.
+const ST_TICK_GAP = 25; // au-delà de 25 vidéos d'écart, on est allé ailleurs dans la série : rien n'est signalé
+function _stUnread(doc) {
+  const out = new Set();
+  Object.entries((doc && doc.timecodes) || {}).forEach(([id, x]) => {
+    const n = Object.values((x && x.vv) || {}).reduce((a, b) => a + b, 0);
+    if (n >= 1 && n < 60) out.add(id);
+  });
+  return out;
+}
+function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loadDoc())) {
   const cat = _stCatalog();
   const segs = rows.map(r => ({ v: r[0], s: r[1] * 1000, e: r[2] * 1000, w: r[3], a: r[4], b: r[5], r: r[6], k: r[7], d: r[8], c: r[9] || (cat.get(r[0]) || {}).key || '?' }))
                    .sort((x, y) => x.s - y.s);
@@ -234,15 +245,17 @@ function _stModel(rows, watched = new Set(getWatched())) {
                pause: V.pause.reduce((n, p) => n + (p.pos >= u.a && p.pos < u.b ? p.len : 0), 0), skipped: j ? j.t : 0 };
     });
   }
-  // Vidéos sautées : dans une série, on est passé d'une vidéo à une autre plus loin sans jamais ouvrir celles du milieu
-  const skippedVideos = [], lastIn = {};
+  // Vidéos sautées : entre deux vidéos lues d'une série, celles du milieu jamais ouvertes, ou cochées « vu » sans lecture
+  const skippedVideos = [], opened = {};
   [...videos.values()].filter(V => V.info && V.w >= 60).sort((x, y) => x.first - y.first).forEach(V => {
-    const { key, i, cat: C } = V.info, from = lastIn[key];
-    if (from !== undefined) for (let k = from + 1; k < i; k++) {
-      const o = C.videos[k];
-      if (!watched.has(o.id) && !(videos.get(o.id)?.w >= 60) && !skippedVideos.some(x => x.v === o)) skippedVideos.push({ v: o, key, t: V.first });
+    const { key, i, cat: C } = V.info, list = opened[key] = opened[key] || [];
+    const from = Math.max(-1, ...list.filter(k => k < i)); // la vidéo lue la plus proche avant celle-ci
+    if (from >= 0) for (let k = from + 1; k < i; k++) {
+      const o = C.videos[k], ticked = watched.has(o.id);
+      if (ticked && (!unread.has(o.id) || i - from > ST_TICK_GAP)) continue;
+      if (!(videos.get(o.id)?.w >= 60) && !skippedVideos.some(x => x.v === o)) skippedVideos.push({ v: o, key, t: V.first, ticked });
     }
-    lastIn[key] = i;
+    list.push(i);
   });
   return { segs, videos, pauses, jumps, sessions, skippedVideos, cat, watched };
 }
@@ -315,7 +328,7 @@ function _stPeriod(M, per, range) {
   });
   const skipped = [];
   M.videos.forEach(V => V.units.forEach(u => { if (u.skipped && inP(u.skipped)) skipped.push({ t: u.skipped, txt: u.label, sub: V.info ? V.info.v.title : '' }); }));
-  M.skippedVideos.forEach(x => { if (inP(x.t)) skipped.push({ t: x.t, txt: x.v.title, sub: 'vidéo jamais ouverte' }); });
+  M.skippedVideos.forEach(x => { if (inP(x.t)) skipped.push({ t: x.t, txt: x.v.title, sub: x.ticked ? 'cochée vue, jamais lue' : 'vidéo jamais ouverte', ticked: x.ticked }); });
   return {
     segs, watch: sum(segs, s => s.w), content: sum(segs, s => s.b - s.a), pause: sum(M.pauses.filter(p => inP(p.t)), p => p.len), pauses: M.pauses.filter(p => inP(p.t)).length,
     fwd: fwd.length, fwdS: sum(fwd, j => j.len), back: back.length, backS: -sum(back, j => j.len),
@@ -418,13 +431,13 @@ function _stShow(id) {
   document.getElementById('stWho')?.blur(); // le clavier revient au lecteur
   _stLoad();
 }
-// Vidéos marquées vues par un autre profil (sa progression synchronisée)
-async function _stWatchedOf(id) {
+// Progression synchronisée d'un autre profil : vidéos marquées vues, et celles cochées sans lecture
+async function _stProgressOf(id) {
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/progress?id=eq.${encodeURIComponent(id)}&select=data`, { headers: _headers, cache: 'no-store' });
-    const d = _normalizeRemote(((await r.json())[0] || {}).data).watched;
-    return new Set(Object.keys(d).filter(v => d[v].v));
-  } catch (e) { return new Set(); }
+    const doc = _normalizeRemote(((await r.json())[0] || {}).data), d = doc.watched;
+    return [new Set(Object.keys(d).filter(v => d[v].v)), _stUnread(doc)];
+  } catch (e) { return [new Set(), new Set()]; }
 }
 function closeStats() { document.getElementById('statsOverlay')?.classList.remove('active'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats(); });
@@ -434,11 +447,11 @@ async function _stLoad() {
   if (_stUI.M) _stRender(); else body.innerHTML = '<div class="st-empty">Chargement…</div>';
   try {
     if (!who) await _stSend(); // le visionnage en cours est compris
-    const [r, watched] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stWatchedOf(who) : undefined]);
+    const [r, prog] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stProgressOf(who) : []]);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const rows = await r.json();
     if (req !== _stUI.req) return;
-    _stUI.M = _stModel(rows, watched);
+    _stUI.M = _stModel(rows, ...prog);
     _stRender();
   } catch (e) {
     console.warn('[stats]', e);
@@ -566,7 +579,8 @@ function _stRender() {
     const list = _stUI.more ? P.vids : P.vids.slice(0, 8);
     html += _stSec('Vidéos et épisodes', list.map(x => _stVideoRow(x, M)).join('') + (P.vids.length > list.length ? `<button type="button" class="btn btn-ghost st-more" data-st="more">Voir les ${P.vids.length - list.length} autres</button>` : ''),
       'Le temps à droite est celui de la période. Touche une vidéo pour voir le détail depuis le début du suivi.');
-    html += _stSec('Sautés', P.skipped.slice(0, 40).map(s => `<div class="st-ep"><span>${_escHtml(s.txt)}</span><span class="st-badge skip">⏭ Sauté</span><small>${_escHtml(s.sub)} · le ${_stFmtD(s.t, { day: 'numeric', month: 'long' })}</small></div>`).join(''));
+    html += _stSec('Sautés', P.skipped.slice(0, 40).map(s => `<div class="st-ep"><span>${_escHtml(s.txt)}</span><span class="st-badge skip">⏭ Sauté</span><small>${_escHtml(s.sub)} · le ${_stFmtD(s.t, { day: 'numeric', month: 'long' })}</small></div>`).join(''),
+      P.skipped.some(s => s.ticked) ? '« Cochée vue, jamais lue » : aucune lecture enregistrée sur ce profil. Elle a pu être regardée ailleurs, ou sur un appareil qui n\'est pas lié.' : '');
     if (per !== 'day') {
       html += _stSec('À quelle heure', _stChart(_stBins('day', range, P.segs), 'small'));
       if (per !== 'week') {
