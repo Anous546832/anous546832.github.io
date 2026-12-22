@@ -173,6 +173,8 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
   dans les statistiques ; la table `progress` reste ouverte (choix du propriétaire).
 - Onglets : Profils (appareils et leur version, 📊, 📖, 💾 copie, 🗑 suppression possible seulement après la copie, jamais son propre profil), Journal (un jour à la fois,
   noms en clair dans `ADM_EV` : y ajouter chaque nouveau type de `jrLog`), Place utilisée (limite gratuite 500 Mo).
+- **Piège** : par l'API, Supabase refuse tout `DELETE`/`UPDATE` sans `WHERE` (`safeupdate`, erreur 400), même dans une fonction ; l'éditeur SQL, lui, l'accepte.
+  Une fonction appelée par le site doit donc être essayée **par l'API** (HTTP), pas seulement en SQL.
 - La copie est au format `streamvault-stats` (réimportable avec 📥 dans les statistiques) avec toutes les lignes brutes dans `complet`.
 - Le contenu de la base peut avoir été écrit par n'importe qui : tout passe par `_escHtml`. Le journal ne note ni texte ni valeur choisie dans `#adminOverlay`.
 
