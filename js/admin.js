@@ -185,6 +185,7 @@ const ADM_EV = new Map(Object.entries({
   ferme: ['lecture', '⏹️', 'Vidéo fermée', d => [d.why, d.s && 'restée ouverte ' + _stDur(d.s), !d.lue && 'jamais lancée', d.coupures && _stN(d.coupures, 'coupure')]],
   chapitre: ['lecture', '📑', 'Chapitre atteint', d => [d.ti, d.via === 'saut' && 'par un saut']],
   vitesse: ['lecture', '⏱️', 'Vitesse', d => [d.a && String(d.a).replace('.', ',') + '×', _admVia(d.via)]],
+  qualite: ['lecture', '🎞️', 'Qualité changée', d => [d.de + 'p → ' + d.a + 'p', d.ms && `en ${(d.ms / 1000).toFixed(1).replace('.', ',')} s`]],
   vu: ['lecture', '✅', 'Marquée vue', d => [d.via === 'suivant' ? 'en passant à la suite' : _admVia(d.via)]],
   'pas vu': ['lecture', '⬜', 'Marquée pas vue', d => [_admVia(d.via)]],
   position: ['lecture', '📍', 'Position changée à la main', d => [_admPos(d.a || 0)]],

@@ -76,6 +76,11 @@ tout push sur `main` met le site en ligne en ~1 min.
   pilotent la TV via `_gcActive()`. Fin sur la TV → `ended` local → épisode suivant envoyé à la TV.
 - Vitesse : le bouton de la barre (et ⚙️ → ⏩) ouvre la sous-page `speed` : choix rapides `_CP_RATES` (dont 1,1×) + boutons
   −/+ par 0,05 (0,25× à 3×), gardée par appareil (`speed`), réappliquée à chaque vidéo.
+- Qualité (⚙️ → 🎞️, réglage `quality` = hauteur voulue, par appareil) : Streamable garde 2 ou 3 fichiers par vidéo (`_svFiles`) : `mp4` (720p ou 1080p, lu
+  tant que rien n'est choisi), `mp4-high` (1080p quand `mp4` est en 720p : presque tout One Piece), `mp4-mobile` (360p). `_svPickFile` prend la plus proche.
+  `_svSetQuality` change le fichier de la même `<video>` ; pendant ce temps `_svHold` annonce au reste du site la position gardée et retient les évènements
+  (sinon un 0 ou une fausse pause partirait vers la synchro) : lire la position par `player.getCurrentTime`, jamais `_nativeVideo.currentTime`. Dernière image
+  figée (`.cp-freeze`). Fichier refusé → liens neufs, puis qualité par défaut, puis repli Embedly. Entrée cachée s'il n'y a qu'un fichier.
 - Menu ⚙️ façon YouTube (page principale + sous-pages) : minuteur de veille (survit au passage à l'épisode suivant,
   annulé par une vraie pause), écran noir en pause (`#videoArea.sv-blackout-video` cache l'image ; bloc `.sv-blackout`
   avec le repli Embedly), téléchargement (lien direct du mp4 : Streamable l'envoie en pièce jointe).
@@ -106,7 +111,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Stockage local (localStorage)
 `sv_res_v1` (reprise), `sv_wat_v1` (vus), `sv_time_v1` (timecodes), `sv_dev_chapters` (chapitres ajoutés en mode dev,
 **non synchronisés**), `sv_sync_id`, `sv_device_id`, `sv_doc_v4` / `sv_dirty_v4` (document de synchro),
-`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_stats_local_v1` / `sv_stats_names_v1` (profils importés, noms des profils : jamais envoyés), `sv_journal_q_v1` (journal en attente d'envoi), `sv_journal_ch_v1` (chapitres locaux déjà notés), `sv_admin_v1` (jeton du menu Admin, jamais le code), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
+`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_stats_local_v1` / `sv_stats_names_v1` (profils importés, noms des profils : jamais envoyés), `sv_journal_q_v1` (journal en attente d'envoi), `sv_journal_ch_v1` (chapitres locaux déjà notés), `sv_admin_v1` (jeton du menu Admin, jamais le code), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `quality`, `sleepMin`, `blackout`, `autonext`).
 
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.
@@ -152,7 +157,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Il **observe seulement** : aucune erreur n'en sort (`_jrTry`), ne jamais y mettre de logique de lecture ou de synchro.
 - Table `watch_events` (1 ligne = 1 évènement : `page` = ouverture du site, `seq`, heure, `type`, vidéo, position, `d` = détails). Types : `site ouvre pret
   demarre lit pause saut fin ferme attente vitesse son image erreur vu 'pas vu' position clic reglages beta 'plein ecran' pip tv ensemble cache visible
-  fenetre reseau quitte bug chapitre chapitres ailleurs navigue liste suite apercu menu choix message repli synchro profil maj retour gel degel admin`.
+  fenetre reseau quitte bug chapitre chapitres qualite ailleurs navigue liste suite apercu menu choix message repli synchro profil maj retour gel degel admin`.
   `d.via` = geste qui a causé l'action (`auto` = aucun, `système …` = écran verrouillé / écouteurs, `lecteur iPhone`, `synchro`, `ensemble`, `veille`) ;
   `d.qm` = pendant le marquage rapide ; `d.tv` = sur la TV ; `d.emb` = repli Embedly. Valeur absente = non / zéro.
 - `ailleurs` = vus et positions changés par un autre appareil, un autre onglet ou un import (`_jrElsewhere` ; `pos` = `id:avant>après`, seulement un recul

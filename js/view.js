@@ -36,7 +36,7 @@ function svViewLeave() {
 
   // ── 1. Stockage en mémoire ──
   const json = k => { try { return JSON.parse(real.getItem(k)) || {}; } catch (e) { return {}; } };
-  const name = String(json('sv_stats_names_v1')[id] || ''), volume = json('sv_player_v1').volume, beta = real.getItem('sv_beta_v1');
+  const name = String(json('sv_stats_names_v1')[id] || ''), { volume, quality } = json('sv_player_v1'), beta = real.getItem('sv_beta_v1');
   const m = new Map(), mem = {
     getItem: k => m.has(String(k)) ? m.get(String(k)) : null,
     setItem: (k, v) => { m.set(String(k), String(v)); },
@@ -48,7 +48,7 @@ function svViewLeave() {
   mem.setItem('sv_sync_id', id);
   mem.setItem('sv_device_id', 'd_vue');
   if (beta) mem.setItem('sv_beta_v1', beta);                                            // même affichage que d'habitude
-  mem.setItem('sv_player_v1', JSON.stringify({ volume, autonext: false }));             // l'épisode suivant, c'est lui qui le lance
+  mem.setItem('sv_player_v1', JSON.stringify({ volume, quality, autonext: false }));    // l'épisode suivant, c'est lui qui le lance
 
   // ── 2. Réseau en lecture seule ──
   const send = window.fetch.bind(window);
@@ -129,7 +129,7 @@ function svViewLeave() {
       return open();
     }
     L.loaded = L.id;
-    if (!player || !player._native || !player._ready || _gcActive()) { L.want = null; L.last = null; return; }
+    if (!player || !player._native || !player._ready || _svHold || _gcActive()) { L.want = null; L.last = null; return; }
     const v = _nativeVideo, pos = v.currentTime, el = L.last ? (now - L.last.at) / 1000 : 0;
     if (L.want && now > L.quiet && !v.ended) { // pause, lecture ou saut faits ici : on arrête de suivre
       const jump = L.last && el < 5 && Math.abs(pos - L.last.pos - (v.paused ? 0 : el * v.playbackRate)) > 4;

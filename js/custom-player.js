@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.22-12';
+const SV_VERSION = '2026.12.22-13';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -91,6 +91,7 @@ function _cpBuild(video, area) {
     <div class="cp-menu" role="dialog" aria-label="Réglages du lecteur">
       <div class="cp-page cp-page-main">
         <button type="button" class="cp-item cp-go-speed"><span class="cp-item-label">⏩ Vitesse de lecture</span><span class="cp-item-val cp-speed-val"></span><span class="cp-item-arrow">›</span></button>
+        <button type="button" class="cp-item cp-go-quality" hidden><span class="cp-item-label">🎞️ Qualité</span><span class="cp-item-val"></span><span class="cp-item-arrow">›</span></button>
         <button type="button" class="cp-item cp-go-sleep"><span class="cp-item-label">😴 Minuteur de veille</span><span class="cp-item-val"></span><span class="cp-item-arrow">›</span></button>
         <button type="button" class="cp-item cp-toggle-next" role="switch"><span class="cp-item-label">⏭️ Épisode suivant auto</span><span class="cp-switch"></span></button>
         <button type="button" class="cp-item cp-toggle-black" role="switch"><span class="cp-item-label">⬛ Écran noir en pause</span><span class="cp-switch"></span></button>
@@ -102,6 +103,11 @@ function _cpBuild(video, area) {
         <div class="cp-rate-step"><button type="button" class="cp-rate-btn" data-step="-1" aria-label="Moins vite">−</button><span class="cp-rate-val"></span><button type="button" class="cp-rate-btn" data-step="1" aria-label="Plus vite">+</button></div>
         <div class="cp-rates">${_CP_RATES.map(r => `<button type="button" class="cp-rate" data-rate="${r}">${r === 1 ? 'Normale' : _cpRate(r)}</button>`).join('')}</div>
         <div class="cp-menu-sub">Gardée sur cet appareil pour les prochaines vidéos.</div>
+      </div>
+      <div class="cp-page cp-page-quality">
+        <button type="button" class="cp-item cp-item-head cp-go-main"><span class="cp-item-arrow">‹</span><span class="cp-item-label">Qualité</span></button>
+        <div class="cp-qs"></div>
+        <div class="cp-menu-sub">Gardée sur cet appareil. Si une vidéo ne l'a pas, la plus proche est choisie.</div>
       </div>
       <div class="cp-page cp-page-sleep">
         <button type="button" class="cp-item cp-item-head cp-go-main"><span class="cp-item-arrow">‹</span><span class="cp-item-label">Minuteur de veille</span></button>
@@ -140,7 +146,7 @@ function _cpBuild(video, area) {
   st.refresh = () => { syncState(); render(); if (st.menuOpen) renderMenu(); };
   _gcLoadSdk();
 
-  const dur  = () => (isFinite(video.duration) ? video.duration : 0);
+  const dur  = () => (_svHold ? _svHold.dur : isFinite(video.duration) ? video.duration : 0);
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
   // ── Affichage des commandes ──
@@ -165,7 +171,7 @@ function _cpBuild(video, area) {
     const d = dur(); if (!d) return;
     t = Math.min(Math.max(0, t), Math.max(0, d - 0.1));
     if (_gcActive()) { _gcSeek(t); render(); return; }
-    video.currentTime = t;
+    _svSeek(video, t); render();
   }
   function hint(side, txt) {
     const h = $('.cp-hint.' + side);
@@ -191,6 +197,10 @@ function _cpBuild(video, area) {
     $('.cp-rate-val').textContent = _cpRate(rate);
     root.querySelectorAll('.cp-rate').forEach(b => b.classList.toggle('on', Math.abs(Number(b.dataset.rate) - rate) < 0.001));
     root.querySelectorAll('.cp-rate-btn').forEach(b => { b.disabled = b.dataset.step < 0 ? rate <= _CP_RATE_MIN + 0.001 : rate >= _CP_RATE_MAX - 0.001; });
+    // Qualités fournies par Streamable pour cette vidéo (rien à choisir s'il n'y en a qu'une)
+    $('.cp-go-quality').hidden = !(_nativeAdapter && _nativeAdapter._ready && _svFiles.length > 1);
+    $('.cp-go-quality .cp-item-val').textContent = _svCurrentFile ? _svQName(_svCurrentFile) : '';
+    $('.cp-qs').innerHTML = _svFiles.map((f, i) => `<button type="button" class="cp-item cp-q${f === _svCurrentFile ? ' on' : ''}" data-q="${i}"><span class="cp-check">✓</span><span class="cp-item-label">${_svQName(f)}</span><span class="cp-item-val">${f.rate ? (f.rate * 3600 / 8e9).toFixed(1).replace('.', ',') + ' Go/h' : ''}</span></button>`).join('');
     $('.cp-toggle-next').setAttribute('aria-checked', String(s.autonext !== false));
     $('.cp-toggle-next').classList.toggle('on', s.autonext !== false);
     $('.cp-toggle-black').setAttribute('aria-checked', String(!!s.blackout));
@@ -242,7 +252,7 @@ function _cpBuild(video, area) {
     });
   }
   // Position affichée : celle de la TV pendant un envoi Chromecast
-  function curT() { return _gcActive() ? _gc.rp.currentTime : video.currentTime; }
+  function curT() { return _gcActive() ? _gc.rp.currentTime : _svHold ? _svHold.t : video.currentTime; }
   // Téléphone à l'horizontale : copie de la pastille du chapitre du header, au milieu de la barre
   const chBtn = $('.cp-chapter'), chSrc = document.getElementById('chapterTitleDisplay'), chBox = document.getElementById('chapterDisplay');
   function renderChapter() {
@@ -470,6 +480,11 @@ function _cpBuild(video, area) {
   root.querySelectorAll('.cp-rate-btn').forEach(b => b.addEventListener('click', () => setRate(video.playbackRate + Number(b.dataset.step) * _CP_RATE_STEP), sig));
   $('.cp-full').addEventListener('click', () => { toggleFs(); show(); }, sig);
   $('.cp-gear').addEventListener('click', () => setMenu(!st.menuOpen), sig);
+  $('.cp-go-quality').addEventListener('click', () => { setPage('quality'); show(); }, sig);
+  $('.cp-qs').addEventListener('click', e => {
+    const b = e.target.closest('.cp-q'), f = b && _svFiles[Number(b.dataset.q)];
+    if (f) { _svSetQuality(f); setPage('main'); show(); }
+  }, sig);
   $('.cp-go-sleep').addEventListener('click', () => { setPage('sleep'); show(); }, sig);
   root.querySelectorAll('.cp-go-main').forEach(b => b.addEventListener('click', () => { setPage('main'); show(); }, sig));
   root.querySelectorAll('.cp-opt').forEach(c => c.addEventListener('click', () => {
@@ -567,8 +582,8 @@ function _nativeMakeAdapter(video) {
       (h[ev] ||= []).push(f);
       if (ev === 'ready') return;
       const fn = ev === 'timeupdate'
-        ? () => f({ seconds: video.currentTime, duration: video.duration })
-        : () => f();
+        ? () => { if (!_svHold) f({ seconds: video.currentTime, duration: video.duration }); }
+        : () => { if (!_svHold) f(); }; // changement de qualité : le reste du site ne voit pas la coupure
       video.addEventListener(ev, fn);
       bound.push([ev, fn]);
     },
@@ -584,8 +599,8 @@ function _nativeMakeAdapter(video) {
       const r = video.play(); if (r && r.catch) { r.catch(() => {}); return r; } return Promise.resolve();
     },
     pause() { if (_gcActive() && !_gc.rp.isPaused) _gc.rc.playOrPause(); video.pause(); },
-    setCurrentTime(t) { if (_gcActive()) { _gcSeek(t); return; } try { video.currentTime = t; } catch (e) {} },
-    getCurrentTime(cb) { const t = _gcActive() ? _gc.rp.currentTime : video.currentTime; if (cb) cb(t); return t; },
+    setCurrentTime(t) { if (_gcActive()) { _gcSeek(t); return; } try { _svSeek(video, t); } catch (e) {} },
+    getCurrentTime(cb) { const t = _gcActive() ? _gc.rp.currentTime : _svHold ? _svHold.t : video.currentTime; if (cb) cb(t); return t; },
     getPaused(cb) { if (cb) cb(video.paused); return video.paused; },
     getDuration(cb) { if (cb) cb(video.duration); return video.duration; },
     setLoop(v) { video.loop = !!v; },
@@ -595,6 +610,92 @@ function _nativeMakeAdapter(video) {
     supports() { return true; }
   };
   return a;
+}
+
+// ── Qualité (⚙️) : Streamable garde plusieurs fichiers de la même vidéo, de même durée ──
+// `mp4` = celui lu par défaut (720p ou 1080p), `mp4-high` = 1080p quand `mp4` est en 720p, `mp4-mobile` = 360p.
+let _svFiles = [];  // fichiers de la vidéo en cours, du plus net au plus léger
+let _svHold = null; // changement en cours : { t, dur, on, … } = position et état annoncés au reste du site en attendant
+
+const _svQName = f => (f.h ? f.h + 'p' + (f.fps > 40 ? Math.round(f.fps) : '') : 'Normale');
+function _svFileList(files) {
+  return Object.entries(files || {})
+    .filter(([k, f]) => f && f.url && (k === 'mp4' || (/^mp4/.test(k) && (f.status == null || f.status === 2)))) // 2 = prêt
+    .map(([k, f]) => ({ url: f.url.startsWith('//') ? 'https:' + f.url : f.url, size: f.size || 0, h: Number(f.height) || 0, fps: Number(f.framerate) || 0, rate: Number(f.bitrate) || 0, std: k === 'mp4' }))
+    .sort((a, b) => b.h - a.h);
+}
+function _svFetchFiles(id) {
+  return fetch('https://api.streamable.com/videos/' + encodeURIComponent(id))
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { const l = _svFileList(j && j.files); if (!l.length) throw new Error('pas de fichier mp4'); return l; });
+}
+const _svStdFile = l => l.find(f => f.std) || l[0];
+// Fichier à lire : la qualité choisie sur cet appareil ou la plus proche (à égalité, la plus nette) ; sinon celui par défaut
+function _svPickFile(l) {
+  const want = Number(_svSettings().quality);
+  return want ? l.reduce((a, b) => Math.abs(b.h - want) < Math.abs(a.h - want) ? b : a) : _svStdFile(l);
+}
+function _svSeek(video, t) {
+  if (_svHold) { _svHold.t = t; if (video.readyState < 1) return; } // placé dès que le nouveau fichier répond
+  video.currentTime = t;
+}
+function _svHoldDrop() {
+  const H = _svHold; if (!H) return;
+  _svHold = null; _svLoading = false;
+  H.ac.abort();
+  if (H.shot) H.shot.remove();
+}
+// Change de fichier sans quitter la vidéo : même position, même vitesse, même son. La dernière image reste affichée.
+function _svSetQuality(file) {
+  _svSetSetting('quality', file.h);
+  const video = _nativeVideo, a = _nativeAdapter, old = _svHold;
+  if (!video || !a || !a._ready || file === _svCurrentFile) return;
+  let shot = old && old.shot;
+  if (!shot) {
+    shot = document.createElement('canvas'); shot.className = 'cp-freeze';
+    shot.width = video.videoWidth; shot.height = video.videoHeight;
+    try { shot.getContext('2d').drawImage(video, 0, 0); } catch (e) {}
+    video.after(shot);
+  }
+  const H = {
+    t: a.getCurrentTime(), dur: old ? old.dur : video.duration, on: old ? old.on : !video.paused && !video.ended,
+    play: old ? old.play : !video.paused && !video.ended, from: old ? old.from : _svCurrentFile.h, at: Date.now(), ac: new AbortController(), shot
+  };
+  if (old) old.ac.abort();
+  _svHold = H; _svLoading = true;
+  const rate = video.playbackRate, sig = { signal: H.ac.signal };
+  let tries = 0;
+  const put = f => {
+    _svCurrentFile = f;
+    video.src = f.url; video.load(); video.playbackRate = rate;
+    if (H.play) video.play().catch(e => { if (_svHold === H && e.name === 'NotAllowedError') { video.muted = true; video.play().catch(() => {}); } });
+    if (_cp) _cp.root.classList.add('is-loading');
+  };
+  const done = () => {
+    if (_svHold !== H || video.seeking || video.readyState < 2) return;
+    _svHoldDrop();
+    if (typeof jrLog === 'function') jrLog('qualite', { de: H.from, a: _svCurrentFile.h, ms: Date.now() - H.at });
+    if (_gcActive()) _gcLoad(video); // la TV passe aussi à cette qualité
+    else if (video.paused === H.on) video.dispatchEvent(new Event(H.on ? 'pause' : 'play')); // pause / lecture faite entre-temps
+    if (_cp) _cp.refresh();
+  };
+  // Pause / lecture demandée pendant le changement (un fichier refusé met aussi en pause : ça ne compte pas)
+  video.addEventListener('pause', () => { if (!video.error) H.play = false; }, sig);
+  video.addEventListener('play', () => { H.play = true; }, sig);
+  const fail = e => { if (_svHold === H) _nativeFallback(a, a._embed, e); };
+  video.addEventListener('loadedmetadata', () => { video.currentTime = H.t; }, sig);
+  ['seeked', 'canplay'].forEach(ev => video.addEventListener(ev, done, sig));
+  video.addEventListener('error', () => { // lien expiré (page ouverte depuis des jours) → liens neufs ; puis qualité par défaut
+    if (tries++ > 1 || !currentVideo) return fail('fichier illisible');
+    _svFetchFiles(currentVideo.id).then(l => {
+      if (_svHold !== H) return;
+      _svFiles = l;
+      const same = tries === 1 && l.find(f => f.h === file.h);
+      if (!same && typeof showToast === 'function') showToast('Cette qualité n\'est pas disponible pour cette vidéo', 'error');
+      put(same || _svStdFile(l));
+    }).catch(fail);
+  }, sig);
+  put(file);
 }
 
 // Appelé par loadVideo. Renvoie tout de suite un objet "player" ; le fichier est demandé
@@ -614,29 +715,32 @@ function svNativeLoad(id, embedUrl) {
   }
   if (_nativeAdapter) _nativeAdapter._dispose();
   const video = _nativeVideo, a = _nativeMakeAdapter(video);
-  _nativeAdapter = a;
+  _nativeAdapter = a; a._embed = embedUrl;
+  _svHoldDrop();
   _svLoading = true;
   video.pause(); video.muted = false;
   const savedVol = Number(_svSettings().volume);
   if (_svSettings().volume !== undefined && savedVol >= 0 && savedVol <= 1) video.volume = savedVol; // volume de cet appareil
   const savedRate = Number(_svSettings().speed); // vitesse de cet appareil
   if (savedRate >= _CP_RATE_MIN && savedRate <= _CP_RATE_MAX) { video.defaultPlaybackRate = savedRate; video.playbackRate = savedRate; }
-  _svCurrentFile = null;
+  _svCurrentFile = null; _svFiles = [];
   _cpBuild(video, area);
 
-  fetch('https://api.streamable.com/videos/' + encodeURIComponent(id))
-    .then(r => r.ok ? r.json() : null)
-    .then(j => {
-      const f = j && j.files;
-      let src = f && ((f.mp4 && f.mp4.url) || (f['mp4-mobile'] && f['mp4-mobile'].url));
-      if (!src) throw new Error('pas de fichier mp4');
+  _svFetchFiles(id)
+    .then(files => {
       if (a._dead) return;
-      if (src.startsWith('//')) src = 'https:' + src;
-      _svCurrentFile = { url: src, size: (f.mp4 && f.mp4.url ? f.mp4.size : (f['mp4-mobile'] || {}).size) || 0 };
-      video.addEventListener('loadedmetadata', () => { if (!a._dead) _svLoading = false; a._emitReady(); }, { once: true });
-      video.addEventListener('error', () => { if (!a._ready && !a._dead) _nativeFallback(a, embedUrl, 'fichier illisible'); }, { once: true });
-      video.src = src;
-      video.load();
+      const std = _svStdFile(files);
+      const start = f => { _svCurrentFile = f; video.src = f.url; video.load(); };
+      const bad = () => {
+        if (a._ready || a._dead) { video.removeEventListener('error', bad); return; }
+        if (_svCurrentFile !== std) { start(std); return; } // la qualité choisie ne passe pas : celle par défaut
+        video.removeEventListener('error', bad);
+        _nativeFallback(a, embedUrl, 'fichier illisible');
+      };
+      _svFiles = files;
+      video.addEventListener('loadedmetadata', () => { if (!a._dead) _svLoading = false; a._emitReady(); if (!a._dead && _cp) _cp.refresh(); }, { once: true });
+      video.addEventListener('error', bad);
+      start(_svPickFile(files));
     })
     .catch(err => { if (!a._dead) _nativeFallback(a, embedUrl, err); });
   return a;
@@ -648,8 +752,9 @@ function _nativeFallback(a, embedUrl, err) {
   if (typeof jrLog === 'function') jrLog('repli', { m: String((err && err.message) || err).slice(0, 120) });
   a._dispose();
   _cpDestroy();
+  _svHoldDrop();
   _svLoading = false;
-  _svCurrentFile = null;
+  _svCurrentFile = null; _svFiles = [];
   if (_nativeVideo) { _nativeVideo.pause(); _nativeVideo.removeAttribute('src'); }
   _nativeVideo = null; _nativeAdapter = null;
   document.getElementById('videoArea').innerHTML =
@@ -965,7 +1070,7 @@ function _blackoutHide() {
 // ─── Téléchargement de l'épisode (⚙️) ────────────────────────────────────────
 // Streamable envoie le fichier en « pièce jointe » (Content-Disposition: attachment) :
 // suivre le lien lance le téléchargement sans quitter la page.
-let _svCurrentFile = null; // { url, size } de la vidéo en cours, null avec le repli Embedly
+let _svCurrentFile = null; // fichier de la vidéo en cours (un de _svFiles), null avec le repli Embedly
 
 function _svFmtSize(b) {
   if (!b) return '';

@@ -1,4 +1,4 @@
-/* global SV_VERSION, syncId, deviceId, currentVideo, currentCreator, currentCategory, player, _nativeVideo, _svSettings, _svIsTyping, _svLoading, _autoNextLaunching, _sleepDeadline, _qmOn, _stKind, _stRpc, isWatchHost, watchChannel, watchSessionCode, usePrecisionMode, _gc, _gcActive, _gcDeviceName, _svCurrentFile, _svUpdVer, _autoNextTick, data, view, creator, category, getChapters, findCurrentChapterIndex, getLiveTimecode, getWatched, getTimecodes, WATCHED_KEY, TIMECODE_KEY, _stShort */
+/* global SV_VERSION, syncId, deviceId, currentVideo, currentCreator, currentCategory, player, _nativeVideo, _svSettings, _svIsTyping, _svLoading, _svHold, _autoNextLaunching, _sleepDeadline, _qmOn, _stKind, _stRpc, isWatchHost, watchChannel, watchSessionCode, usePrecisionMode, _gc, _gcActive, _gcDeviceName, _svCurrentFile, _svUpdVer, _autoNextTick, data, view, creator, category, getChapters, findCurrentChapterIndex, getLiveTimecode, getWatched, getTimecodes, WATCHED_KEY, TIMECODE_KEY, _stShort */
 
 // ─── Journal complet (données brutes, pas encore toutes affichées) ───────────
 // But : enregistrer le maximum MAINTENANT, car ce qui n'est pas noté est perdu pour toujours.
@@ -145,8 +145,8 @@ function _jrWatch() {
   const mine = () => here() && !_gcActive(); // Chromecast : la vidéo du PC n'est qu'une copie, voir _jrTv
   const on = (t, f) => V.addEventListener(t, _jrTry(f));
   const volKey = () => V.muted ? 'muet' : String(_jr2(V.volume));
-  on('loadstart', () => { if (V.getAttribute('src')) _jrApi = Date.now() - _jrOpenAt; }); // réponse de Streamable
-  on('loadedmetadata', () => { _jrSeen.vol ??= volKey(); const f = _svCurrentFile; jrLog('pret', { ms: Date.now() - _jrOpenAt, api: _jrApi, o: f && f.size, petit: f && /mp4-mobile/.test(f.url), d: Math.round(V.duration) || 0, w: V.videoWidth, h: V.videoHeight, vit: V.playbackRate, vol: _jr2(V.volume), muet: V.muted }); });
+  on('loadstart', () => { if (V.getAttribute('src') && !_svHold) _jrApi = Date.now() - _jrOpenAt; }); // réponse de Streamable
+  on('loadedmetadata', () => { if (_svHold) return; _jrSeen.vol ??= volKey(); const f = _svCurrentFile; jrLog('pret', { ms: Date.now() - _jrOpenAt, api: _jrApi, o: f && f.size, petit: f && /mp4-mobile/.test(f.url), d: Math.round(V.duration) || 0, w: V.videoWidth, h: V.videoHeight, vit: V.playbackRate, vol: _jr2(V.volume), muet: V.muted }); });
   on('timeupdate', () => { if (mine() && !V.seeking) _jrPos = V.currentTime; });
   on('play', () => { if (mine()) jrLog('lit', { via: _jrVia() }); });
   on('playing', () => {
