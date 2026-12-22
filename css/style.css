@@ -1603,6 +1603,9 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 .st-key i.l2 { background:#ff6b78; }
 .st-ep { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:13px; color:var(--text); }
 .st-ep small { grid-column:1 / -1; font-size:11px; color:var(--text-dim); }
+.st-ep > b { font-weight:600; }
+.st-rw + .st-rw { margin-top:18px; }
+.st-rw h5 { margin:0 0 6px; font-size:13px; font-weight:600; color:var(--text-mid); }
 .st-badge { padding:2px 8px; border-radius:20px; background:var(--bg3); font-size:11px; color:var(--text-mid); white-space:nowrap; }
 .st-badge.ok { background:rgba(34,197,94,0.15); color:#6ee7a0; }
 .st-badge.skip { background:rgba(255,136,0,0.15); color:#ffb35c; }

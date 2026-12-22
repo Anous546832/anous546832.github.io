@@ -122,7 +122,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Suivi : `_stTick` (1 s) prolonge un « passage » tant que la position avance normalement ; saut, pause > 5 s, changement de vidéo /
   vitesse / jour → nouveau passage. Rien n'est suivi pendant le chargement ni pendant le marquage rapide (`_qmOn`).
 - File locale `sv_stats_q_v1` → Supabase, table `watch_segments` (1 ligne = 1 passage : vidéo, positions, secondes regardées, vitesse,
-  appareil). Accès **uniquement** par les fonctions `stats_save` / `stats_get` / `stats_move` (RLS sans règle, voulu). Même id renvoyé =
+  appareil). Accès **uniquement** par les fonctions `stats_save` / `stats_get` / `stats_move` / `stats_known` (RLS sans règle, voulu). Même id renvoyé =
   passage prolongé, jamais compté deux fois. Appareil lié à un autre profil → `stats_move` (`sv_stats_prof_v1` = dernier profil connu).
 - Liste « Profil » en haut de la page (`_stWhoRender`, fonction `stats_profiles`) : tous les identifiants, visible par tout le monde (demande du
   propriétaire). Identifiants abrégés à l'écran exprès (`_stShort`). La page se rouvre toujours sur son propre profil.
@@ -134,6 +134,11 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
   la moitié vue N fois, « sauté » = presque rien vu ET un vrai saut par-dessus (sinon on ne sait pas : vu avant le suivi).
   Vidéo « cochée vue, jamais lue » (`_stUnread`) : compteur `vv` de sa position entre 1 et 59 (une lecture fait ~1 toutes les 3 s), entre deux
   vidéos lues de la série, 25 vidéos d'écart au plus ; sans compteur (anciennes versions) on ne signale rien.
+- Revisionnages : `_stViews` découpe les passages d'une vidéo en visionnages (nouveau visionnage = ~25 % de la vidéo revue, 10 % après 14 jours ; un
+  retour en arrière, une scène revue ou une vidéo finie plus tard n'en ouvrent pas), affichés dans le détail de la vidéo (`_stViewRows`). `_stRuns`
+  regroupe par série : 1re fois, « Revu dans la foulée » (< 14 jours), Revisionnage 1, 2… (rubrique « Revisionnages », toujours depuis le début du suivi).
+  Fonction `stats_known` = vidéos déjà cochées « vues » à leur 1re ouverture du journal, sans lecture avant (1re fois antérieure au suivi, temps « ? ») ;
+  elle ne renvoie que des identifiants de vidéos.
 - Détail par épisode seulement si la vidéo a des chapitres « Épisode N » ; sinon estimation (`≈`). Suivi commencé le 22/12/2026, rien avant.
 - Tests : remplacer `fetch` pour `rpc/stats_*`, ou utiliser un profil `sv_test_…` et supprimer ses lignes ensuite.
 

@@ -216,7 +216,80 @@ function _stUnread(doc) {
   });
   return out;
 }
-function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loadDoc())) {
+// ── Visionnages séparés : 1re fois, 2e fois… ──
+// Découpe les passages d'une vidéo là où ça « coûte » le moins : revoir du déjà-vu dans un même visionnage coûte le temps revu,
+// commencer un nouveau visionnage coûte 25 % de la vidéo (10 % après plus de 14 jours). Donc un petit retour en arrière, une scène
+// revue ou une vidéo finie un mois plus tard restent dans le même visionnage ; la reprendre depuis le début en ouvre un autre.
+const ST_DAY = 864e5;
+function _stViews(segs, dur) {
+  const n = segs.length, cost = new Float64Array(n + 1).fill(Infinity), from = new Int32Array(n + 1), B = ST_BUCKET_S;
+  const size = Math.ceil(segs.reduce((m, s) => Math.max(m, s.b), dur) / B) + 1;
+  const add = (cov, s) => { // ajoute un passage ; renvoie les secondes déjà vues dans ce visionnage
+    let re = 0;
+    for (let i = Math.floor(s.a / B); i * B < s.b; i++) {
+      const c = cov[i] + Math.min(s.b, (i + 1) * B) - Math.max(s.a, i * B);
+      if (c > B) { re += c - B; cov[i] = B; } else cov[i] = c;
+    }
+    return re;
+  };
+  cost[0] = 0;
+  for (let i = 0; i < n; i++) {
+    const far = i && segs[i].s - segs[i - 1].e > 14 * ST_DAY, cov = new Float32Array(size);
+    let c = cost[i] + (i ? Math.max(60, dur * (far ? 0.1 : 0.25)) : 0);
+    for (let j = i; j < n; j++) {
+      c += add(cov, segs[j]);
+      if (c < cost[j + 1]) { cost[j + 1] = c; from[j + 1] = i; }
+      else if (c > cost[j + 1] + Math.max(60, dur * 0.25)) break; // repartir d'ici coûte déjà moins cher : inutile d'aller plus loin
+    }
+  }
+  const out = [];
+  for (let j = n; j > 0; j = from[j]) {
+    const l = segs.slice(from[j], j), cov = new Float32Array(size), x = { s: l[0].s, e: l[0].e, w: 0, len: 0, cov: 0 };
+    l.forEach(s => {
+      const len = s.b - s.a, fresh = len - add(cov, s);
+      x.w += s.w; x.len += len;
+      if (fresh >= Math.min(30, len / 2)) x.e = Math.max(x.e, s.e); // une scène revue bien plus tard ne change pas la date de fin
+    });
+    x.cov = Math.min(1, cov.reduce((a, b) => a + b, 0) / Math.max(1, dur));
+    out.unshift(x);
+  }
+  return out;
+}
+// Par série : la 1re fois, les vidéos revues dans la foulée (moins de 14 jours après), puis chaque revisionnage. Un nouveau revisionnage commence quand on retombe sur une vidéo qu'il contient
+// déjà (vue il y a plus de 14 jours), ou après 30 jours d'arrêt si on ne reprend pas là où on en était.
+function _stRuns(M) {
+  const by = {};
+  M.videos.forEach(V => V.views.forEach((x, k) => {
+    const key = V.info ? V.info.key : V.c, n = k + 1 + (V.before ? 1 : 0);
+    if (x.w >= (n > 1 ? 300 : 60)) (by[key] = by[key] || []).push({ ...x, V, i: V.info ? V.info.i : -1, n, // rouvrir une vidéo 2 minutes n'est pas la revoir
+      soon: k > 0 && x.s - V.views[k - 1].e < 14 * ST_DAY });
+  }));
+  const pack = () => ({ s: Infinity, e: 0, w: 0, len: 0, lo: null, hi: null, last: -1, vids: new Map() });
+  const put = (R, x) => {
+    R.s = Math.min(R.s, x.s); R.e = Math.max(R.e, x.e); R.w += x.w; R.len += x.len; R.last = x.i;
+    if (!R.lo || x.i < R.lo.i) R.lo = x;
+    if (!R.hi || x.i > R.hi.i) R.hi = x;
+    const v = R.vids.get(x.V.id) || { cov: 0, e: 0, eps: _stEpCount(x.V.info && x.V.info.v) };
+    v.cov = Math.max(v.cov, x.cov); v.e = Math.max(v.e, x.e); R.vids.set(x.V.id, v);
+  };
+  return Object.entries(by).map(([key, l]) => {
+    l.sort((x, y) => x.s - y.s);
+    const first = pack(), soon = pack(), runs = [];
+    l.forEach(x => {
+      if (x.n === 1) return put(first, x);
+      let R = runs[runs.length - 1];
+      const seen = R && R.vids.get(x.V.id), next = R && x.i > R.last && x.i <= R.last + 3;
+      if (x.soon && !seen) return put(soon, x);
+      if (!R || (seen && x.s - seen.e > 14 * ST_DAY) || (x.s - R.e > 30 * ST_DAY && !next)) runs.push(R = pack());
+      put(R, x);
+    });
+    const before = new Set(l.filter(x => x.V.before).map(x => x.V.id)).size;
+    return { key, first, soon, runs, before, title: l[0].V.info ? l[0].V.info.title : key.split('/')[1] || key, w: l.reduce((n, x) => n + x.w, 0) };
+  }).filter(x => x.runs.length || x.soon.vids.size).sort((x, y) => y.w - x.w);
+}
+
+// before : vidéos déjà cochées « vues » avant leur première lecture mesurée (fonction stats_known)
+function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loadDoc()), before = new Set()) {
   const cat = _stCatalog();
   const segs = rows.map(r => ({ v: r[0], s: r[1] * 1000, e: r[2] * 1000, w: r[3], a: r[4], b: r[5], r: r[6], k: r[7], d: r[8], c: r[9] || (cat.get(r[0]) || {}).key || '?' }))
                    .sort((x, y) => x.s - y.s);
@@ -241,6 +314,7 @@ function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loa
     V.passes = _stPasses(V.segs, V.dur);
     V.pause = pauses.filter(p => p.v === V.id);
     V.seen = _stSeen(V.passes, 0, V.dur);
+    V.views = _stViews(V.segs, V.dur); V.before = before.has(V.id);
     V.units = _stUnits(V.info && V.info.v, V.dur).map(u => {
       const len = u.b - u.a, seen = _stSeen(V.passes, u.a, u.b);
       // Sauté = presque rien vu ET on a vraiment sauté par-dessus (sinon : vu avant le début du suivi, on ne sait pas)
@@ -525,6 +599,9 @@ async function _stProgressOf(id) {
     return [new Set(Object.keys(d).filter(v => d[v].v)), _stUnread(doc)];
   } catch (e) { return [new Set(), new Set()]; }
 }
+async function _stKnown(id) { // en cas d'échec : liste vide, tout le reste s'affiche normalement
+  try { const r = await _stRpc('stats_known', { p_profile: id }); return new Set(r.ok ? await r.json() : []); } catch (e) { return new Set(); }
+}
 function closeStats() { document.getElementById('statsOverlay')?.classList.remove('active'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats(); });
 
@@ -538,11 +615,11 @@ async function _stLoad() {
   }
   try {
     if (!who) await _stSend(); // le visionnage en cours est compris
-    const [r, prog] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stProgressOf(who) : []]);
+    const [r, prog, before] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stProgressOf(who) : [undefined, undefined], _stKnown(who || syncId)]);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const rows = await r.json();
     if (req !== _stUI.req) return;
-    _stUI.M = _stModel(rows, ...prog);
+    _stUI.M = _stModel(rows, prog[0], prog[1], before);
     _stRender();
   } catch (e) {
     console.warn('[stats]', e);
@@ -607,19 +684,44 @@ function _stBadge(u, wasSeen) {
 function _stStay(w, pause, dur) { // temps resté dessus / vraie durée
   return `<b>${_stDur(w + pause)}</b> passé${w + pause >= 7200 ? 's' : ''} dessus${pause >= 60 ? ` <i>(dont ${_stDur(pause)} de pause)</i>` : ''} · dure ${_stDur(dur)}`;
 }
+const _stNth = n => n === 1 ? '1re fois' : n + 'e fois';
+function _stDates(a, b) { // « le 3 janvier 2027 » ou « du 3 janvier au 12 avril 2027 »
+  const o = { day: 'numeric', month: 'long', year: 'numeric' }, y = new Date(a).getFullYear() === new Date(b).getFullYear();
+  const f = (d, x) => _stFmtD(d, x).replace(/^1 /, '1er ');
+  return _stDay(a) === _stDay(b) ? 'le ' + f(a, o) : 'du ' + f(a, y ? { day: 'numeric', month: 'long' } : o) + ' au ' + f(b, o);
+}
+const _stSpeed = x => Math.abs(x.len / Math.max(1, x.w) - 1) >= 0.03 ? ' · vitesse ' + String(+(x.len / x.w).toFixed(2)).replace('.', ',') + '×' : '';
+const _stViewRow = (label, w, sub) => `<div class="st-ep"><span>${label}</span><b>${w}</b><small>${sub}</small></div>`;
+function _stViewRows(V) { // détail d'une vidéo : chaque visionnage avec son temps
+  if (V.views.length < 2 && !V.before) return '';
+  return (V.before ? _stViewRow('1re fois', '?', 'cochée vue avant le début du suivi, temps inconnu') : '') + V.views.map((x, k) =>
+    _stViewRow(_stNth(k + 1 + (V.before ? 1 : 0)), _stDur(x.w), `${_stDates(x.s, x.e)} · ${x.cov >= 0.95 ? 'en entier' : _stPct(x.cov) + ' de la vidéo'}${_stSpeed(x)}`)).join('');
+}
+function _stRunRow(label, R) {
+  const vids = [...R.vids.values()], part = vids.some(v => v.cov < 0.85), eps = vids.reduce((n, v) => n + v.eps * (v.cov >= 0.85 ? 1 : v.cov), 0);
+  const name = x => _escHtml(x.V.info ? x.V.info.v.title : 'vidéo retirée');
+  return _stViewRow(label, _stDur(R.w), `${part ? '≈ ' : ''}${_stN(Math.max(1, Math.round(eps)), 'épisode')} · ${name(R.lo)}${R.lo.V.id !== R.hi.V.id ? ' → ' + name(R.hi) : ''}<br>${_stDates(R.s, R.e)}${_stSpeed(R)}`);
+}
+function _stRunsHtml(M) {
+  return _stRuns(M).map(x => `<div class="st-rw"><h5>${_escHtml(x.title)}</h5>${
+    x.first.vids.size ? _stRunRow('1re fois', x.first) : ''}${
+    x.before ? _stViewRow(x.first.vids.size ? '1re fois, avant le suivi' : '1re fois', '?', `${_stN(x.before, 'vidéo cochée vue', 'vidéos cochées vues')} avant le début du suivi, temps inconnu`) : ''}${
+    x.soon.vids.size ? _stRunRow('Revu dans la foulée', x.soon) : ''}${
+    x.runs.map((R, i) => _stRunRow('Revisionnage' + (x.runs.length > 1 ? ' ' + (i + 1) : ''), R)).join('')}</div>`).join('');
+}
 function _stVideoRow(x, M) {
   const V = x.V, v = V.info && V.info.v, open = _stUI.open.has(V.id), was = M.watched.has(V.id);
-  const pause = V.pause.reduce((n, p) => n + p.len, 0);
+  const pause = V.pause.reduce((n, p) => n + p.len, 0), times = V.seen.times + (V.before ? 1 : 0);
   let more = '';
   if (open) {
     more = `<div class="st-detail"><p>${_stStay(V.w, pause, V.dur)}</p>${_stStrip(V)}
-      <p class="st-key"><span><i class="l1"></i>vu</span><span><i class="l2"></i>revu</span><span><i></i>pas vu</span></p>
+      <p class="st-key"><span><i class="l1"></i>vu</span><span><i class="l2"></i>revu</span><span><i></i>pas vu</span></p>${_stViewRows(V)}
       ${V.units.map(u => `<div class="st-ep"><span>${_escHtml(u.label)}</span>${_stBadge(u, was)}<small>${_stStay(u.w, u.pause, u.b - u.a)}</small></div>`).join('')}
       ${!V.units.length && _stEpCount(v) > 1 ? '<p class="st-note">Les épisodes de cette vidéo ne sont pas chapitrés : pas de détail épisode par épisode.</p>' : ''}</div>`;
   }
   return `<div class="st-vid${open ? ' open' : ''}"><button type="button" data-st="vid" data-val="${_escHtml(V.id)}" aria-expanded="${open}">
       <span class="st-vid-t">${_escHtml(v ? v.title : 'Vidéo retirée du site')}<small>${_escHtml(V.info ? V.info.title : V.c.split('/')[1] || '')}</small></span>
-      <span class="st-vid-w">${_stDur(x.w)}<small>${V.seen.times > 1 ? 'vue ' + V.seen.times + ' fois' : _stPct(V.seen.cov) + ' vu'}</small></span><span class="st-arrow">▾</span></button>${more}</div>`;
+      <span class="st-vid-w">${_stDur(x.w)}<small>${times > 1 ? 'vue ' + times + ' fois' : _stPct(V.seen.cov) + ' vu'}</small></span><span class="st-arrow">▾</span></button>${more}</div>`;
 }
 
 function _stRender() {
@@ -684,6 +786,7 @@ function _stRender() {
       }
     }
   }
+  html += _stSec('Revisionnages', _stRunsHtml(M), 'Depuis le début du suivi, quelle que soit la période choisie en haut. « Dans la foulée » : revu moins de 14 jours après. Touche une vidéo dans la liste au-dessus pour le détail de chaque fois.');
   const devTot = R.dev.pc + R.dev.mobile + R.dev.tv || 1;
   html += _stSec('Records', `<div class="st-tiles">${[
     _stTile('Temps total', _stDur(R.watch), 'depuis le ' + _stFmtD(first, { day: 'numeric', month: 'long', year: 'numeric' })),
