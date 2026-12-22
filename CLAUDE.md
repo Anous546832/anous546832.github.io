@@ -24,7 +24,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
 - `js/supabase.js` : synchro v4 (voir ci-dessous). `js/database.js` : accès aux données locales.
 - `js/devmode.js` : mode développeur (chapitres, export data.json, import/copie de progression, logs sync). Réservé au propriétaire (`admOn()`).
-- `js/admin.js` : **🔑 menu Admin** (menu ☰, code secret). Voir « Menu admin » ci-dessous.
+- `js/admin.js` : **🔑 menu Admin** (caché, code secret). Voir « Menu admin » ci-dessous.
 - Onglet **⚙️ Réglages** (menu ☰, `openSettings()` dans `app.js`, `#settingsOverlay`) : contient seulement les bêtas
   (réglages du lecteur et aide d'installation retirés à la demande : ils sont dans la roue ⚙️ du lecteur).
   Le mode développeur reste réservé au chapitrage / export / logs.
@@ -165,6 +165,8 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
   synchro complet, noms donnés aux profils et profils importés. Environ 200 octets par évènement.
 
 ## Menu admin (`js/admin.js`) — réservé au propriétaire
+- **Personne ne doit savoir qu'il existe** (demande du propriétaire) : rien de visible tant que l'appareil n'est pas connecté (`.adm-only` sur l'entrée du menu ☰,
+  Ctrl+Maj+D inactif), entrée par un geste discret (`_admTaps`), fenêtre du code neutre. Ne jamais ajouter de texte, message ou bouton visible qui en parle.
 - Le code secret est choisi par le propriétaire dans l'éditeur SQL de Supabase (`select private.admin_set_code('…');`, 8 caractères minimum ; le changer
   déconnecte tous les appareils). **Ne jamais le demander, l'écrire dans le dépôt ni le noter** ; seule son empreinte bcrypt est dans `private.admin_code`.
 - `admin_login` (8 erreurs = 15 min d'attente) → jeton par appareil (`sv_admin_v1`, 180 jours sans utilisation), exigé par `admin_overview`, `admin_events`,

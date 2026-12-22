@@ -1,10 +1,12 @@
-/* global SV_VERSION, syncId, _stRpc, _stShort, _stName, _stAgo, _stDur, _stN, _stCatalog, _stUI, _escHtml, formatSeconds, openStats, closeDevPanel, jrLog */
+/* global SV_VERSION, syncId, _stRpc, _stShort, _stName, _stAgo, _stDur, _stN, _stCatalog, _stUI, _escHtml, formatSeconds, openStats, closeDevPanel, closeSettings, jrLog */
 
 // ─── Menu admin (réservé au propriétaire) ────────────────────────────────────
 // Le code secret n'est écrit nulle part ici : il est vérifié par Supabase (fonction admin_login), qui donne en
 // échange un jeton propre à cet appareil. Les fonctions admin_* de la base refusent tout sans ce jeton.
 //  - Ce qui est vraiment protégé : journal, liste des profils, copie (vérifié par la base).
 //  - Pas de suppression ici : le propriétaire la demande à Claude, qui la fait en SQL.
+//  - Rien ne doit trahir ce menu tant que l'appareil n'est pas connecté : entrée du menu ☰ cachée, raccourci inactif,
+//    entrée par un geste discret (_admTaps), fenêtre du code sans le mot « admin ».
 //  - Ce qui est seulement caché aux autres (classe .adm-only) : mode développeur, choix du profil dans les statistiques.
 // Tout ce qui vient de la base a pu être écrit par n'importe qui : toujours passer par _escHtml.
 
@@ -26,7 +28,7 @@ async function _admCall(fn, args) {
   const r = await _stRpc(fn, { p_token: _admTok(), ...args });
   if (r.ok) return r.status === 204 ? null : r.json();
   const e = await r.json().catch(() => ({}));
-  if (e.code === 'PT403') { _admSet(''); _adm.msg = "L'accès de cet appareil a expiré ou le code a changé."; _admRender(); }
+  if (e.code === 'PT403') { _admSet(''); _adm.msg = 'Accès expiré : remets le code.'; _admRender(); }
   throw new Error(e.code || 'HTTP ' + r.status);
 }
 const admOverview = () => _admCall('admin_overview');
@@ -38,8 +40,8 @@ function openAdmin() {
   if (!o) {
     o = document.createElement('div');
     o.id = 'adminOverlay'; o.className = 'watch-overlay';
-    o.innerHTML = `<div class="watch-modal st-modal" role="dialog" aria-label="Admin">
-      <div class="st-top"><h3>🔑 Admin</h3><button type="button" class="st-x" data-adm="close" aria-label="Fermer">✕</button></div><div class="adm-body"></div></div>`;
+    o.innerHTML = `<div class="watch-modal st-modal" role="dialog">
+      <div class="st-top"><h3></h3><button type="button" class="st-x" data-adm="close" aria-label="Fermer">✕</button></div><div class="adm-body"></div></div>`;
     document.body.appendChild(o);
     o.addEventListener('click', _admClick);
     o.addEventListener('submit', e => { e.preventDefault(); _admLogin(document.getElementById('admCode').value); });
@@ -51,6 +53,15 @@ function openAdmin() {
   _admRender();
   if (admOn()) _admLoad(); else document.getElementById('admCode').focus();
 }
+// Geste discret : 5 appuis rapides sur le titre de la fenêtre Réglages (souris ou doigt)
+let _admTaps = [];
+document.querySelector('#settingsOverlay h3').addEventListener('click', () => {
+  const now = Date.now();
+  _admTaps = _admTaps.filter(t => now - t < 3000).concat(now);
+  if (_admTaps.length < 5) return;
+  _admTaps = [];
+  closeSettings(); openAdmin();
+});
 function closeAdmin() { document.getElementById('adminOverlay')?.classList.remove('active'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAdmin(); });
 
@@ -62,8 +73,8 @@ async function _admLogin(code) {
   try { const x = await _stRpc('admin_login', { p_code: code }); r = x.ok ? await x.json() : null; } catch (e) {}
   _adm.busy = false;
   _adm.msg = !r ? 'Impossible de vérifier le code. Vérifie ta connexion.' : r.ok ? ''
-    : r.why === 'vide' ? "Aucun code n'est encore choisi : fais-le d'abord dans Supabase."
-    : r.why === 'attente' ? `Trop d'erreurs. Réessaie dans ${r.min} min.` : 'Mauvais code.';
+    : r.why === 'vide' ? 'Aucun code défini.'
+    : r.why === 'attente' ? `Trop d'erreurs. Réessaie dans ${r.min} min.` : 'Code incorrect.';
   if (typeof jrLog === 'function') jrLog('admin', { etat: r && r.ok ? 'connecte' : 'refus', why: r && r.why });
   if (r && r.ok) { _admSet(r.token); _admRender(); return _admLoad(); }
   _admRender();
@@ -83,12 +94,13 @@ const _admNb = n => Number(n || 0).toLocaleString('fr-FR');
 
 function _admRender() {
   const box = document.querySelector('#adminOverlay .adm-body'); if (!box) return;
+  const title = admOn() ? '🔑 Admin' : 'Code';
+  document.querySelector('#adminOverlay h3').textContent = title;
+  document.querySelector('#adminOverlay .st-modal').setAttribute('aria-label', title);
   const msg = _adm.msg ? `<p class="adm-msg" role="status">${_escHtml(_adm.msg)}</p>` : '';
   if (!admOn()) {
-    box.innerHTML = `<form class="adm-login"><p>Réservé au propriétaire du site. Le code est demandé une seule fois par appareil.</p>
-      <input type="text" name="username" value="admin" autocomplete="username" hidden>
-      <div class="st-form"><input id="admCode" type="password" autocomplete="current-password" aria-label="Code admin" placeholder="Code admin"${_adm.busy ? ' disabled' : ''}>
-      <button type="submit" class="btn btn-primary"${_adm.busy ? ' disabled' : ''}>Ouvrir</button></div>${msg}</form>`;
+    box.innerHTML = `<form class="adm-login"><div class="st-form"><input id="admCode" type="password" autocomplete="current-password" aria-label="Code" placeholder="Code"${_adm.busy ? ' disabled' : ''}>
+      <button type="submit" class="btn btn-primary"${_adm.busy ? ' disabled' : ''}>OK</button></div>${msg}</form>`;
     return;
   }
   const tab = (id, txt) => `<button type="button" data-adm="tab" data-val="${id}" class="${_adm.tab === id ? 'on' : ''}" aria-pressed="${_adm.tab === id}">${txt}</button>`;
@@ -275,8 +287,8 @@ function _admClick(e) {
   if (act === 'logout') {
     _stRpc('admin_logout', { p_token: _admTok() }).catch(() => {});
     if (typeof jrLog === 'function') jrLog('admin', { etat: 'deconnecte' });
-    _admSet(''); _adm.msg = 'Cet appareil est déconnecté du menu admin.';
-    return _admRender();
+    _admSet('');
+    return closeAdmin();
   }
   if (act === 'tab') { _adm.tab = val; _adm.msg = ''; if (val === 'journal' && _adm.o && !_adm.ev) return _admJournal(_adm.pid); return _admRender(); }
   if (act === 'grp') { _adm.grp = val; _adm.max = ADM_STEP; return _admRender(); }

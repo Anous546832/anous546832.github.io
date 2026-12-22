@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && e.shiftKey && e.key === 'D') { e.preventDefault(); toggleDevMode(); }
+  if (e.ctrlKey && e.shiftKey && e.key === 'D' && admOn()) { e.preventDefault(); toggleDevMode(); }
 });
 
 // ─── Menu du header ──────────────────────────────────────────────────────────

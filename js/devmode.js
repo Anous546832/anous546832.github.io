@@ -20,7 +20,7 @@ function loadDevChapters() {
 function saveDevChapters() { localStorage.setItem("sv_dev_chapters", JSON.stringify(devChapters)); }
 
 function toggleDevMode() {
-  if (!devMode && !admOn()) return openAdmin(); // réservé au propriétaire (admin.js)
+  if (!devMode && !admOn()) return; // réservé au propriétaire (admin.js)
   devMode = !devMode;
   document.getElementById("devBadge").classList.toggle("active", devMode);
   if (!devMode) document.getElementById("devPanel").classList.remove("active");

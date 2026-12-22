@@ -1505,7 +1505,7 @@ body.ov-idle #svVersion { opacity:0; }
 body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; position:fixed; inset:0; z-index:1090; background:transparent; -webkit-tap-highlight-color:transparent; touch-action:none; }
 /* Onglet Réglages (menu ☰) */
 .settings-modal { max-width:440px; max-height:calc(100dvh - 32px); overflow-y:auto; text-align:left; }
-.settings-modal h3 { text-align:center; }
+.settings-modal h3 { text-align:center; user-select:none; -webkit-user-select:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 .settings-sec { font-size:10px; color:var(--text-dim); margin:4px 0 6px; text-transform:uppercase; letter-spacing:1px; }
 .settings-sec small { text-transform:none; letter-spacing:0; }
 /* Marquage rapide des épisodes (mode développeur) */
@@ -1624,8 +1624,7 @@ body.beta-overlay-mode.ov-side-open:not(.ov-pinned) .ov-scrim { display:block; p
 
 /* Menu admin : ce qui est réservé au propriétaire est caché tant que l'appareil n'est pas connecté */
 body:not(.is-admin) .adm-only { display:none !important; }
-.adm-login { padding:18px 0 6px; }
-.adm-login p { margin:0 0 14px; font-size:13px; line-height:1.5; color:var(--text-mid); }
+.adm-login { padding:10px 0 6px; }
 .adm-login .adm-msg { margin:12px 0 0; }
 .adm-msg { margin:12px 0 0; padding:10px 12px; background:var(--bg3); border-radius:8px; font-size:13px; line-height:1.45; color:var(--text); overflow-wrap:anywhere; }
 .adm-page { margin-top:14px; }
