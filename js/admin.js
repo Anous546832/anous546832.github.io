@@ -62,8 +62,8 @@ document.querySelector('#settingsOverlay h3').addEventListener('click', () => {
   _admTaps = [];
   closeSettings(); openAdmin();
 });
+// Seule la croix ferme : la fenêtre change souvent de taille, un clic à côté ou Échap la fermait par erreur
 function closeAdmin() { document.getElementById('adminOverlay')?.classList.remove('active'); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAdmin(); });
 
 async function _admLogin(code) {
   if (_adm.busy) return;
@@ -279,7 +279,6 @@ function _admPlaceHtml() {
 /* ═══ Clics ══════════════════════════════════════════════════════════════════ */
 
 function _admClick(e) {
-  if (e.target.id === 'adminOverlay') return closeAdmin();
   const b = e.target.closest('[data-adm]'); if (!b || b.disabled) return;
   const act = b.dataset.adm, val = b.dataset.val, p = _adm.o && _adm.o.profiles[b.dataset.i];
   if (act === 'close') return closeAdmin();

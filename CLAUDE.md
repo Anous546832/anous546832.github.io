@@ -173,6 +173,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
   `admin_export` (`private.admin_check`, refus = HTTP 403 `PT403` → l'appareil est déconnecté). Le schéma `private` n'est pas exposé par l'API.
 - Réellement protégé : journal, liste des profils, copie. Seulement **caché** (`body:not(.is-admin) .adm-only`) : mode développeur, choix du profil
   dans les statistiques ; la table `progress` reste ouverte (choix du propriétaire).
+- La fenêtre se ferme **seulement avec ✕** (ni clic à côté, ni Échap : demande du propriétaire).
 - Onglets : Profils (appareils et leur version, 📊, 📖, 💾 copie), Journal (un jour à la fois,
   noms en clair dans `ADM_EV` : y ajouter chaque nouveau type de `jrLog`), Place utilisée (limite gratuite 500 Mo).
 - **Pas de bouton de suppression, voulu** : le propriétaire la demande à Claude, qui la fait en SQL (sauvegarde dans `Documents/StreamVault-sauvegardes` d'abord,
