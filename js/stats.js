@@ -77,7 +77,7 @@ function _stCheckProfile() {
 }
 
 async function _stTick() {
-  if (_stTicking) return;
+  if (_stTicking || window.svView) return; // vue d'un autre profil (view.js) : ce n'est pas lui qui regarde
   _stTicking = true;
   try {
     _stCheckProfile();
@@ -123,6 +123,7 @@ function _stRpc(fn, body, leaving) {
 }
 // Envoie la file. Un passage renvoyé avec le même id est simplement prolongé : jamais compté deux fois.
 function _stSend(leaving = false) {
+  if (window.svView) return Promise.resolve(true);
   if (_stCur) _stPut(_stCur);
   if (_stSending && !leaving) return _stSending;
   _stSentAt = Date.now();

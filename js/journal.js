@@ -43,6 +43,7 @@ function _jrSave() {
   try { localStorage.setItem(JR_KEY, JSON.stringify(q)); } catch (e) {}
 }
 const jrLog = _jrTry((type, d, vid, pos) => {
+  if (window.svView) return; // vue d'un autre profil (view.js) : rien n'est noté
   const v = vid || (currentVideo && currentVideo.id) || null, clean = {};
   Object.entries(d || {}).forEach(([k, x]) => { if (x !== undefined && x !== null && x !== '' && x !== false) clean[k] = x; });
   if (v && /^(vu|pas vu|position|ferme)$/.test(type)) _jrOwn.set(v, Date.now() + 15000);
@@ -355,6 +356,7 @@ window.addEventListener('unhandledrejection', _jrTry(e => { const m = e.reason &
 
 // ── Envoi ──
 async function _jrSend(leaving = false) {
+  if (window.svView) return;
   _jrSave();
   if (!syncId || !deviceId || (_jrBusy && !leaving)) return;
   _jrBusy = true; _jrSentAt = Date.now();

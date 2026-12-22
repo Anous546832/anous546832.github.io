@@ -1680,3 +1680,24 @@ body:not(.is-admin) .adm-only { display:none !important; }
 .container.sv-fs .cp-upd:not([hidden]) { display:flex; align-items:center; gap:5px; flex:none; height:30px; margin:0 6px; padding:0 12px; border:none; border-radius:15px; background:var(--red); color:#fff; font:600 12px var(--font-body); white-space:nowrap; cursor:pointer; }
 .container.sv-fs .cp-upd:disabled { opacity:0.7; cursor:default; }
 @media (max-width: 600px) { .container.sv-fs .cp-upd .cp-upd-t { display:none; } .container.sv-fs .cp-upd:not([hidden]) { padding:0 9px; } }
+
+/* ═══ Vue d'un profil (view.js) : bandeau en bas de l'écran ═══ */
+.view-bar { flex:none; position:relative; z-index:1150; display:flex; align-items:center; gap:12px; min-height:44px; padding:5px 14px calc(env(safe-area-inset-bottom) + 5px); background:var(--bg2); border-top:1px solid var(--border); font:400 13px var(--font-body); color:var(--text-mid); }
+.view-who { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:60px; }
+.view-who b { color:var(--text); font-weight:600; }
+.view-bar i { font-style:normal; }
+.view-live { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.view-live::before { content:''; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; background:var(--text-dim); }
+.view-bar.on .view-live { color:var(--text); }
+.view-bar.on .view-live::before { background:var(--red); }
+.view-bar button { flex:none; height:32px; padding:0 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg3); color:var(--text); font:500 13px var(--font-body); cursor:pointer; }
+.view-bar button[hidden] { display:none; }
+.view-bar .view-follow { background:var(--red); border-color:var(--red); color:#fff; }
+body.sv-view .view-hide { display:none !important; }
+body.sv-view #toastBox { bottom:calc(env(safe-area-inset-bottom) + 60px); }
+body.sv-view.beta-overlay-mode .sidebar { bottom:calc(env(safe-area-inset-bottom) + 44px); }
+@media (max-width: 768px) {
+  .view-bar { gap:8px; padding-left:10px; padding-right:10px; font-size:12px; }
+  .view-bar button { height:34px; padding:0 12px; font-size:12px; }
+  .view-bar i { display:none; }
+}

@@ -1,4 +1,4 @@
-/* global SV_VERSION, syncId, _stRpc, _stShort, _stName, _stAgo, _stDur, _stN, _stCatalog, _stUI, _escHtml, formatSeconds, openStats, closeDevPanel, closeSettings, jrLog */
+/* global SV_VERSION, syncId, _stRpc, _stShort, _stName, _stAgo, _stDur, _stN, _stCatalog, _stUI, _escHtml, formatSeconds, openStats, closeDevPanel, closeSettings, jrLog, svViewEnter */
 
 // ─── Menu admin (réservé au propriétaire) ────────────────────────────────────
 // Le code secret n'est écrit nulle part ici : il est vérifié par Supabase (fonction admin_login), qui donne en
@@ -131,7 +131,7 @@ function _admProfilesHtml() {
     return `<section class="adm-card"><div class="adm-head"><b>${_escHtml(who || _stShort(p.id))}</b>${who ? `<span>${_escHtml(_stShort(p.id))}</span>` : ''}</div>
       <p class="adm-facts">Dernière activité : ${_escHtml(_stAgo(p.t) || 'inconnue')}<br>${_stN(p.vus, 'vidéo vue', 'vidéos vues')} · ${_stDur(p.w)} de visionnage mesuré · ${_admNb(p.ev)} ${p.ev > 1 ? 'évènements' : 'évènement'} au journal</p>
       <ul class="adm-dev">${devs || "<li><small>Aucun appareil n'a encore ouvert le site avec le journal : il faut le recharger dessus.</small></li>"}</ul>
-      <div class="adm-acts">${btn('stats', '📊 Statistiques')}${btn('journal', '📖 Journal')}${btn('copy', '💾 Copie')}</div></section>`;
+      <div class="adm-acts">${btn('stats', '📊 Statistiques')}${btn('journal', '📖 Journal')}${btn('copy', '💾 Copie')}${p.id === syncId ? '' : btn('view', '👁️ Voir son site')}</div></section>`;
   }).join('') || '<div class="st-empty">Aucun profil.</div>';
 }
 // Copie sur l'appareil : tout ce que la base contient (« complet »), et de quoi rouvrir le profil avec 📥 dans les statistiques
@@ -173,7 +173,7 @@ const ADM_EV = new Map(Object.entries({
   maj: ['app', '🔔', 'Nouvelle version proposée', d => [d.ver && 'v' + d.ver]],
   profil: ['app', '🔗', 'Appareil lié à un autre profil', d => [d.de && d.de + ' → ' + d.vers]],
   ailleurs: ['app', '🔄', 'Changé depuis un autre appareil', d => [d.vu && _stN(_admWords(d.vu), 'vue ajoutée', 'vues ajoutées'), d.pasvu && _stN(_admWords(d.pasvu), 'vue retirée', 'vues retirées'), d.pos && _stN(_admWords(d.pos), 'position changée', 'positions changées')]],
-  admin: ['app', '🔑', 'Menu admin', d => [d.etat]],
+  admin: ['app', '🔑', 'Menu admin', d => [d.etat, d.p]],
   message: ['app', '💬', 'Message affiché', d => [d.m]],
   chapitres: ['app', '📑', "Chapitres de l'appareil", d => [_stN(Number(d.nb) || 0, 'chapitre')]],
   ouvre: ['lecture', '📂', 'Vidéo ouverte', d => [d.reprise ? 'reprise à ' + _admPos(d.reprise) : 'depuis le début', d.deja && 'déjà vue', _admVia(d.via)]],
@@ -297,4 +297,8 @@ function _admClick(e) {
   if (act === 'stats') { closeAdmin(); _stUI.list = _adm.o.profiles; return openStats(p.id); }
   if (act === 'journal') return _admJournal(p.id);
   if (act === 'copy') return _admCopy(p);
+  if (act === 'view') { // le site se recharge comme sur son appareil, en lecture seule (view.js)
+    if (typeof jrLog === 'function') jrLog('admin', { etat: 'vue', p: _stShort(p.id) });
+    if (!svViewEnter(p.id)) { _adm.msg = "La vue n'a pas pu s'ouvrir dans ce navigateur."; _admRender(); }
+  }
 }

@@ -18,7 +18,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Structure
 - `index.html` : une seule page. Ordre des scripts important :
-  `utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → stats.js → journal.js → admin.js → app.js`
+  `view.js (toujours en premier) → utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → stats.js → journal.js → admin.js → app.js`
 - `css/style.css` : tout le style (variables `--bg`, `--bg3`, `--text`, `--text-dim`, `--border`, `--red`).
 - `data/data.json` : créateurs → catégories → vidéos (id Streamable), chapitres, sagas/arcs.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
@@ -28,6 +28,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 - Onglet **⚙️ Réglages** (menu ☰, `openSettings()` dans `app.js`, `#settingsOverlay`) : contient seulement les bêtas
   (réglages du lecteur et aide d'installation retirés à la demande : ils sont dans la roue ⚙️ du lecteur).
   Le mode développeur reste réservé au chapitrage / export / logs.
+- `js/view.js` : **👁️ vue d'un profil** en lecture seule. Voir « Vue d'un profil » ci-dessous.
 - `js/beta.js` : fonctionnalités bêta.
 - Chapitrage automatique au son (empreinte de l'opening, WebCodecs) : **essayé puis retiré** à la demande du propriétaire
   (déc. 2026). Il marchait techniquement (HXH : ±5 s) mais l'opening change au fil des séries, le streamer le saute
@@ -110,7 +111,8 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.
 - Verrou optimiste : PATCH avec filtre `updated_at=eq.<valeur>` (jamais d'écrasement aveugle).
-- Realtime + polling. Les modifications natives (timecode, vu) doivent être **absorbées**
+- Realtime + polling (vérifié le 22/12/2026 : la table n'est pas dans la publication `supabase_realtime`, donc le Realtime n'envoie rien ; c'est la
+  relecture toutes les 30 s et au retour sur la page qui synchronise). Les modifications natives (timecode, vu) doivent être **absorbées**
   (`_absorbNativeChanges()`) avant `_project()`, sinon elles sont perdues entre appareils.
 - Bugs déjà corrigés à ne pas réintroduire : 0 enregistré pendant le chargement de la vidéo (l'échantillonneur
   `_sampleTick` attend `player._ready` du lecteur StreamVault), tampon `_tcBuf` obsolète qui écrase, timecodes non absorbés,
@@ -182,6 +184,18 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
   Une fonction appelée par le site doit donc être essayée **par l'API** (HTTP), pas seulement en SQL.
 - La copie est au format `streamvault-stats` (réimportable avec 📥 dans les statistiques) avec toutes les lignes brutes dans `complet`.
 - Le contenu de la base peut avoir été écrit par n'importe qui : tout passe par `_escHtml`. Le journal ne note ni texte ni valeur choisie dans `#adminOverlay`.
+
+## Vue d'un profil (`js/view.js`) — ouverte depuis le menu Admin (👁️ Voir son site)
+- La page se recharge avec `sessionStorage.sv_view_v1` = identifiant du profil : tout le site se comporte comme sur son appareil, et suit sa lecture en direct.
+  Bandeau `.view-bar` en bas (état, « Suivre sa lecture », « Quitter la vue »). Sans jeton admin sur l'appareil, la vue ne s'ouvre pas.
+- **Rien ne doit pouvoir être écrit, ni chez lui ni chez nous.** Trois protections, à garder toutes les trois : `localStorage` remplacé par une copie en
+  mémoire (d'où `view.js` chargé AVANT tout autre script), écritures Supabase bloquées dans `fetch` (`VIEW_READ` = seules fonctions permises : y ajouter
+  toute nouvelle fonction de **lecture** utile), et `window.svView` dans `supabase.js` (`_put`, `syncNow`, `saveWithSync`), `stats.js`, `journal.js`.
+- Les données du profil passent par `svView.clean` (retire de quoi former du HTML : n'importe qui peut écrire dans `progress`).
+- Direct (`changed` / `steer`) : son appareil enregistre sa position toutes les ~3 s ; la vue relit `updated_at` toutes les 3 s. Position qui avance = il regarde ;
+  immobile 10 s = « Pas en lecture » (pause ou site fermé : impossible à distinguer). Pause, saut ou autre vidéo choisis dans la vue → on arrête de suivre.
+- Élément du menu ☰ à cacher pendant une vue : classe `view-hide`.
+- Tests : deux ports locaux (= deux stockages) sur une fausse base commune, et compter les écritures reçues du port de la vue.
 
 ## Système de bêta (`js/beta.js`)
 Interrupteurs **par appareil** (non synchronisés), dans Menu ☰ → ⚙️ Réglages → 🧪 Fonctionnalités bêta (plus dans le mode dev)

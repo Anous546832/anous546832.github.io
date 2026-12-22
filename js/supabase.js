@@ -178,6 +178,7 @@ function _project() {
 
 /** Ecrit une valeur dans le document en creant une nouvelle version */
 function _put(section, key, value) {
+  if (window.svView) return false;   // vue d'un autre profil (view.js) : lecture seule
   const d = _loadDoc();
   const cur = d[section][key];
   if (cur && _canon(cur.v) === _canon(value)) return false;   // rien de neuf
@@ -575,12 +576,12 @@ async function syncNow({ silent = true } = {}) {
       _remoteStamp  = row ? row.updated_at : null;
       const remote  = _normalizeRemote(row?.data || null);
 
-      merged = _mergeDocs(_loadDoc(), remote);
+      merged = window.svView ? svView.clean(remote) : _mergeDocs(_loadDoc(), remote);   // vue d'un profil : miroir exact, jamais d'envoi
       _doc = merged;
       _saveDoc();
       _project();
 
-      if (!_isDirty() && _canon(merged) === _canon(remote)) { done = true; break; }   // rien a envoyer
+      if (window.svView || (!_isDirty() && _canon(merged) === _canon(remote))) { done = true; break; }   // rien a envoyer
 
       try {
         const r = await _pushRemote(merged, { force: attempt === 2 });
@@ -602,7 +603,8 @@ async function syncNow({ silent = true } = {}) {
     _setSyncState("ok");
 
     const changed = _canon(_loadDoc()) !== before;
-    if (changed) {
+    if (changed && window.svView) svView.changed();
+    else if (changed) {
       _afterRemoteChange();
       _refreshUI();
       if (!silent) syncLog("☁️ Synchronise — donnees mises a jour");
@@ -696,6 +698,7 @@ function _refreshUI() {
 
 /** Appelee par l'application a chaque modification. Meme signature qu'avant. */
 function saveWithSync() {
+  if (window.svView) return svView.refuse();
   _absorbNativeChanges();
   _schedulePush();
 }
