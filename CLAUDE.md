@@ -104,7 +104,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 ## Stockage local (localStorage)
 `sv_res_v1` (reprise), `sv_wat_v1` (vus), `sv_time_v1` (timecodes), `sv_dev_chapters` (chapitres ajoutés en mode dev,
 **non synchronisés**), `sv_sync_id`, `sv_device_id`, `sv_doc_v4` / `sv_dirty_v4` (document de synchro),
-`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_stats_local_v1` / `sv_stats_names_v1` (profils importés, noms des profils : jamais envoyés), `sv_journal_q_v1` (journal en attente d'envoi), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
+`sv_stats_q_v1` / `sv_stats_prof_v1` (statistiques en attente d'envoi, profil suivi), `sv_stats_local_v1` / `sv_stats_names_v1` (profils importés, noms des profils : jamais envoyés), `sv_journal_q_v1` (journal en attente d'envoi), `sv_journal_ch_v1` (chapitres locaux déjà notés), `sv_beta_v1` (bêta, par appareil), `sv_player_v1` (réglages du lecteur, par appareil : `volume`, `speed`, `sleepMin`, `blackout`, `autonext`).
 
 ## Synchro Supabase (v4) — fragile, ne pas toucher à la légère
 - Un document unique avec horloges vectorielles, stocké dans la table REST `progress`.
@@ -143,12 +143,19 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Il **observe seulement** : aucune erreur n'en sort (`_jrTry`), ne jamais y mettre de logique de lecture ou de synchro.
 - Table `watch_events` (1 ligne = 1 évènement : `page` = ouverture du site, `seq`, heure, `type`, vidéo, position, `d` = détails). Types : `site ouvre pret
   demarre lit pause saut fin ferme attente vitesse son image erreur vu 'pas vu' position clic reglages beta 'plein ecran' pip tv ensemble cache visible
-  fenetre reseau quitte bug`. `d.via` = geste qui a causé l'action (`auto` = aucun) ; `d.qm` = pendant le marquage rapide.
+  fenetre reseau quitte bug chapitre chapitres ailleurs navigue liste suite apercu menu choix message repli synchro profil maj retour gel degel`.
+  `d.via` = geste qui a causé l'action (`auto` = aucun, `système …` = écran verrouillé / écouteurs, `lecteur iPhone`, `synchro`, `ensemble`, `veille`) ;
+  `d.qm` = pendant le marquage rapide ; `d.tv` = sur la TV ; `d.emb` = repli Embedly. Valeur absente = non / zéro.
+- `ailleurs` = vus et positions changés par un autre appareil, un autre onglet ou un import (`_jrElsewhere` ; `pos` = `id:avant>après`, seulement un recul
+  > 30 s ou une avance > 10 min : sert à retrouver une position perdue). `chapitre` = épisode atteint ; `chapitres` = chapitres locaux de l'appareil.
+- Chromecast : la `<video>` du PC n'est qu'une copie, ses évènements sont ignorés ; l'état de la TV est relevé par `_jrTv`. Repli Embedly : `jrPlayer`.
+- `received_at` = heure du serveur (`at` = horloge de l'appareil, qui peut être fausse).
 - `watch_segments.ctx` (`jrPass`) = contexte d'un passage, en secondes : `mu` sans son, `fs` plein écran, `hi` onglet caché, `nf` autre fenêtre devant,
-  `pi` PiP, `en` regarder ensemble ; `vo` volume, `h` hauteur d'image, `sn`/`ss` coupures, `n` page, `ver`, `tz`, `emb` repli Embedly, `f` raison de l'arrêt.
+  `pi` PiP, `en` regarder ensemble ; `vo` volume, `h` hauteur d'image, `sn`/`ss` coupures, `ac` souris/doigt/clavier en action, `ia` plus longue durée sans geste, `n` page, `ver`, `tz`, `emb` repli Embedly, `f` raison de l'arrêt.
 - Table `progress_history` : photo de la progression, 1 par profil et par jour (faite par `events_save`). Sert à dater ce qui a été coché, et de sauvegarde.
 - Envoi par `events_save` toutes les 2 min, à la mise en arrière-plan et au retour. **Aucune fonction de lecture publique, voulu** (la liste des profils est
-  visible par tous) : lire en SQL. Jamais noté : texte tapé, IP, position géographique. Environ 200 octets par évènement.
+  visible par tous) : lire en SQL. Jamais noté : texte tapé, IP, position géographique, identifiant de
+  synchro complet, noms donnés aux profils et profils importés. Environ 200 octets par évènement.
 
 ## Système de bêta (`js/beta.js`)
 Interrupteurs **par appareil** (non synchronisés), dans Menu ☰ → ⚙️ Réglages → 🧪 Fonctionnalités bêta (plus dans le mode dev)

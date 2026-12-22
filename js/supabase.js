@@ -730,6 +730,7 @@ function syncStatusText() {
 }
 
 function showToast(msg, kind = "info") {
+  if (typeof jrLog === "function") jrLog("message", { m: String(msg).slice(0, 120), k: kind });
   let box = document.getElementById("toastBox");
   if (!box) { box = document.createElement("div"); box.id = "toastBox"; document.body.appendChild(box); }
   const t = document.createElement("div");
@@ -1072,6 +1073,7 @@ function toggleSyncMode() { usePrecisionMode = document.getElementById("watchSyn
    ═══════════════════════════════════════════════════════════════════════════ */
 
 function syncLog(msg) {
+  if (typeof jrMark === "function" && msg.startsWith("↪")) jrMark("synchro"); // journal : position imposee par la synchro
   console.log("🔄", msg);
   const el = document.getElementById("syncLogs");
   if (!el) return;

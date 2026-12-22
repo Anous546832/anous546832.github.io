@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.22-5';
+const SV_VERSION = '2026.12.22-6';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -645,6 +645,7 @@ function svNativeLoad(id, embedUrl) {
 // Repli : on remet l'iframe Embedly et on lui transfère les handlers 'ready' déjà branchés par loadVideo
 function _nativeFallback(a, embedUrl, err) {
   console.warn('[lecteur] retour à Embedly :', err);
+  if (typeof jrLog === 'function') jrLog('repli', { m: String((err && err.message) || err).slice(0, 120) });
   a._dispose();
   _cpDestroy();
   _svLoading = false;
@@ -745,6 +746,7 @@ function svVideoLoaded() {
   _autoPlayThis = _autoNextLaunching; // vidéo lancée par le compte à rebours → démarrer la lecture
 }
 function svPlayerReady(p) {
+  if (typeof jrPlayer === 'function') jrPlayer(p);
   p.on('play', () => {
     _svPaused = false; _svEnded = false;
     clearTimeout(_svPauseTimer);
@@ -897,7 +899,7 @@ function _msSetup() {
     previoustrack: () => { if (!_epJump(-1)) _msSeekBy(-10); },
     nexttrack: () => { if (!_epJump(1) && getNextChapterOrVideo()) loadNextVideoOrChapter(); }
   };
-  Object.keys(h).forEach(a => { try { navigator.mediaSession.setActionHandler(a, h[a]); } catch (e) {} });
+  Object.keys(h).forEach(a => { try { navigator.mediaSession.setActionHandler(a, d => { if (typeof jrMark === 'function') jrMark('système ' + a); h[a](d); }); } catch (e) {} });
 }
 function _msMeta(t) {
   if (!_msOk || !currentVideo || typeof MediaMetadata === 'undefined') return;
