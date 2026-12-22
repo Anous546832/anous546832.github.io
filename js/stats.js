@@ -1,4 +1,4 @@
-/* global SUPABASE_URL, _headers, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn */
+/* global SUPABASE_URL, _headers, _normalizeRemote, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn */
 
 // ─── Statistiques de visionnage (par profil = identifiant de synchro) ────────
 // 1. SUIVI : chaque seconde, on regarde si la position a avancé « normalement ». Tant que oui, on prolonge
@@ -201,7 +201,7 @@ const _stOver = (s, a, b) => { // secondes regardées d'un passage qui tombent e
   return o > 0 ? s.w * o / Math.max(0.001, s.b - s.a) : 0;
 };
 
-function _stModel(rows) {
+function _stModel(rows, watched = new Set(getWatched())) {
   const cat = _stCatalog();
   const segs = rows.map(r => ({ v: r[0], s: r[1] * 1000, e: r[2] * 1000, w: r[3], a: r[4], b: r[5], r: r[6], k: r[7], d: r[8], c: r[9] || (cat.get(r[0]) || {}).key || '?' }))
                    .sort((x, y) => x.s - y.s);
@@ -235,7 +235,7 @@ function _stModel(rows) {
     });
   }
   // Vidéos sautées : dans une série, on est passé d'une vidéo à une autre plus loin sans jamais ouvrir celles du milieu
-  const watched = new Set(getWatched()), skippedVideos = [], lastIn = {};
+  const skippedVideos = [], lastIn = {};
   [...videos.values()].filter(V => V.info && V.w >= 60).sort((x, y) => x.first - y.first).forEach(V => {
     const { key, i, cat: C } = V.info, from = lastIn[key];
     if (from !== undefined) for (let k = from + 1; k < i; k++) {
@@ -347,7 +347,7 @@ function _stRecords(M) {
 
 /* ═══ 3. PAGE ════════════════════════════════════════════════════════════════ */
 
-const _stUI = { per: 'week', off: 0, open: new Set(), more: false, M: null, req: 0 };
+const _stUI = { per: 'week', off: 0, open: new Set(), more: false, M: null, req: 0, who: null, list: [] }; // who : profil affiché (null = le mien)
 
 function _stDur(s) {
   s = Math.round(s || 0);
@@ -365,9 +365,10 @@ function openStats() {
     o.id = 'statsOverlay'; o.className = 'watch-overlay';
     o.innerHTML = `<div class="watch-modal st-modal" role="dialog" aria-label="Statistiques">
       <div class="st-top"><h3>📊 Statistiques</h3><button type="button" class="st-x" data-st="close" aria-label="Fermer">✕</button></div>
-      <div class="st-body"></div><div class="st-tip" role="status"></div></div>`;
+      <div class="st-who"></div><div class="st-body"></div><div class="st-tip" role="status"></div></div>`;
     document.body.appendChild(o);
     o.addEventListener('click', _stClick);
+    o.addEventListener('change', e => { if (e.target.id === 'stWho') _stShow(e.target.value); });
     o.addEventListener('pointerover', e => _stTip(e.target.closest('[data-tip]')));
     o.addEventListener('focusin', e => _stTip(e.target.closest('[data-tip]')));
     o.addEventListener('pointerleave', () => _stTip(null));
@@ -375,25 +376,73 @@ function openStats() {
   }
   o.classList.add('active');
   _stUI.off = 0;
+  if (_stUI.who) { _stUI.who = null; _stUI.M = null; } // on rouvre toujours sur son propre profil
+  _stWhoRender();
   _stLoad();
+  _stWhoLoad();
+}
+
+// ── Choix du profil ──
+// L'identifiant est abrégé à l'écran : en entier, il suffirait de le coller dans « Lier un appareil »
+// pour fusionner par erreur la progression de deux personnes.
+const _stShort = id => id.length > 16 ? id.slice(0, 8) + '…' + id.slice(-6) : id;
+function _stAgo(t) {
+  if (!t) return '';
+  const d0 = x => { const d = new Date(x); return +new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const n = Math.round((d0(Date.now()) - d0(t * 1000)) / 864e5);
+  return n <= 0 ? "aujourd'hui" : n === 1 ? 'hier' : n < 60 ? `il y a ${n} jours` : 'il y a ' + Math.round(n / 30) + ' mois';
+}
+async function _stWhoLoad() {
+  try {
+    const r = await _stRpc('stats_profiles', {});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    _stUI.list = await r.json();
+    _stWhoRender();
+  } catch (e) { console.warn('[stats] liste des profils', e); }
+}
+function _stWhoRender() {
+  const box = document.querySelector('#statsOverlay .st-who'); if (!box) return;
+  const cur = _stUI.who || syncId, others = _stUI.list.filter(p => p.id !== syncId);
+  const opt = (id, txt) => `<option value="${_escHtml(id)}"${id === cur ? ' selected' : ''}>${_escHtml(txt)}</option>`;
+  const line = p => opt(p.id, [_stShort(p.id), p.w >= 1 ? _stDur(p.w) : '', _stAgo(p.t)].filter(Boolean).join(' · '));
+  const has = others.filter(p => p.w >= 1), none = others.filter(p => p.w < 1).sort((x, y) => (y.t || 0) - (x.t || 0));
+  box.hidden = !others.length;
+  box.innerHTML = `<label for="stWho">Profil</label><select id="stWho">${opt(syncId, 'Moi · ' + _stShort(syncId))}${
+    has.length ? `<optgroup label="Avec des statistiques">${has.map(line).join('')}</optgroup>` : ''}${
+    none.length ? `<optgroup label="Aucun visionnage mesuré">${none.map(line).join('')}</optgroup>` : ''}</select>`;
+}
+function _stShow(id) {
+  _stUI.who = id && id !== syncId ? id : null;
+  _stUI.M = null; _stUI.off = 0; _stUI.more = false; _stUI.open.clear();
+  _stTip(null);
+  document.getElementById('stWho')?.blur(); // le clavier revient au lecteur
+  _stLoad();
+}
+// Vidéos marquées vues par un autre profil (sa progression synchronisée)
+async function _stWatchedOf(id) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/progress?id=eq.${encodeURIComponent(id)}&select=data`, { headers: _headers, cache: 'no-store' });
+    const d = _normalizeRemote(((await r.json())[0] || {}).data).watched;
+    return new Set(Object.keys(d).filter(v => d[v].v));
+  } catch (e) { return new Set(); }
 }
 function closeStats() { document.getElementById('statsOverlay')?.classList.remove('active'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats(); });
 
 async function _stLoad() {
-  const body = document.querySelector('#statsOverlay .st-body'), req = ++_stUI.req;
+  const body = document.querySelector('#statsOverlay .st-body'), req = ++_stUI.req, who = _stUI.who;
   if (_stUI.M) _stRender(); else body.innerHTML = '<div class="st-empty">Chargement…</div>';
   try {
-    await _stSend(); // le visionnage en cours est compris
-    const r = await _stRpc('stats_get', { p_profile: syncId });
+    if (!who) await _stSend(); // le visionnage en cours est compris
+    const [r, watched] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stWatchedOf(who) : undefined]);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const rows = await r.json();
     if (req !== _stUI.req) return;
-    _stUI.M = _stModel(rows);
+    _stUI.M = _stModel(rows, watched);
     _stRender();
   } catch (e) {
     console.warn('[stats]', e);
-    if (req === _stUI.req && !_stUI.M) body.innerHTML = '<div class="st-empty">Impossible de charger les statistiques.<br><small>Ton visionnage reste enregistré sur cet appareil et sera envoyé plus tard.</small><br><button type="button" class="btn btn-ghost" data-st="reload">Réessayer</button></div>';
+    if (req === _stUI.req && !_stUI.M) body.innerHTML = `<div class="st-empty">Impossible de charger les statistiques.<br><small>${who ? 'Vérifie ta connexion.' : 'Ton visionnage reste enregistré sur cet appareil et sera envoyé plus tard.'}</small><br><button type="button" class="btn btn-ghost" data-st="reload">Réessayer</button></div>`;
   }
 }
 
@@ -471,6 +520,10 @@ function _stRender() {
   const range = _stRange(per, off, first), P = _stPeriod(M, per, range);
   const tabs = `<div class="st-tabs" role="tablist">${ST_PERIODS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === per}" class="${k === per ? 'on' : ''}" data-st="per" data-val="${k}">${l}</button>`).join('')}</div>`;
   if (!M.segs.length) {
+    if (_stUI.who) {
+      body.innerHTML = `<div class="st-empty">Aucun visionnage mesuré pour ce profil.<br><small>Le suivi a commencé le 22 décembre 2026.${M.watched.size ? ` Il a déjà ${_stN(M.watched.size, 'vidéo marquée vue', 'vidéos marquées vues')}.` : ''}</small></div>`;
+      return;
+    }
     body.innerHTML = `<div class="st-empty">Rien d'enregistré pour le moment.<br><small>Le suivi est actif : lance une vidéo, puis reviens ici. Ce que tu as regardé avant n'a pas été mesuré.</small></div>`;
     return;
   }
@@ -495,7 +548,7 @@ function _stRender() {
       per !== 'day' ? _stTile('Moyenne par jour', _stDur(P.watch / Math.max(1, P.days)), _stN(P.days, 'jour actif', 'jours actifs')) : '',
       _stTile('En pause', _stDur(P.pause), _stN(P.pauses, 'pause')),
       _stTile('Passé en avançant', _stDur(P.fwdS), _stN(P.fwd, 'saut')),
-      _stTile('Revu en reculant', _stDur(P.backS), _stN(P.back, 'retour')),
+      _stTile('Retours en arrière', _stDur(P.backS), _stN(P.back, 'retour')),
       Math.abs(saved) >= 60 ? _stTile(saved > 0 ? 'Gagné avec la vitesse' : 'Perdu avec la vitesse', _stDur(Math.abs(saved)), 'vitesse moyenne ' + (P.content / P.watch).toFixed(2).replace('.', ',') + '×') : ''
     ].join('')}</div>`;
 

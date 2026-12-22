@@ -124,6 +124,8 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - File locale `sv_stats_q_v1` → Supabase, table `watch_segments` (1 ligne = 1 passage : vidéo, positions, secondes regardées, vitesse,
   appareil). Accès **uniquement** par les fonctions `stats_save` / `stats_get` / `stats_move` (RLS sans règle, voulu). Même id renvoyé =
   passage prolongé, jamais compté deux fois. Appareil lié à un autre profil → `stats_move` (`sv_stats_prof_v1` = dernier profil connu).
+- Liste « Profil » en haut de la page (`_stWhoRender`, fonction `stats_profiles`) : tous les identifiants, visible par tout le monde (demande du
+  propriétaire). Identifiants abrégés à l'écran exprès (`_stShort`). La page se rouvre toujours sur son propre profil.
 - Tout le reste est calculé dans la page (`_stModel`, `_stPeriod`, `_stRecords`) : part vue par tranches de 10 s, « vu N fois » = au moins
   la moitié vue N fois, « sauté » = presque rien vu ET un vrai saut par-dessus (sinon on ne sait pas : vu avant le suivi).
 - Détail par épisode seulement si la vidéo a des chapitres « Épisode N » ; sinon estimation (`≈`). Suivi commencé le 22/12/2026, rien avant.
