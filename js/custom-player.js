@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.22-13';
+const SV_VERSION = '2026.12.22-14';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -613,7 +613,8 @@ function _nativeMakeAdapter(video) {
 }
 
 // ── Qualité (⚙️) : Streamable garde plusieurs fichiers de la même vidéo, de même durée ──
-// `mp4` = celui lu par défaut (720p ou 1080p), `mp4-high` = 1080p quand `mp4` est en 720p, `mp4-mobile` = 360p.
+// `mp4` = fichier de base (720p ou 1080p), `mp4-high` = 1080p quand `mp4` est en 720p, `mp4-mobile` = 360p.
+const SV_QUALITY = 1080; // tant que rien n'est choisi sur l'appareil
 let _svFiles = [];  // fichiers de la vidéo en cours, du plus net au plus léger
 let _svHold = null; // changement en cours : { t, dur, on, … } = position et état annoncés au reste du site en attendant
 
@@ -630,10 +631,10 @@ function _svFetchFiles(id) {
     .then(j => { const l = _svFileList(j && j.files); if (!l.length) throw new Error('pas de fichier mp4'); return l; });
 }
 const _svStdFile = l => l.find(f => f.std) || l[0];
-// Fichier à lire : la qualité choisie sur cet appareil ou la plus proche (à égalité, la plus nette) ; sinon celui par défaut
+// Fichier à lire : la qualité choisie sur cet appareil (1080p par défaut) ou la plus proche (à égalité, la plus nette)
 function _svPickFile(l) {
-  const want = Number(_svSettings().quality);
-  return want ? l.reduce((a, b) => Math.abs(b.h - want) < Math.abs(a.h - want) ? b : a) : _svStdFile(l);
+  const want = Number(_svSettings().quality) || SV_QUALITY;
+  return l.reduce((a, b) => Math.abs(b.h - want) < Math.abs(a.h - want) ? b : a);
 }
 function _svSeek(video, t) {
   if (_svHold) { _svHold.t = t; if (video.readyState < 1) return; } // placé dès que le nouveau fichier répond
@@ -685,7 +686,7 @@ function _svSetQuality(file) {
   const fail = e => { if (_svHold === H) _nativeFallback(a, a._embed, e); };
   video.addEventListener('loadedmetadata', () => { video.currentTime = H.t; }, sig);
   ['seeked', 'canplay'].forEach(ev => video.addEventListener(ev, done, sig));
-  video.addEventListener('error', () => { // lien expiré (page ouverte depuis des jours) → liens neufs ; puis qualité par défaut
+  video.addEventListener('error', () => { // lien expiré (page ouverte depuis des jours) → liens neufs ; puis fichier de base
     if (tries++ > 1 || !currentVideo) return fail('fichier illisible');
     _svFetchFiles(currentVideo.id).then(l => {
       if (_svHold !== H) return;
@@ -733,7 +734,7 @@ function svNativeLoad(id, embedUrl) {
       const start = f => { _svCurrentFile = f; video.src = f.url; video.load(); };
       const bad = () => {
         if (a._ready || a._dead) { video.removeEventListener('error', bad); return; }
-        if (_svCurrentFile !== std) { start(std); return; } // la qualité choisie ne passe pas : celle par défaut
+        if (_svCurrentFile !== std) { start(std); return; } // cette qualité ne passe pas : fichier de base
         video.removeEventListener('error', bad);
         _nativeFallback(a, embedUrl, 'fichier illisible');
       };
@@ -1223,8 +1224,7 @@ function _gcInit() {
     });
   } catch (e) { console.warn('[lecteur] Google Cast', e); }
 }
-function _gcLoad(video) {
-  const f = _svCurrentFile;
+function _gcLoad(video, f = _svCurrentFile) {
   const session = cast.framework.CastContext.getInstance().getCurrentSession();
   if (!f || !f.url || !session) return;
   const info = new chrome.cast.media.MediaInfo(f.url, 'video/mp4');
@@ -1237,6 +1237,8 @@ function _gcLoad(video) {
   _gc.lastTime = req.currentTime;
   session.loadMedia(req).catch(code => {
     console.warn('[lecteur] Cast loadMedia', code);
+    const std = _svStdFile(_svFiles);
+    if (_svFiles.includes(f) && f !== std) return _gcLoad(video, std); // appareil qui ne lit pas cette qualité : fichier de base
     if (typeof showToast === 'function') showToast('La TV n\'a pas pu lire la vidéo (' + code + ')', 'error');
   });
 }

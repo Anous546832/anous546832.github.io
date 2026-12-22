@@ -76,11 +76,11 @@ tout push sur `main` met le site en ligne en ~1 min.
   pilotent la TV via `_gcActive()`. Fin sur la TV → `ended` local → épisode suivant envoyé à la TV.
 - Vitesse : le bouton de la barre (et ⚙️ → ⏩) ouvre la sous-page `speed` : choix rapides `_CP_RATES` (dont 1,1×) + boutons
   −/+ par 0,05 (0,25× à 3×), gardée par appareil (`speed`), réappliquée à chaque vidéo.
-- Qualité (⚙️ → 🎞️, réglage `quality` = hauteur voulue, par appareil) : Streamable garde 2 ou 3 fichiers par vidéo (`_svFiles`) : `mp4` (720p ou 1080p, lu
-  tant que rien n'est choisi), `mp4-high` (1080p quand `mp4` est en 720p : presque tout One Piece), `mp4-mobile` (360p). `_svPickFile` prend la plus proche.
+- Qualité (⚙️ → 🎞️, réglage `quality` = hauteur voulue, par appareil ; 1080p par défaut, `SV_QUALITY`, demande du propriétaire) : Streamable garde 2 ou 3
+  fichiers par vidéo (`_svFiles`) : `mp4` (fichier de base, 720p ou 1080p), `mp4-high` (1080p quand `mp4` est en 720p : presque tout One Piece), `mp4-mobile` (360p). `_svPickFile` prend la plus proche.
   `_svSetQuality` change le fichier de la même `<video>` ; pendant ce temps `_svHold` annonce au reste du site la position gardée et retient les évènements
   (sinon un 0 ou une fausse pause partirait vers la synchro) : lire la position par `player.getCurrentTime`, jamais `_nativeVideo.currentTime`. Dernière image
-  figée (`.cp-freeze`). Fichier refusé → liens neufs, puis qualité par défaut, puis repli Embedly. Entrée cachée s'il n'y a qu'un fichier.
+  figée (`.cp-freeze`). Fichier refusé → liens neufs, puis fichier de base, puis repli Embedly (TV : fichier de base). Entrée cachée s'il n'y a qu'un fichier.
 - Menu ⚙️ façon YouTube (page principale + sous-pages) : minuteur de veille (survit au passage à l'épisode suivant,
   annulé par une vraie pause), écran noir en pause (`#videoArea.sv-blackout-video` cache l'image ; bloc `.sv-blackout`
   avec le repli Embedly), téléchargement (lien direct du mp4 : Streamable l'envoie en pièce jointe).
