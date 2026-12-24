@@ -807,24 +807,270 @@
               { "title": "FIN", "start": 21394 }
             ]
           },
-          { "id": "fvtr39", "title": "NS 304-307", "startEp": 304, "endEp": 307 },
-          { "id": "n0ik13", "title": "NS 308-315", "startEp": 308, "endEp": 315 },
-          { "id": "21zh0v", "title": "NS 316-329", "startEp": 316, "endEp": 329 },
-          { "id": "ys24d3", "title": "NS 330-337", "startEp": 330, "endEp": 337 },
-          { "id": "t9mym0", "title": "NS 338-345", "startEp": 338, "endEp": 345 },
-          { "id": "daizb0", "title": "NS 346-350", "startEp": 346, "endEp": 350 },
-          { "id": "ob0r0o", "title": "NS 350-359", "startEp": 350, "endEp": 359 },
-          { "id": "5n9mix", "title": "NS 360-369", "startEp": 360, "endEp": 369 },
-          { "id": "hou6nn", "title": "NS 370-379", "startEp": 370, "endEp": 379 },
-          { "id": "s1ajfc", "title": "NS 379-386", "startEp": 379, "endEp": 386 },
-          { "id": "b13gnv", "title": "NS 387-400", "startEp": 387, "endEp": 400 },
-          { "id": "9n4uob", "title": "NS 409-424", "startEp": 409, "endEp": 424 },
-          { "id": "1bhxls", "title": "NS 434-450", "startEp": 434, "endEp": 450 },
-          { "id": "k777xy", "title": "NS 451-458", "startEp": 451, "endEp": 458 },
-          { "id": "nn1lf3", "title": "NS 459-466", "startEp": 459, "endEp": 466 },
-          { "id": "4vsyba", "title": "NS 467-479", "startEp": 467, "endEp": 479 },
-          { "id": "urmz1e", "title": "NS 480-485", "startEp": 480, "endEp": 485 },
-          { "id": "u3lxlx", "title": "NS 494-500", "startEp": 494, "endEp": 500 },
+          { "id": "fvtr39", "title": "NS 304-307", "startEp": 304, "endEp": 307, "chapters": [
+              { "title": "Début", "start": 362 },
+              { "title": "Épisode 304 - Téléportation infernale", "start": 9268 },
+              { "title": "Épisode 305 - Vengeurs", "start": 10997 },
+              { "title": "Épisode 306 - Les Yeux du cœur", "start": 12202 },
+              { "title": "Épisode 307 - Disparition de Gekkô", "start": 13462 },
+              { "title": "FIN", "start": 14788 }
+            ]
+          },
+          { "id": "n0ik13", "title": "NS 308-315", "startEp": 308, "endEp": 315, "chapters": [
+              { "title": "Début", "start": 0 },
+              { "title": "Épisode 308 - Nuit de nouvelle lune", "start": 10029 },
+              { "title": "Épisode 309 - Mission de rang A - Duel devant l’empereur", "start": 11365 },
+              { "title": "Épisode 310 - La Chute du château", "start": 12682 },
+              { "title": "Épisode 311 - Prologue of Road to Ninja !", "start": 13872 },
+              { "title": "Épisode 312 - Le Sage et l’Œil du dragon", "start": 15223 },
+              { "title": "Épisode 313 - La Neige après la pluie et parfois l’orage", "start": 16396 },
+              { "title": "Épisode 314 - Triste pluie de beau temps", "start": 17581 },
+              { "title": "Épisode 315 - « Neige persistante »", "start": 18812 },
+              { "title": "FIN", "start": 19992 }
+            ]
+          },
+          { "id": "21zh0v", "title": "NS 316-329", "startEp": 316, "endEp": 329, "chapters": [
+              { "title": "Début", "start": 362 },
+              { "title": "Épisode 316 - L’Armée de ninjas réincarnés !!", "start": 1156 },
+              { "title": "Épisode 317 - Shino contre Torune !", "start": 2614 },
+              { "title": "Épisode 318 - Le Vide du cœur, l'autre hôte", "start": 3799 },
+              { "title": "Épisode 319 - L'Âme des marionnettes", "start": 4991 },
+              { "title": "Épisode 320 - Cours, Omoï", "start": 6252 },
+              { "title": "Épisode 321 - Arrivée des renforts", "start": 7589 },
+              { "title": "Épisode 322 - Madara Uchiwa", "start": 8948 },
+              { "title": "Épisode 323 - Le Rassemblement des cinq Kage !", "start": 10148 },
+              { "title": "Épisode 324 - Un masque incassable et des bulles", "start": 11366 },
+              { "title": "Épisode 325 - Hôtes contre hôtes !", "start": 12576 },
+              { "title": "Épisode 326 - Yonbi, le roi des singes !", "start": 13802 },
+              { "title": "Épisode 327 - Kyûbi", "start": 15004 },
+              { "title": "Épisode 328 - Kurama", "start": 16206 },
+              { "title": "Épisode 329 - Équipes de deux", "start": 17391 },
+              { "title": "FIN", "start": 18566 }
+            ]
+          },
+          { "id": "ys24d3", "title": "NS 330-337", "startEp": 330, "endEp": 337, "chapters": [
+              { "title": "Début", "start": 367 },
+              { "title": "Épisode 330 - Présage de la victoire", "start": 9429 },
+              { "title": "Épisode 331 - L’Œil rivé sur les ténèbres", "start": 10789 },
+              { "title": "Épisode 332 - Volonté de pierre", "start": 11986 },
+              { "title": "Épisode 333 - Le Risque de la Réincarnation des Âmes", "start": 13191 },
+              { "title": "Épisode 334 - Frères unis dans le combat", "start": 14393 },
+              { "title": "Épisode 335 - Chacun son Konoha", "start": 15723 },
+              { "title": "Épisode 336 - Kabuto Yakushi", "start": 16971 },
+              { "title": "Épisode 337 - L’Activation de l’Izanami", "start": 18165 },
+              { "title": "FIN", "start": 19216 }
+            ]
+          },
+          { "id": "t9mym0", "title": "NS 338-345", "startEp": 338, "endEp": 345, "chapters": [
+              { "title": "Début", "start": 358 },
+              { "title": "Épisode 338 - Izanagi et Izanami", "start": 11114 },
+              { "title": "Épisode 339 - Je t’aimerai toujours", "start": 12490 },
+              { "title": "Épisode 340 - Edotensei ! Rupture !", "start": 13696 },
+              { "title": "Épisode 341 - Orochimaru ressuscité !", "start": 14963 },
+              { "title": "Épisode 342 - Les Arcanes du ninjutsu spatio-temporel", "start": 16145 },
+              { "title": "Épisode 343 - Qui es-tu, à la fin ?", "start": 17333 },
+              { "title": "Épisode 344 - Obito et Madara", "start": 18522 },
+              { "title": "Épisode 345 - Je suis en enfer", "start": 19795 },
+              { "title": "FIN", "start": 20995 }
+            ]
+          },
+          { "id": "daizb0", "title": "NS 346-350", "startEp": 346, "endEp": 350, "chapters": [
+              { "title": "Début", "start": 370 },
+              { "title": "Épisode 346 - Monde onirique", "start": 1065 },
+              { "title": "Épisode 347 - Une ombre furtive", "start": 2396 },
+              { "title": "Épisode 348 - Renaissance - Akatsuki", "start": 3612 },
+              { "title": "Épisode 349 - Le Masque qui cache le cœur", "start": 4796 },
+              { "title": "Épisode 350 - La Mort de Minato", "start": 6015 }
+            ]
+          },
+          { "id": "ob0r0o", "title": "NS 350-359", "startEp": 350, "endEp": 359, "chapters": [
+              { "title": "Épisode 350 - La Mort de Minato (fin)", "start": 0 },
+              { "title": "Épisode 351 - Les Cellules de Hashirama", "start": 218 },
+              { "title": "Épisode 352 - Orochimaru, le déserteur", "start": 1422 },
+              { "title": "Épisode 353 - Le Cobaye d’Orochimaru", "start": 2665 },
+              { "title": "Épisode 354 - Les Différents Chemins", "start": 3849 },
+              { "title": "Épisode 355 - Le Sharingan convoité", "start": 5039 },
+              { "title": "Épisode 356 - Shinobi de Konoha", "start": 6219 },
+              { "title": "Épisode 357 - Les Uchiwa dans les services", "start": 7398 },
+              { "title": "Épisode 358 - Coup d'État", "start": 8881 },
+              { "title": "Épisode 359 - Nuit tragique", "start": 10062 },
+              { "title": "FIN", "start": 11275 }
+            ]
+          },
+          { "id": "5n9mix", "title": "NS 360-369", "startEp": 360, "endEp": 369, "chapters": [
+              { "title": "Début", "start": 361 },
+              { "title": "Épisode 360 - Ninja d’élite", "start": 10228 },
+              { "title": "Épisode 361 - L'Équipe 7", "start": 11450 },
+              { "title": "Épisode 362 - La Décision de Kakashi", "start": 12736 },
+              { "title": "Épisode 363 - L'Art de l'Alliance Shinobi !", "start": 13947 },
+              { "title": "Épisode 364 - Reliés", "start": 15218 },
+              { "title": "Épisode 365 - La Danse des shinobis", "start": 16397 },
+              { "title": "Épisode 366 - Le Temps des réponses", "start": 17604 },
+              { "title": "Épisode 367 - Hashirama et Madara", "start": 18785 },
+              { "title": "Épisode 368 - L'Époque des pays en guerre", "start": 19970 },
+              { "title": "Épisode 369 - Le Véritable Rêve", "start": 21148 },
+              { "title": "FIN", "start": 22340 }
+            ]
+          },
+          { "id": "hou6nn", "title": "NS 370-378", "startEp": 370, "endEp": 378, "chapters": [
+              { "title": "Début", "start": 356 },
+              { "title": "Épisode 370 - La Réponse de Sasuke", "start": 8989 },
+              { "title": "Épisode 371 - Trou béant", "start": 10382 },
+              { "title": "Épisode 372 - Panser les plaies", "start": 11565 },
+              { "title": "Épisode 373 - L'Équipe 7 réunie", "start": 12881 },
+              { "title": "Épisode 374 - Protection mutuelle", "start": 14029 },
+              { "title": "Épisode 375 - Kakashi vs Obito", "start": 15282 },
+              { "title": "Épisode 376 - Storming Kyûbi – Partie 1", "start": 16365 },
+              { "title": "Épisode 377 - Storming Kyûbi – Partie 2", "start": 17577 },
+              { "title": "Épisode 378 - Le Réceptacle de Jûbi", "start": 18857 },
+              { "title": "FIN", "start": 20149 }
+            ]
+          },
+          { "id": "s1ajfc", "title": "NS 379-386", "startEp": 379, "endEp": 386, "chapters": [
+              { "title": "Début", "start": 0 },
+              { "title": "Épisode 379 - La Brèche", "start": 6821 },
+              { "title": "Épisode 380 - Le jour où Naruto est né", "start": 8122 },
+              { "title": "Épisode 381 - L’Arbre divin", "start": 9438 },
+              { "title": "Épisode 382 - Le Rêve des shinobis", "start": 10620 },
+              { "title": "Épisode 383 - L’Espoir", "start": 11801 },
+              { "title": "Épisode 384 - Comblés", "start": 12982 },
+              { "title": "Épisode 385 - Obito Uchiwa", "start": 14136 },
+              { "title": "Épisode 386 - Je veille sur toi", "start": 15411 },
+              { "title": "FIN", "start": 16603 }
+            ]
+          },
+          { "id": "b13gnv", "title": "NS 387-401", "startEp": 387, "endEp": 401, "chapters": [
+              { "title": "Début", "start": 358 },
+              { "title": "Épisode 387 - Promesse tenue", "start": 950 },
+              { "title": "Épisode 388 - Mon premier ami", "start": 2247 },
+              { "title": "Épisode 389 - Les Deux Sœurs", "start": 3435 },
+              { "title": "Épisode 390 - La Décision de Hanabi", "start": 4615 },
+              { "title": "Épisode 391 - Madara se relève", "start": 5796 },
+              { "title": "Épisode 392 - Au fond du cœur", "start": 6983 },
+              { "title": "Épisode 393 - Le rideau tombe", "start": 8130 },
+              { "title": "Épisode 394 - Nouvel Examen de sélection", "start": 9401 },
+              { "title": "Épisode 395 - Que les épreuves commencent !", "start": 10640 },
+              { "title": "Épisode 396 - Trois Questions", "start": 11838 },
+              { "title": "Épisode 397 - L'Étoffe d'un leader", "start": 13054 },
+              { "title": "Épisode 398 - Veille de la 2e épreuve", "start": 14256 },
+              { "title": "Épisode 399 - Le Désert du mal", "start": 15445 },
+              { "title": "Épisode 400 - Manieur de taijutsu", "start": 16626 },
+              { "title": "Épisode 401 - Virtuoses", "start": 17895 },
+              { "title": "FIN", "start": 19072 }
+            ]
+          },
+          { "id": "9n4uob", "title": "NS 409-426", "startEp": 409, "endEp": 426, "chapters": [
+              { "title": "Début", "start": 373 },
+              { "title": "Épisode 409 - Derrière deux dos", "start": 9474 },
+              { "title": "Épisode 410 - Le Complot", "start": 10789 },
+              { "title": "Épisode 411 - La Traque de bijû", "start": 12052 },
+              { "title": "Épisode 412 - La Décision de Neji", "start": 13248 },
+              { "title": "Épisode 413 - Passage de flambeau", "start": 14439 },
+              { "title": "Épisode 414 - Quand vient la mort", "start": 15718 },
+              { "title": "Épisode 415 - Les Deux Kaléidoscopes hypnotiques", "start": 16942 },
+              { "title": "Épisode 416 - Les Débuts de l'unité Minato", "start": 18124 },
+              { "title": "Épisode 417 - Soutien", "start": 19312 },
+              { "title": "Épisode 418 - L'Ombrageuse Panthère de jade vs Madara", "start": 20460 },
+              { "title": "Épisode 419 - Le Printemps de mon père", "start": 21599 },
+              { "title": "Épisode 420 - L'Ouverture des verrous psychiques", "start": 22870 },
+              { "title": "Épisode 421 - Rikudô l'Ermite", "start": 24027 },
+              { "title": "Épisode 422 - Hérédité", "start": 25448 },
+              { "title": "Épisode 423 - Le Rival de Naruto", "start": 26709 },
+              { "title": "Épisode 424 - Debout", "start": 27868 },
+              { "title": "Épisode 425 - Rêve éternel", "start": 29005 },
+              { "title": "Épisode 426 - Les Arcanes Lunaires Infinis", "start": 30186 },
+              { "title": "FIN", "start": 31319 }
+            ]
+          },
+          { "id": "1bhxls", "title": "NS 434-450", "startEp": 434, "endEp": 450, "chapters": [
+              { "title": "Début", "start": 0 },
+              { "title": "Épisode 434 - La Team Jiraya", "start": 82 },
+              { "title": "Épisode 435 - Le Sens des priorités", "start": 1316 },
+              { "title": "Épisode 436 - L'Homme masqué", "start": 2450 },
+              { "title": "Épisode 437 - Le Pouvoir scellé", "start": 3581 },
+              { "title": "Épisode 438 - Compagnons ou mission", "start": 4714 },
+              { "title": "Épisode 439 - L’Enfant de la prophétie", "start": 5848 },
+              { "title": "Épisode 440 - L’Oiseau en cage", "start": 6986 },
+              { "title": "Épisode 441 - Le Retour", "start": 8130 },
+              { "title": "Épisode 442 - Voies séparées", "start": 9271 },
+              { "title": "Épisode 443 - Abîme", "start": 10403 },
+              { "title": "Épisode 444 - Désertion", "start": 11560 },
+              { "title": "Épisode 445 - La Poursuite", "start": 12697 },
+              { "title": "Épisode 446 - Le Choc", "start": 13840 },
+              { "title": "Épisode 447 - Seconde Lune", "start": 14975 },
+              { "title": "Épisode 448 - Compagnons", "start": 16106 },
+              { "title": "Épisode 449 - Épopée shinobi", "start": 17160 },
+              { "title": "Épisode 450 - Digne Rival", "start": 18309 },
+              { "title": "FIN", "start": 19452 }
+            ]
+          },
+          { "id": "k777xy", "title": "NS 451-458", "startEp": 451, "endEp": 458, "chapters": [
+              { "title": "Début", "start": 364 },
+              { "title": "Épisode 451 - Vie et Mort", "start": 11414 },
+              { "title": "Épisode 452 - Le Prodige", "start": 12690 },
+              { "title": "Épisode 453 - Vie et Souffrances", "start": 13824 },
+              { "title": "Épisode 454 - La Requête de Shisui", "start": 14955 },
+              { "title": "Épisode 455 - Pleine Lune", "start": 16091 },
+              { "title": "Épisode 456 - Dans les ténèbres d'Akatsuki", "start": 17269 },
+              { "title": "Épisode 457 - Compère", "start": 18411 },
+              { "title": "Épisode 458 - Vérité", "start": 19568 },
+              { "title": "FIN", "start": 20696 }
+            ]
+          },
+          { "id": "nn1lf3", "title": "NS 459-466", "startEp": 459, "endEp": 466, "chapters": [
+              { "title": "Début", "start": 369 },
+              { "title": "Épisode 459 - Au Commencement", "start": 10923 },
+              { "title": "Épisode 460 - Kaguya Ôtsutsuki", "start": 12177 },
+              { "title": "Épisode 461 - Hagoromo et Hamura", "start": 13342 },
+              { "title": "Épisode 462 - Passé falsifié", "start": 14481 },
+              { "title": "Épisode 463 - L'Imprévisible", "start": 15644 },
+              { "title": "Épisode 464 - Ninshû", "start": 16794 },
+              { "title": "Épisode 465 - Indra et Asura", "start": 17972 },
+              { "title": "Épisode 466 - La Quête", "start": 19126 },
+              { "title": "FIN", "start": 20264 }
+            ]
+          },
+          { "id": "4vsyba", "title": "NS 467-479", "startEp": 467, "endEp": 479, "chapters": [
+              { "title": "Début", "start": 369 },
+              { "title": "Épisode 467 - La Résolution d'Asura", "start": 1004 },
+              { "title": "Épisode 468 - Successeur", "start": 2324 },
+              { "title": "Épisode 469 - Mission spéciale", "start": 3467 },
+              { "title": "Épisode 470 - Sentiments liés", "start": 4640 },
+              { "title": "Épisode 471 - Les prendre en main", "start": 5781 },
+              { "title": "Épisode 472 - Quoi qu'il advienne !", "start": 6936 },
+              { "title": "Épisode 473 - Les Sharingans, encore une fois", "start": 8096 },
+              { "title": "Épisode 474 - Félicitations", "start": 9257 },
+              { "title": "Épisode 475 - La Vallée de la Fin", "start": 10429 },
+              { "title": "Épisode 476 - Le Dernier Combat", "start": 11773 },
+              { "title": "Épisode 477 - Naruto et Sasuke", "start": 12913 },
+              { "title": "Épisode 478 - Réconciliation", "start": 14046 },
+              { "title": "Épisode 479 - Naruto Uzumaki", "start": 15299 },
+              { "title": "FIN", "start": 16602 }
+            ]
+          },
+          { "id": "urmz1e", "title": "NS 480-485", "startEp": 480, "endEp": 485, "chapters": [
+              { "title": "Début", "start": 382 },
+              { "title": "Épisode 480 - Naruto et Hinata", "start": 7718 },
+              { "title": "Épisode 481 - Sasuke et Sakura", "start": 8981 },
+              { "title": "Épisode 482 - Gaara et Shikamaru", "start": 10135 },
+              { "title": "Épisode 483 - Jiraya et Kakashi", "start": 11281 },
+              { "title": "Épisode 484 - Les Bombes humaines", "start": 12446 },
+              { "title": "Épisode 485 - Colosseum", "start": 13727 },
+              { "title": "FIN", "start": 14901 }
+            ]
+          },
+          { "id": "u3lxlx", "title": "NS 494-500", "startEp": 494, "endEp": 500, "chapters": [
+              { "title": "Début", "start": 366 },
+              { "title": "Épisode 494 - Naruto se marie", "start": 947 },
+              { "title": "Épisode 495 - La Furieuse Quête du cadeau de mariage", "start": 2320 },
+              { "title": "Épisode 496 - Vapeurs enivrantes", "start": 3641 },
+              { "title": "Épisode 497 - Le Cadeau du Kazekage", "start": 4978 },
+              { "title": "Épisode 498 - La Dernière Mission", "start": 6289 },
+              { "title": "Épisode 499 - Casse-tête", "start": 7595 },
+              { "title": "Épisode 500 - Tous nos vœux de bonheur", "start": 8884 },
+              { "title": "FIN", "start": 10299 }
+            ]
+          },
           { "id": "9lbcrb", "title": "NARUTO THE LAST" }
         ]
       },
