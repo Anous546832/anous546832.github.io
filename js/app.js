@@ -33,7 +33,15 @@ function closeAppMenu() {
   document.getElementById('appMenu')?.classList.remove('active');
   document.getElementById('menuBtn')?.setAttribute('aria-expanded', 'false');
 }
-function menuAction(fn) { closeAppMenu(); fn(); }
+function menuAction(fn) {
+  closeAppMenu();
+  // Les fenêtres du menu sont hors de .container, donc invisibles en plein écran : on en sort d'abord
+  if (fn !== forceSyncNow && (document.fullscreenElement || document.webkitFullscreenElement)) {
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    try { const r = ex.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  }
+  fn();
+}
 
 // ─── Réglages (séparés du mode développeur) ─────────────────────────────────
 function openSettings() {

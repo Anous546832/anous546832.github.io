@@ -1396,7 +1396,7 @@ header {
 /* Changement de qualité : dernière image gardée le temps que le nouveau fichier arrive */
 .cp-freeze { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; pointer-events:none; }
 /* Lecteur StreamVault : pastille « son coupé », réglages ⚙️, minuteur */
-.cp-soundpill { position:absolute; top:14px; left:50%; transform:translateX(-50%); z-index:3; display:none; background:rgba(0,0,0,0.8); color:#fff; border:1px solid rgba(255,255,255,0.25); border-radius:20px; padding:9px 16px; font-family:var(--font-body); font-size:13px; white-space:nowrap; cursor:pointer; }
+.cp-soundpill { position:absolute; top:22px; left:50%; transform:translateX(-50%); z-index:3; display:none; background:rgba(0,0,0,0.8); color:#fff; border:1px solid rgba(255,255,255,0.25); border-radius:20px; padding:9px 16px; font-family:var(--font-body); font-size:13px; white-space:nowrap; cursor:pointer; }
 .cp.is-muted .cp-soundpill { display:block; }
 .cp-sleep { margin-left:10px; font-size:11px; font-variant-numeric:tabular-nums; color:var(--text-mid); white-space:nowrap; }
 .cp-sleep:empty { display:none; }
@@ -1677,28 +1677,50 @@ body:not(.is-admin) .adm-only { display:none !important; }
 .cp-side span { display:flex; align-items:center; justify-content:center; width:14px; height:56px; border-radius:0 6px 6px 0; background:rgba(255,255,255,0.22); color:rgba(255,255,255,0.85); font-size:12px; transition:width var(--transition), background var(--transition); }
 .cp-side:hover span { width:18px; background:var(--red); color:#fff; }
 .cp-next { display:none; }
-.container.sv-fs .cp-next:not([hidden]) { display:flex; }
+body.sv-cp .cp-next:not([hidden]) { display:flex; }
 .cp-upd { display:none; }
 .container.sv-fs .cp-upd:not([hidden]) { display:flex; align-items:center; gap:5px; flex:none; height:30px; margin:0 6px; padding:0 12px; border:none; border-radius:15px; background:var(--red); color:#fff; font:600 12px var(--font-body); white-space:nowrap; cursor:pointer; }
 .container.sv-fs .cp-upd:disabled { opacity:0.7; cursor:default; }
 @media (max-width: 600px) { .container.sv-fs .cp-upd .cp-upd-t { display:none; } .container.sv-fs .cp-upd:not([hidden]) { padding:0 9px; } }
 
-/* Plein écran : chapitre dans la barre, version tout en haut (visible avec les commandes) */
-.cp-vertop { display:none; }
-.container.sv-fs .cp-ver { display:none; }
-.container.sv-fs .cp-vertop { display:block; position:absolute; top:3px; left:50%; transform:translateX(-50%); z-index:2; font-size:10px; letter-spacing:0.5px; white-space:nowrap; color:#fff; text-shadow:0 0 3px #000, 0 1px 2px #000; opacity:0; pointer-events:none; transition:opacity var(--transition); }
-.container.sv-fs .cp.show .cp-vertop, .container.sv-fs .cp.is-paused .cp-vertop { opacity:0.7; }
-.container.sv-fs .cp-chapter:not([hidden]) { display:inline-flex; }
-.container.sv-fs .chapter-dropdown { position:fixed; top:auto; bottom:84px; left:50%; right:auto; transform:translateX(-50%); width:min(420px, 90vw); min-width:0; max-width:none; max-height:60vh; margin:0; }
-.container.sv-fs .chapter-dropdown.active { animation:none; }
-/* grand écran : bien au milieu, sans bouger quand le volume se déplie */
-@media (min-width: 1400px) { .container.sv-fs .cp-chapter { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:400px; } }
-/* téléphone à la verticale : la rangée est pleine, le chapitre passe au-dessus de la barre de progression */
-@media (max-width: 700px) and (orientation: portrait) {
-  .container.sv-fs .cp-bottom { padding-top:44px; }
-  .container.sv-fs .cp-spacer { position:absolute; top:8px; left:8px; right:8px; }
-  .container.sv-fs .cp-time { margin-right:auto; }
-  .container.sv-fs .chapter-dropdown { bottom:116px; }
+/* Lecteur StreamVault (body.sv-cp) : mêmes emplacements en mode normal et en plein écran.
+   Chapitre et « suivant » dans la barre, version tout en haut, menu ☰ en haut à droite. */
+.cp { container:cp / inline-size; }
+body.sv-cp #headerNextBtn, body.sv-cp #headerNextBtn[style], body.sv-cp #chapterDisplay, body.sv-cp #svVersion, body.sv-cp .cp-ver { display:none !important; }
+body.sv-cp .menu-wrap { order:2; }
+.cp-vertop { position:absolute; top:3px; left:50%; transform:translateX(-50%); z-index:2; font-size:10px; letter-spacing:0.5px; white-space:nowrap; color:#fff; text-shadow:0 0 3px #000, 0 1px 2px #000; opacity:0; pointer-events:none; transition:opacity var(--transition); }
+.cp.show .cp-vertop, .cp.is-paused .cp-vertop { opacity:0.7; }
+body.sv-cp .cp-chapter:not([hidden]) { display:inline-flex; }
+.container > .chapter-dropdown { position:absolute; top:auto; right:auto; bottom:var(--dd-b, 84px); left:var(--dd-x, 50%); transform:translateX(-50%); width:min(420px, calc(100% - 20px)); min-width:0; max-width:none; max-height:min(60vh, calc(100% - var(--dd-b, 84px) - 10px)); margin:0; }
+.container > .chapter-dropdown.active { animation:none; }
+/* grand lecteur : bien au milieu, sans bouger quand le volume se déplie */
+@container cp (min-width: 1300px) { .cp-chapter { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:400px; } }
+/* lecteur étroit : la rangée est pleine, le chapitre passe au-dessus de la barre de progression */
+@container cp (max-width: 640px) {
+  .cp-bottom { padding-top:44px; }
+  .cp-spacer { position:absolute; top:8px; left:8px; right:8px; }
+  .cp-time { margin-right:auto; }
+}
+@container cp (max-width: 480px) { .cp-skip { display:none; } }
+@container cp (max-width: 420px) { .cp-btn:not(.cp-speed) { width:35px; } .cp-speed { padding:0 6px; } }
+/* Menu ☰ en plein écran : même place que dans le header, visible avec les commandes */
+.container.sv-fs > .menu-wrap { position:absolute; top:0; right:20px; z-index:20; height:var(--header-h); display:flex; align-items:center; opacity:0; pointer-events:none; transition:opacity 0.3s ease; }
+.container.sv-fs:has(.cp.show, .cp.is-paused, .app-menu.active) > .menu-wrap { opacity:1; pointer-events:auto; }
+.container.sv-fs > .menu-wrap .btn-ghost { background:rgba(10,10,12,0.72); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.container.sv-fs > .menu-wrap .app-menu { left:auto; right:0; width:270px; top:calc(50% + 26px); max-height:calc(100vh - var(--header-h) - 10px); overflow-y:auto; }
+/* Mode overlay : rien d'autre que ☰ en haut (pas de voile), poignée de la liste à la même hauteur qu'en plein écran */
+body.sv-cp.beta-overlay-mode header { background:none; }
+body.sv-cp.beta-overlay-mode .ov-edge span { width:14px; margin-top:110px; }
+body.sv-cp.beta-overlay-mode .ov-edge:hover span { width:18px; }
+@media (max-width: 768px) {
+  body.sv-cp { --header-h:46px; }
+  body.sv-cp header { flex-wrap:nowrap; }
+  body.sv-cp #menuBtn { width:32px; min-width:32px; height:32px; }
+  body.sv-cp .header-center { display:none; }
+  body.sv-cp .header-actions { width:100%; margin:0; padding:0; justify-content:flex-end; }
+  body.sv-cp.beta-overlay-mode .ov-edge span { margin-top:90px; }
+  .container.sv-fs > .menu-wrap { right:8px; }
+  .container.sv-fs > .menu-wrap .btn { display:flex; align-items:center; justify-content:center; border-radius:6px; }
 }
 
 /* ═══ Vue d'un profil (view.js) : bandeau en bas de l'écran ═══ */

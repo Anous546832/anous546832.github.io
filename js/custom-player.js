@@ -8,10 +8,10 @@
 //  • Épisode suivant automatique (5 s), minuteur de veille (⚙️), pastille « son coupé ».
 // Réglages par appareil : localStorage sv_player_v1 ({ sleepMin }).
 
-// Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
+// Version affichée tout en haut du lecteur, avec les commandes : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.24-13';
+const SV_VERSION = '2026.12.24-14';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -66,9 +66,11 @@ function _cpDestroy() {
   const pv = _cp.root.querySelector('.cp-prev video'); // libère le flux de l'aperçu
   if (pv && pv.getAttribute('src')) { pv.removeAttribute('src'); try { pv.load(); } catch (e) {} }
   _cp.root.remove();
+  document.body.classList.remove('sv-cp');
   if (_cp.video.isConnected) _cp.video.controls = true;
   if (_cp.video.parentElement) _cp.video.parentElement.classList.remove('sv-blackout-video'); // jamais d'image cachée sans commandes
   _cp = null;
+  _svDock();
 }
 // Appelé après chaque loadVideo : si l'iframe Embedly a remplacé le lecteur, on nettoie
 function _cpCleanupIfDetached() { if (_cp && !_cp.root.isConnected) _cpDestroy(); }
@@ -144,6 +146,8 @@ function _cpBuild(video, area) {
   const $ = s => root.querySelector(s);
   const st = { root, ac, video, hideTimer: null, dragging: false, dragT: 0, overBar: false, lastTap: 0, menuOpen: false };
   _cp = st;
+  document.body.classList.add('sv-cp'); // chapitre et « suivant » dans la barre, plus dans le header (style.css)
+  _svDock();
   st.refresh = () => { syncState(); render(); if (st.menuOpen) renderMenu(); };
   _gcLoadSdk();
 
@@ -153,7 +157,8 @@ function _cpBuild(video, area) {
   // ── Affichage des commandes ──
   function hide() {
     if (video.paused || st.dragging || st.overBar || st.menuOpen || _svInPip(video)) return; // en PiP : jamais caché
-    if (typeof chapterDropdownOpen !== 'undefined' && chapterDropdownOpen) { // liste des chapitres ouverte : on réessaie plus tard
+    if ((typeof chapterDropdownOpen !== 'undefined' && chapterDropdownOpen) // liste des chapitres ou menu ☰ ouvert : on réessaie plus tard
+      || document.querySelector(_svHover ? '#appMenu.active, .menu-wrap:hover' : '#appMenu.active')) {
       clearTimeout(st.hideTimer); st.hideTimer = setTimeout(hide, 2500); return;
     }
     root.classList.remove('show'); root.classList.add('hide-cursor');
@@ -256,7 +261,7 @@ function _cpBuild(video, area) {
   }
   // Position affichée : celle de la TV pendant un envoi Chromecast
   function curT() { return _gcActive() ? _gc.rp.currentTime : _svHold ? _svHold.t : video.currentTime; }
-  // Téléphone à l'horizontale : copie de la pastille du chapitre du header, au milieu de la barre
+  // Copie de la pastille du chapitre du header (cachée avec ce lecteur), au milieu de la barre
   const chBtn = $('.cp-chapter'), chSrc = document.getElementById('chapterTitleDisplay'), chBox = document.getElementById('chapterDisplay');
   function renderChapter() {
     if (!chSrc || !chBox) { chBtn.hidden = true; return; }
@@ -295,7 +300,7 @@ function _cpBuild(video, area) {
     const up = $('.cp-upd');
     up.hidden = !_svUpdVer;
     if (_svUpdVer) up.title = 'Nouvelle version v' + _svUpdVer + ' : recharger le site';
-    // Bouton « suivant » (affiché en plein écran, où le bouton du haut n'est plus visible)
+    // Bouton « suivant » (même place en mode normal et en plein écran)
     const nx = typeof getNextChapterOrVideo === 'function' ? getNextChapterOrVideo() : null, nb = $('.cp-next');
     nb.hidden = !nx;
     if (nx) {
@@ -446,7 +451,7 @@ function _cpBuild(video, area) {
 
   // ── Boutons ──
   $('.cp-big').addEventListener('click', () => { toggle(); show(); }, sig);
-  chBtn.addEventListener('click', e => { if (typeof toggleChapterDropdown === 'function') toggleChapterDropdown(e); show(); }, sig);
+  chBtn.addEventListener('click', e => { if (typeof toggleChapterDropdown === 'function') toggleChapterDropdown(e); _svDdPlace(chBtn); show(); }, sig);
   $('.cp-play').addEventListener('click', () => { toggle(); show(); }, sig);
   $('.cp-back').addEventListener('click', () => skip(-10), sig);
   $('.cp-fwd').addEventListener('click', () => skip(10), sig);
@@ -934,19 +939,37 @@ function _svFsSide(open) {
   const c = _svFsBox();
   if (c) c.classList.toggle('fs-side-open', !!open && c.classList.contains('sv-fs'));
 }
-// Liste des chapitres (#chapterDropdown, dans le header) : en plein écran, seul .container est affiché.
-// On la déplace dedans le temps du plein écran (bouton chapitre de la barre), puis on la remet à sa place.
-let _svDdHome = null;
-function _svFsDropdown(c, on) {
-  const dd = document.getElementById('chapterDropdown'); if (!dd) return;
-  if (on && dd.parentElement !== c) { _svDdHome = { parent: dd.parentElement, next: dd.nextSibling }; c.appendChild(dd); }
-  else if (!on && _svDdHome && dd.parentElement === c) { _svDdHome.parent.insertBefore(dd, _svDdHome.next); _svDdHome = null; }
+// Éléments du header déplacés dans .container (seul affiché en plein écran), puis remis à leur place :
+// la liste des chapitres dès que le lecteur StreamVault est là, le menu ☰ le temps du plein écran.
+const _svHover = matchMedia('(hover: hover)').matches;
+const _svHomes = new Map();
+function _svDockEl(el, c, on) {
+  if (!el || !c) return;
+  if (on && el.parentElement !== c) { _svHomes.set(el, { parent: el.parentElement, next: el.nextSibling }); c.appendChild(el); }
+  else if (!on && _svHomes.has(el)) { const h = _svHomes.get(el); _svHomes.delete(el); h.parent.insertBefore(el, h.next); }
 }
+function _svDock() {
+  const c = _svFsBox(); if (!c) return;
+  const fs = c.classList.contains('sv-fs');
+  _svDockEl(document.getElementById('chapterDropdown'), c, fs || !!_cp);
+  _svDockEl(document.querySelector('.menu-wrap'), c, fs);
+}
+// Place la liste des chapitres juste au-dessus de la barre, centrée sur le bouton (sans sortir de l'écran)
+function _svDdPlace(btn) {
+  const c = _svFsBox(), dd = document.getElementById('chapterDropdown'); if (!c || !dd || dd.parentElement !== c) return;
+  const b = c.getBoundingClientRect(), r = btn.getBoundingClientRect();
+  const bar = btn.closest('.cp').querySelector('.cp-bar').getBoundingClientRect();
+  const half = Math.min(420, b.width - 20) / 2 + 10;
+  dd.style.setProperty('--dd-x', Math.min(Math.max(r.left + r.width / 2 - b.left, half), b.width - half) + 'px');
+  dd.style.setProperty('--dd-b', Math.round(b.bottom - Math.min(bar.top, r.top) + 8) + 'px');
+}
+window.addEventListener('resize', () => { if (_cp && typeof chapterDropdownOpen !== 'undefined' && chapterDropdownOpen) closeChapterDropdown(); });
 function _svFsUpdate() {
   const c = _svFsBox(); if (!c) return;
   const on = (document.fullscreenElement || document.webkitFullscreenElement) === c;
   c.classList.toggle('sv-fs', on);
-  _svFsDropdown(c, on);
+  if (typeof closeAppMenu === 'function') closeAppMenu();
+  _svDock();
   if (!on) { c.classList.remove('fs-side-open'); return; }
   if (!c.querySelector('.fs-scrim')) {
     // Zone à droite de la liste ouverte : un toucher la referme sans rien déclencher dessous (pause, plein écran…)

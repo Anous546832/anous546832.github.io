@@ -13,7 +13,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 - Il édite via GitHub web / PC : pousser directement sur `main` est accepté, **un commit par changement**, message clair en français.
 - Ne jamais écraser `data/data.json` sans demande : c'est son contenu (exporté depuis le mode développeur).
 - **À chaque push qui touche le site** : changer `SV_VERSION` en haut de `js/custom-player.js` **et la même valeur dans `version.txt`** (format `AAAA.MM.JJ-n`,
-  n = numéro du push du jour). Elle s'affiche au milieu de la barre du lecteur : c'est ainsi qu'il vérifie qu'il a la mise à jour.
+  n = numéro du push du jour). Elle s'affiche tout en haut du lecteur, avec les commandes : c'est ainsi qu'il vérifie qu'il a la mise à jour.
 - `js/utils.js` est en fins de ligne CRLF : ne pas le réécrire en entier, éviter les diffs de fins de ligne.
 
 ## Structure
@@ -59,7 +59,8 @@ tout push sur `main` met le site en ligne en ~1 min.
   à chaque vidéo ; écouteurs liés à un AbortController (`_cpDestroy()` nettoie tout). Plein écran sur `.container`
   (garde l'encart « épisode suivant » visible). En plein écran (classe `.container.sv-fs`, `_svFsUpdate()`), le header est
   invisible : la liste passe par-dessus (poignée `.cp-side`, visible avec les commandes ; `.fs-side-open`, zone `.fs-scrim`
-  qui referme sans rien déclencher), bouton `.cp-next` (>|) dans la barre, `#chapterDropdown` déplacée dans `.container` le temps du plein écran (`_svFsDropdown`), ouverte par le bouton `.cp-chapter` au milieu de la barre ; la version passe tout en haut (`.cp-vertop`, visible avec les commandes ; opacité 0,7 : plus transparente, il ne la distinguait pas). Les entrées du menu ☰ dans ⚙️ ont été essayées puis retirées (pas pertinentes). Clavier (partout sauf champs de texte, `_svIsTyping` ; un bouton cliqué perd le focus, Entrée/Échap dans un champ rendent la main) : espace/K, ←/→ (J/L) ±10 s, ↑/↓ volume ±5 % (bulle `.cp-gest`, aussi à la molette sur `.cp-vol`), F, M. Téléphone : toucher = afficher, double-toucher gauche/droite = ±10 s.
+  qui referme sans rien déclencher), menu ☰ (`.menu-wrap`) déplacé dans `.container` le temps du plein écran (`_svDock`), à la même place, visible avec les commandes ; ses entrées font sortir du plein écran (`menuAction`), sauf la synchro.
+  **Mêmes emplacements en mode normal et en plein écran** (demande du propriétaire, 24/12/2026 ; classe `body.sv-cp` = lecteur StreamVault présent) : `.cp-next` (>|) et le chapitre (`.cp-chapter`, liste `#chapterDropdown` placée au-dessus par `_svDdPlace`) dans la barre, version tout en haut (`.cp-vertop`, opacité 0,7 : plus transparente, il ne la distinguait pas). `#chapterDisplay` et `#headerNextBtn` du header sont cachés mais restent la source du texte, et reviennent avec le repli Embedly. Lecteur étroit : règles `@container cp`, pas la largeur de l'écran. Les entrées du menu ☰ dans ⚙️ ont été essayées puis retirées (pas pertinentes). Clavier (partout sauf champs de texte, `_svIsTyping` ; un bouton cliqué perd le focus, Entrée/Échap dans un champ rendent la main) : espace/K, ←/→ (J/L) ±10 s, ↑/↓ volume ±5 % (bulle `.cp-gest`, aussi à la molette sur `.cp-vol`), F, M. Téléphone : toucher = afficher, double-toucher gauche/droite = ±10 s.
   Gestes tactiles (appui 0,25 s puis glisser, `.cp-gest` affiche la valeur) : ↕ sur la moitié droite = volume
   (iPhone : volume en lecture seule, message), ↔ = avancer / reculer par pas de 5 s avec accélération (bord = ±30 min), aperçu sur la
   barre via `st.dragging`/`tipAt`, appliqué au relâchement ; bouger avant 0,25 s = rien (geste normal).
