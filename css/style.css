@@ -1683,11 +1683,11 @@ body:not(.is-admin) .adm-only { display:none !important; }
 .container.sv-fs .cp-upd:disabled { opacity:0.7; cursor:default; }
 @media (max-width: 600px) { .container.sv-fs .cp-upd .cp-upd-t { display:none; } .container.sv-fs .cp-upd:not([hidden]) { padding:0 9px; } }
 
-/* Plein écran : chapitre dans la barre, version tout en haut (très discrète, visible avec les commandes) */
+/* Plein écran : chapitre dans la barre, version tout en haut (visible avec les commandes) */
 .cp-vertop { display:none; }
 .container.sv-fs .cp-ver { display:none; }
-.container.sv-fs .cp-vertop { display:block; position:absolute; top:3px; left:50%; transform:translateX(-50%); z-index:2; font-size:10px; letter-spacing:0.5px; white-space:nowrap; color:#fff; opacity:0; pointer-events:none; transition:opacity var(--transition); }
-.container.sv-fs .cp.show .cp-vertop, .container.sv-fs .cp.is-paused .cp-vertop { opacity:0.18; }
+.container.sv-fs .cp-vertop { display:block; position:absolute; top:3px; left:50%; transform:translateX(-50%); z-index:2; font-size:10px; letter-spacing:0.5px; white-space:nowrap; color:#fff; text-shadow:0 0 3px #000, 0 1px 2px #000; opacity:0; pointer-events:none; transition:opacity var(--transition); }
+.container.sv-fs .cp.show .cp-vertop, .container.sv-fs .cp.is-paused .cp-vertop { opacity:0.7; }
 .container.sv-fs .cp-chapter:not([hidden]) { display:inline-flex; }
 .container.sv-fs .chapter-dropdown { position:fixed; top:auto; bottom:84px; left:50%; right:auto; transform:translateX(-50%); width:min(420px, 90vw); min-width:0; max-width:none; max-height:60vh; margin:0; }
 .container.sv-fs .chapter-dropdown.active { animation:none; }
