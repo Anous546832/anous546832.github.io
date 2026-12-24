@@ -11,7 +11,7 @@
 // elle ne bouge plus = pause (ou site fermé, on ne peut pas savoir).
 
 const VIEW_KEY = 'sv_view_v1';
-const VIEW_READ = /\/rpc\/(stats_get|stats_known)$/;
+const VIEW_READ = /\/rpc\/(stats_get|stats_known|stats_hidden)$/;
 const VIEW_POLL_MS = 3000;   // relit seulement l'heure de la dernière modification (quelques octets)
 const VIEW_FRESH_MS = 8000;  // modification plus récente à l'ouverture = lecture sans doute en cours
 const VIEW_STOP_MS = 10000;  // sa position ne bouge plus depuis ce temps = plus en lecture

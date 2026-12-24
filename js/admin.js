@@ -4,7 +4,8 @@
 // Le code secret n'est écrit nulle part ici : il est vérifié par Supabase (fonction admin_login), qui donne en
 // échange un jeton propre à cet appareil. Les fonctions admin_* de la base refusent tout sans ce jeton.
 //  - Ce qui est vraiment protégé : journal, liste des profils, copie (vérifié par la base).
-//  - Pas de suppression ici : le propriétaire la demande à Claude, qui la fait en SQL.
+//  - Pas de suppression ici : le propriétaire la demande à Claude, qui la fait en SQL. On peut seulement masquer (et remettre) :
+//    lectures et sauts dans clean.js, lignes du journal ici (_adm.pick).
 //  - Rien ne doit trahir ce menu tant que l'appareil n'est pas connecté : entrée du menu ☰ cachée, raccourci inactif,
 //    entrée par un geste discret (_admTaps), fenêtre du code sans le mot « admin ».
 //  - Ce qui est seulement caché aux autres (classe .adm-only) : mode développeur, choix du profil dans les statistiques.
@@ -13,7 +14,8 @@
 const ADM_KEY = 'sv_admin_v1';               // jeton de cet appareil (jamais le code)
 const ADM_FREE = 500 * 1024 * 1024;          // base de données gratuite de Supabase
 const ADM_STEP = 150;                        // évènements affichés à la fois
-const _adm = { tab: 'profils', o: null, cat: null, msg: '', busy: false, pid: null, day: 0, grp: 'lecture', ev: null, max: ADM_STEP, req: 0 };
+const _adm = { tab: 'profils', o: null, cat: null, msg: '', busy: false, pid: null, day: 0, grp: 'lecture', ev: null, max: ADM_STEP, req: 0,
+  pick: '', sel: new Set() }; // pick : '' = lecture du journal, 'hide' = choisir des lignes à masquer, 'show' = voir les lignes masquées
 
 function _admTok() { try { return localStorage.getItem(ADM_KEY) || ''; } catch (e) { return ''; } }
 const admOn = () => !!_admTok();
@@ -45,8 +47,11 @@ function openAdmin() {
     document.body.appendChild(o);
     o.addEventListener('click', _admClick);
     o.addEventListener('submit', e => { e.preventDefault(); _admLogin(document.getElementById('admCode').value); });
-    o.addEventListener('keydown', e => { if (e.target.id === 'admCode' && e.key === 'Enter') e.stopPropagation(); }); // sinon le lecteur reprend le clavier avant l'envoi
-    o.addEventListener('change', e => { if (e.target.id === 'admWho') _admJournal(_adm.o.profiles[e.target.value].id); });
+    o.addEventListener('keydown', e => { if ((e.target.id === 'admCode' && e.key === 'Enter') || (e.target.type === 'checkbox' && e.key === ' ')) e.stopPropagation(); }); // sinon le lecteur reprend le clavier avant l'envoi
+    o.addEventListener('change', e => {
+      const k = e.target.dataset.admk;
+      if (k) { if (e.target.checked) _adm.sel.add(k); else _adm.sel.delete(k); _admBar(); }
+      if (e.target.id === 'admWho') _admJournal(_adm.o.profiles[e.target.value].id); });
   }
   o.classList.add('active');
   Object.assign(_adm, { msg: '', cat: null });
@@ -109,6 +114,7 @@ function _admRender() {
       : _adm.tab === 'journal' ? _admJournalHtml() : _adm.tab === 'place' ? _admPlaceHtml() : _admProfilesHtml()}</div>
     <p class="st-note st-foot">${_adm.o ? _stN(_adm.o.sessions, 'appareil connecté', 'appareils connectés') + ' à ce menu. ' : ''}Changer le code se fait dans Supabase et déconnecte tous les appareils.
       <button type="button" class="adm-link" data-adm="logout">Déconnecter cet appareil</button></p>`;
+  _admBar();
 }
 
 /* ═══ Profils ════════════════════════════════════════════════════════════════ */
@@ -131,7 +137,7 @@ function _admProfilesHtml() {
     return `<section class="adm-card"><div class="adm-head"><b>${_escHtml(who || _stShort(p.id))}</b>${who ? `<span>${_escHtml(_stShort(p.id))}</span>` : ''}</div>
       <p class="adm-facts">Dernière activité : ${_escHtml(_stAgo(p.t) || 'inconnue')}<br>${_stN(p.vus, 'vidéo vue', 'vidéos vues')} · ${_stDur(p.w)} de visionnage mesuré · ${_admNb(p.ev)} ${p.ev > 1 ? 'évènements' : 'évènement'} au journal</p>
       <ul class="adm-dev">${devs || "<li><small>Aucun appareil n'a encore ouvert le site avec le journal : il faut le recharger dessus.</small></li>"}</ul>
-      <div class="adm-acts">${btn('stats', '📊 Statistiques')}${btn('journal', '📖 Journal')}${btn('copy', '💾 Copie')}${p.id === syncId ? '' : btn('view', '👁️ Voir son site')}</div></section>`;
+      <div class="adm-acts">${btn('stats', '📊 Statistiques')}${btn('journal', '📖 Journal')}${btn('clean', '🧹 Nettoyer')}${btn('copy', '💾 Copie')}${p.id === syncId ? '' : btn('view', '👁️ Voir son site')}</div></section>`;
   }).join('') || '<div class="st-empty">Aucun profil.</div>';
 }
 // Copie sur l'appareil : tout ce que la base contient (« complet »), et de quoi rouvrir le profil avec 📥 dans les statistiques
@@ -220,7 +226,7 @@ const _admNext = t => { const d = new Date(t); return +new Date(d.getFullYear(),
 // Ouvre le journal d'un profil, sur son dernier jour actif
 function _admJournal(id) {
   const list = _adm.o.profiles, p = list.find(x => x.id === id) || list.find(x => x.ev) || list[0];
-  _adm.tab = 'journal'; _adm.ev = null; _adm.max = ADM_STEP; _adm.msg = '';
+  _adm.tab = 'journal'; _adm.ev = null; _adm.max = ADM_STEP; _adm.msg = ''; _adm.pick = '';
   if (!p) return _admRender();
   _adm.pid = p.id; _adm.day = _admDay(p.evt || Date.now());
   _admRender();
@@ -228,12 +234,34 @@ function _admJournal(id) {
 }
 async function _admDayLoad(day = _adm.day) {
   const req = ++_adm.req;
-  _adm.day = day; _adm.max = ADM_STEP; _adm.ev = null; _admRender();
+  _adm.day = day; _adm.max = ADM_STEP; _adm.ev = null; _adm.sel.clear(); _admRender();
   try {
     const ev = await _admCall('admin_events', { p_profile: _adm.pid, p_from: day, p_to: _admNext(day) });
     if (req !== _adm.req) return;
     _adm.ev = ev; _adm.msg = '';
   } catch (e) { console.warn('[admin] journal', e); if (req !== _adm.req || !admOn()) return; _adm.msg = 'Impossible de charger ce jour. Vérifie ta connexion.'; }
+  _admRender();
+}
+
+// Lignes du jour pour le filtre choisi : les masquées (r[8]) sont à part
+const _admRows = () => _adm.ev.rows.filter(r => (_adm.grp === 'tout' || (ADM_EV.get(r[1]) || [''])[0] === _adm.grp) && !!r[8] === (_adm.pick === 'show'));
+const _admKey = r => r[6] + '|' + r[7];
+function _admBar() {
+  const bar = document.querySelector('#adminOverlay .cl-bar'), n = _adm.sel.size; if (!bar) return;
+  bar.classList.toggle('on', n > 0);
+  bar.innerHTML = n ? `<button type="button" class="btn btn-ghost" data-adm="none">Tout décocher</button><button type="button" class="btn btn-primary" data-adm="mask"${_adm.busy ? ' disabled' : ''}>${_adm.pick === 'show' ? 'Remettre' : 'Masquer'} (${_admNb(n)})</button>` : '';
+}
+async function _admMask() {
+  if (_adm.busy || !_adm.sel.size) return;
+  const ev = _adm.ev, pid = _adm.pid, off = _adm.pick === 'show' ? 0 : 1, rows = ev.rows.filter(r => _adm.sel.has(_admKey(r))), p_events = rows.map(r => ({ n: r[6], i: r[7] }));
+  _adm.busy = true; _admBar();
+  try {
+    await (off ? _admCall('admin_hide', { p_profile: pid, p_views: [], p_skips: [], p_events }) : _admCall('admin_show', { p_profile: pid, p_items: [], p_events }));
+    rows.forEach(r => { r[8] = off; });
+    if (ev === _adm.ev) { _adm.sel.clear(); _adm.msg = `${_stN(rows.length, 'ligne')} ${off ? 'masquée' : 'remise'}${rows.length > 1 ? 's' : ''}.`; }
+    if (typeof jrLog === 'function') jrLog('admin', { etat: off ? 'masque' : 'remis', p: _stShort(pid) });
+  } catch (e) { console.warn('[admin] masquer', e); if (admOn()) _adm.msg = "Rien n'a été changé. Vérifie ta connexion."; }
+  _adm.busy = false;
   _admRender();
 }
 
@@ -245,21 +273,25 @@ function _admJournalHtml() {
   const nav = `<div class="st-nav"><button type="button" data-adm="day" data-val="prev" aria-label="Jour précédent"${ev && ev.prev ? '' : ' disabled'}>‹</button><span>${new Date(_adm.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span><button type="button" data-adm="day" data-val="next" aria-label="Jour suivant"${ev && ev.next ? '' : ' disabled'}>›</button></div>`;
   const tabs = `<div class="st-tabs">${ADM_GROUPS.map(([k, t]) => `<button type="button" data-adm="grp" data-val="${k}" class="${_adm.grp === k ? 'on' : ''}" aria-pressed="${_adm.grp === k}">${t}</button>`).join('')}</div>`;
   if (!ev) return pick + nav + tabs + (_adm.msg ? '' : '<div class="st-empty">Chargement…</div>');
-  const rows = ev.rows.filter(r => _adm.grp === 'tout' || (ADM_EV.get(r[1]) || [''])[0] === _adm.grp);
+  const rows = _admRows(), pk = _adm.pick, hid = ev.rows.filter(r => r[8]).length, link = (act, txt, val = '') => `<button type="button" class="adm-link" data-adm="${act}" data-val="${val}">${txt}</button>`;
+  const tools = `<p class="cl-pick">${pk ? link('pick', '← Retour au journal') + (rows.length ? link('all', 'Tout cocher') : '') : link('pick', '🧹 Masquer des lignes', 'hide') + (hid ? link('pick', `Voir les lignes masquées (${_admNb(hid)})`, 'show') : '')}</p>`;
   const devs = new Map(p.dev.map(d => [d.id, _admUa(d.ua, d.k)]));
   _adm.cat = _adm.cat || _stCatalog();
-  return pick + nav + tabs + `<p class="st-note adm-count">${rows.length ? _admNb(rows.length) + (rows.length > 1 ? ' évènements' : ' évènement') + ', du plus récent au plus ancien. Touche une ligne pour tout voir.' : 'Rien de ce type ce jour-là.'}${ev.n > ev.rows.length ? ` Seuls les ${_admNb(ev.rows.length)} derniers de la journée sont chargés.` : ''}</p>`
+  return pick + nav + tabs + `<p class="st-note adm-count">${rows.length ? _admNb(rows.length) + (rows.length > 1 ? ' évènements' : ' évènement') + ', du plus récent au plus ancien. ' + (pk ? 'Coche les lignes à ' + (pk === 'show' ? 'remettre.' : 'masquer.') : 'Touche une ligne pour tout voir.') : pk === 'show' ? 'Aucune ligne masquée de ce type ce jour-là.' : 'Rien de ce type ce jour-là.'}${ev.n > ev.rows.length ? ` Seuls les ${_admNb(ev.rows.length)} derniers de la journée sont chargés.` : ''}</p>` + tools
     + rows.slice(0, _adm.max).map(r => _admEvHtml(r, devs)).join('')
-    + (rows.length > _adm.max ? `<button type="button" class="btn btn-ghost st-more" data-adm="more">Afficher la suite (${_admNb(rows.length - _adm.max)})</button>` : '');
+    + (rows.length > _adm.max ? `<button type="button" class="btn btn-ghost st-more" data-adm="more">Afficher la suite (${_admNb(rows.length - _adm.max)})</button>` : '') + (pk ? '<div class="cl-bar"></div>' : '');
 }
-function _admEvHtml([t, type, vid, pos, d, dev, page], devs) {
+function _admEvHtml(r, devs) {
+  let [t, type, vid, pos, d, dev, page] = r;
   d = d && typeof d === 'object' ? d : {};
   const E = ADM_EV.get(type) || ['', '•', String(type)], C = vid && _adm.cat.get(vid);
   let name = String(type), ico = '•', det = [];
   try { ico = typeof E[1] === 'function' ? E[1](d) : E[1]; name = typeof E[2] === 'function' ? E[2](d) : E[2]; det = E[3] ? E[3](d).filter(Boolean) : []; } catch (e) {} // donnée inattendue : la ligne reste lisible
   const sub = [vid && (C ? C.title + ' · ' + C.v.title : 'Vidéo retirée (' + vid + ')'), vid && pos != null && 'à ' + _admPos(pos), devs.size > 1 && (devs.get(dev) || 'Autre appareil'), d.qm && 'marquage rapide'].filter(Boolean);
   const raw = [...Object.entries(d).map(([k, v]) => k + ' : ' + (typeof v === 'object' ? JSON.stringify(v) : v)), vid && 'vidéo : ' + vid, pos != null && 'position : ' + pos + ' s', 'appareil : ' + (dev || '?'), 'ouverture du site : ' + page].filter(Boolean).join('\n');
-  return `<details class="adm-ev"><summary><time>${new Date(t).toLocaleTimeString('fr-FR')}</time><i aria-hidden="true">${ico}</i><span><b>${_escHtml(name)}</b>${det.length ? ' ' + _escHtml(det.join(' · ')) : ''}${sub.length ? `<small>${_escHtml(sub.join(' · '))}</small>` : ''}</span></summary><pre>${_escHtml(raw)}</pre></details>`;
+  const line = `<time>${new Date(t).toLocaleTimeString('fr-FR')}</time><i aria-hidden="true">${ico}</i><span><b>${_escHtml(name)}</b>${det.length ? ' ' + _escHtml(det.join(' · ')) : ''}${sub.length ? `<small>${_escHtml(sub.join(' · '))}</small>` : ''}</span>`;
+  if (_adm.pick) return `<label class="adm-ev adm-pick"><input type="checkbox" data-admk="${_escHtml(_admKey(r))}"${_adm.sel.has(_admKey(r)) ? ' checked' : ''}>${line}</label>`;
+  return `<details class="adm-ev"><summary>${line}</summary><pre>${_escHtml(raw)}</pre></details>`;
 }
 
 /* ═══ Place utilisée ═════════════════════════════════════════════════════════ */
@@ -291,11 +323,19 @@ function _admClick(e) {
     return closeAdmin();
   }
   if (act === 'tab') { _adm.tab = val; _adm.msg = ''; if (val === 'journal' && _adm.o && !_adm.ev) return _admJournal(_adm.pid); return _admRender(); }
-  if (act === 'grp') { _adm.grp = val; _adm.max = ADM_STEP; return _admRender(); }
+  if (act === 'grp') { _adm.grp = val; _adm.max = ADM_STEP; _adm.sel.clear(); return _admRender(); }
+  if (act === 'pick') { _adm.pick = val; _adm.max = ADM_STEP; _adm.msg = ''; _adm.sel.clear(); return _admRender(); }
+  if (act === 'all' || act === 'none') {
+    const keys = act === 'all' ? _admRows().map(_admKey) : [], full = keys.every(k => _adm.sel.has(k));
+    _adm.sel = new Set(full ? [] : keys);
+    document.querySelectorAll('#adminOverlay [data-admk]').forEach(c => { c.checked = _adm.sel.has(c.dataset.admk); });
+    return _admBar();
+  }
+  if (act === 'mask') return _admMask();
   if (act === 'day') return _admDayLoad(_admDay(_adm.ev[val]));
   if (act === 'more') { _adm.max += ADM_STEP; return _admRender(); }
   if (!p) return;
-  if (act === 'stats') { closeAdmin(); _stUI.list = _adm.o.profiles; return openStats(p.id); }
+  if (act === 'stats' || act === 'clean') { closeAdmin(); _stUI.list = _adm.o.profiles; return openStats(p.id, act === 'clean'); }
   if (act === 'journal') return _admJournal(p.id);
   if (act === 'copy') return _admCopy(p);
   if (act === 'view') { // le site se recharge comme sur son appareil, en lecture seule (view.js)

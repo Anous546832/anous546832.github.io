@@ -1,4 +1,4 @@
-/* global SUPABASE_URL, _headers, _normalizeRemote, _loadDoc, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn, admOn, admOverview */
+/* global SUPABASE_URL, _headers, _normalizeRemote, _loadDoc, syncId, deviceId, _livePosition, currentVideo, currentCreator, currentCategory, player, data, getWatched, getChapters, _epList, _escHtml, _nativeVideo, _gcActive, _qmOn, admOn, admOverview, _cl, clSet, clRender */
 
 // ─── Statistiques de visionnage (par profil = identifiant de synchro) ────────
 // 1. SUIVI : chaque seconde, on regarde si la position a avancé « normalement ». Tant que oui, on prolonge
@@ -290,8 +290,11 @@ function _stRuns(M) {
 }
 
 // before : vidéos déjà cochées « vues » avant leur première lecture mesurée (fonction stats_known)
-function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loadDoc()), before = new Set()) {
-  const cat = _stCatalog();
+// hidden : sauts à ne plus montrer [vidéo, « Épisode N » ou '', jusqu'à quand] (fonction stats_hidden, voir clean.js)
+function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loadDoc()), before = new Set(), hidden = []) {
+  const cat = _stCatalog(), upto = {};
+  hidden.forEach(([v, u, t]) => { const k = v + '|' + u; upto[k] = Math.max(upto[k] || 0, t * 1000); });
+  const isHid = (v, u, t) => t <= (upto[v + '|' + u] || 0);
   const segs = rows.map(r => ({ v: r[0], s: r[1] * 1000, e: r[2] * 1000, w: r[3], a: r[4], b: r[5], r: r[6], k: r[7], d: r[8], c: r[9] || (cat.get(r[0]) || {}).key || '?' }))
                    .sort((x, y) => x.s - y.s);
   const videos = new Map(), pauses = [], jumps = [], sessions = [], prevOf = {};
@@ -319,7 +322,7 @@ function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loa
     V.units = _stUnits(V.info && V.info.v, V.dur).map(u => {
       const len = u.b - u.a, seen = _stSeen(V.passes, u.a, u.b);
       // Sauté = presque rien vu ET on a vraiment sauté par-dessus (sinon : vu avant le début du suivi, on ne sait pas)
-      const j = seen.cov < 0.1 && jumps.find(x => x.v === V.id && x.from <= u.a + len * 0.1 && x.to >= u.b - len * 0.1);
+      const j = seen.cov < 0.1 && jumps.find(x => x.v === V.id && x.from <= u.a + len * 0.1 && x.to >= u.b - len * 0.1 && !isHid(V.id, u.label, x.t));
       return { ...u, ...seen, w: V.segs.reduce((n, s) => n + _stOver(s, u.a, u.b), 0),
                pause: V.pause.reduce((n, p) => n + (p.pos >= u.a && p.pos < u.b ? p.len : 0), 0), skipped: j ? j.t : 0 };
     });
@@ -331,6 +334,7 @@ function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loa
     const from = Math.max(-1, ...list.filter(k => k < i)); // la vidéo lue la plus proche avant celle-ci
     if (from >= 0) for (let k = from + 1; k < i; k++) {
       const o = C.videos[k], ticked = watched.has(o.id);
+      if (isHid(o.id, '', V.first)) continue;
       if (ticked && (!unread.has(o.id) || i - from > ST_TICK_GAP)) continue;
       if (!(videos.get(o.id)?.w >= 60) && !skippedVideos.some(x => x.v === o)) skippedVideos.push({ v: o, key, t: V.first, ticked });
     }
@@ -406,8 +410,8 @@ function _stPeriod(M, per, range) {
     series[x.V.c] = (series[x.V.c] || 0) + x.w;
   });
   const skipped = [];
-  M.videos.forEach(V => V.units.forEach(u => { if (u.skipped && inP(u.skipped)) skipped.push({ t: u.skipped, txt: u.label, sub: V.info ? V.info.v.title : '' }); }));
-  M.skippedVideos.forEach(x => { if (inP(x.t)) skipped.push({ t: x.t, txt: x.v.title, sub: x.ticked ? 'cochée vue, jamais lue' : 'vidéo jamais ouverte', ticked: x.ticked }); });
+  M.videos.forEach(V => V.units.forEach(u => { if (u.skipped && inP(u.skipped)) skipped.push({ v: V.id, u: u.label, t: u.skipped, txt: u.label, sub: V.info ? V.info.v.title : '' }); }));
+  M.skippedVideos.forEach(x => { if (inP(x.t)) skipped.push({ v: x.v.id, u: '', t: x.t, txt: x.v.title, sub: x.ticked ? 'cochée vue, jamais lue' : 'vidéo jamais ouverte', ticked: x.ticked }); });
   return {
     segs, watch: sum(segs, s => s.w), content: sum(segs, s => s.b - s.a), pause: sum(M.pauses.filter(p => inP(p.t)), p => p.len), pauses: M.pauses.filter(p => inP(p.t)).length,
     fwd: fwd.length, fwdS: sum(fwd, j => j.len), back: back.length, backS: -sum(back, j => j.len),
@@ -450,7 +454,7 @@ function _stDur(s) {
 const _stPct = x => (x > 0 && x < 0.01 ? '< 1' : Math.min(100, Math.round(x * 100))) + ' %';
 const _stN = (n, one, many) => n + ' ' + (n > 1 ? many || one + 's' : one);
 
-function openStats(who = null) { // who : autre profil (menu admin)
+function openStats(who = null, clean = false) { // who : autre profil, clean : ouvrir sur le nettoyage (menu admin)
   let o = document.getElementById('statsOverlay');
   if (!o) {
     o = document.createElement('div');
@@ -466,6 +470,7 @@ function openStats(who = null) { // who : autre profil (menu admin)
     });
     o.addEventListener('submit', e => { e.preventDefault(); _stRename(document.getElementById('stName').value); });
     o.addEventListener('keydown', e => {
+      if (e.target.type === 'checkbox' && e.key === ' ') e.stopPropagation(); // cocher au clavier, sans lancer la lecture
       if (e.target.id !== 'stName') return;
       if (e.key === 'Enter') e.stopPropagation(); // sinon le lecteur reprend le clavier avant que le nom soit validé
       if (e.key === 'Escape') { e.stopPropagation(); _stEdit(false); }
@@ -479,6 +484,8 @@ function openStats(who = null) { // who : autre profil (menu admin)
   _stUI.off = 0; _stUI.edit = false; _stUI.msg = '';
   if (who === syncId || !admOn()) who = null;
   if (_stUI.who !== who) { _stUI.who = who; _stUI.M = null; _stUI.more = false; _stUI.open.clear(); } // sans précision : toujours son propre profil
+  clSet(clean);
+  if (clean) _stUI.per = 'all';
   _stWhoRender();
   _stLoad();
   _stWhoLoad();
@@ -513,11 +520,12 @@ function _stWhoRender() {
     has.length ? `<optgroup label="Avec des statistiques">${has.map(line).join('')}</optgroup>` : ''}${
     none.length ? `<optgroup label="Aucun visionnage mesuré">${none.map(line).join('')}</optgroup>` : ''}</select>
     <button type="button" class="st-ico" data-st="edit" title="Renommer ce profil" aria-label="Renommer ce profil">✏️</button>
-    <button type="button" class="st-ico" data-st="import" title="Importer un profil (fichier)" aria-label="Importer un profil">📥</button>${_stLink(cur)}`;
+    <button type="button" class="st-ico" data-st="import" title="Importer un profil (fichier)" aria-label="Importer un profil">📥</button>${_stIsLocal(cur) ? '' : '<button type="button" class="st-ico" data-cl="open" title="Nettoyer ce profil" aria-label="Nettoyer ce profil">🧹</button>'}${_stLink(cur)}`;
 }
 function _stShow(id) {
   _stUI.who = id && id !== syncId ? id : null;
   _stUI.M = null; _stUI.off = 0; _stUI.more = false; _stUI.open.clear(); _stUI.msg = '';
+  clSet(_cl.on);
   _stTip(null);
   _stWhoRender(); // le clavier revient au lecteur
   _stLoad();
@@ -603,6 +611,9 @@ async function _stProgressOf(id) {
 async function _stKnown(id) { // en cas d'échec : liste vide, tout le reste s'affiche normalement
   try { const r = await _stRpc('stats_known', { p_profile: id }); return new Set(r.ok ? await r.json() : []); } catch (e) { return new Set(); }
 }
+async function _stHidden(id) { // sauts masqués : même règle en cas d'échec
+  try { const r = await _stRpc('stats_hidden', { p_profile: id }); return r.ok ? await r.json() : []; } catch (e) { return []; }
+}
 function closeStats() { document.getElementById('statsOverlay')?.classList.remove('active'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats(); });
 
@@ -616,11 +627,11 @@ async function _stLoad() {
   }
   try {
     if (!who) await _stSend(); // le visionnage en cours est compris
-    const [r, prog, before] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stProgressOf(who) : [undefined, undefined], _stKnown(who || syncId)]);
+    const [r, prog, before, hidden] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stProgressOf(who) : [undefined, undefined], _stKnown(who || syncId), _stHidden(who || syncId)]);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const rows = await r.json();
     if (req !== _stUI.req) return;
-    _stUI.M = _stModel(rows, prog[0], prog[1], before);
+    _stUI.M = _stModel(rows, prog[0], prog[1], before, hidden);
     _stRender();
   } catch (e) {
     console.warn('[stats]', e);
@@ -727,6 +738,7 @@ function _stVideoRow(x, M) {
 
 function _stRender() {
   const body = document.querySelector('#statsOverlay .st-body'), M = _stUI.M; if (!body || !M) return;
+  if (_cl.on) return clRender(body, M);
   const { per, off } = _stUI, first = M.segs.length ? M.segs[0].s : Date.now();
   const range = _stRange(per, off, first), P = _stPeriod(M, per, range);
   const tabs = `<div class="st-tabs" role="tablist">${ST_PERIODS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === per}" class="${k === per ? 'on' : ''}" data-st="per" data-val="${k}">${l}</button>`).join('')}</div>`;

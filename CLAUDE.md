@@ -18,7 +18,7 @@ tout push sur `main` met le site en ligne en ~1 min.
 
 ## Structure
 - `index.html` : une seule page. Ordre des scripts important :
-  `view.js (toujours en premier) → utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → stats.js → journal.js → admin.js → app.js`
+  `view.js (toujours en premier) → utils.js → supabase.js → database.js → player.js → beta.js → custom-player.js → devmode.js → quickmark.js → ctxmenu.js → stats.js → journal.js → admin.js → clean.js → app.js`
 - `css/style.css` : tout le style (variables `--bg`, `--bg3`, `--text`, `--text-dim`, `--border`, `--red`).
 - `data/data.json` : créateurs → catégories → vidéos (id Streamable), chapitres, sagas/arcs.
 - `js/player.js` : lecture, chapitres, reprise, "vidéo suivante", mode cinéma.
@@ -46,6 +46,7 @@ tout push sur `main` met le site en ligne en ~1 min.
   groupées → `confirm()` avec le nombre de vidéos.
   Mode overlay : la liste de gauche reste ouverte tant que le menu est ouvert (événement `sv-ctx-close` à la fermeture).
 - `js/stats.js` : **📊 Statistiques** (menu ☰, `openStats()`), par profil (= `syncId`, commun aux appareils liés). Voir « Statistiques » ci-dessous.
+- `js/clean.js` : **🧹 nettoyage d'un profil** (admin seulement). Voir « Nettoyage » ci-dessous.
 - `js/custom-player.js` : **lecteur StreamVault (lecteur par défaut)**. Voir « Lecteur » ci-dessous.
 
 ## Lecteur StreamVault (`js/custom-player.js`)
@@ -185,11 +186,22 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Onglets : Profils (appareils et leur version, 📊, 📖, 💾 copie), Journal (un jour à la fois,
   noms en clair dans `ADM_EV` : y ajouter chaque nouveau type de `jrLog`), Place utilisée (limite gratuite 500 Mo).
 - **Pas de bouton de suppression, voulu** : le propriétaire la demande à Claude, qui la fait en SQL (sauvegarde dans `Documents/StreamVault-sauvegardes` d'abord,
-  puis `progress`, `progress_history`, `watch_segments`, `watch_events`). Ne pas remettre le bouton.
+  puis `progress`, `progress_history`, `watch_segments`, `watch_events`, `private.hidden_skips`). Ne pas remettre le bouton.
 - **Piège** : par l'API, Supabase refuse tout `DELETE`/`UPDATE` sans `WHERE` (`safeupdate`, erreur 400), même dans une fonction ; l'éditeur SQL, lui, l'accepte.
   Une fonction appelée par le site doit donc être essayée **par l'API** (HTTP), pas seulement en SQL.
 - La copie est au format `streamvault-stats` (réimportable avec 📥 dans les statistiques) avec toutes les lignes brutes dans `complet`.
 - Le contenu de la base peut avoir été écrit par n'importe qui : tout passe par `_escHtml`. Le journal ne note ni texte ni valeur choisie dans `#adminOverlay`.
+
+## Nettoyage (`js/clean.js`) — masquer, jamais supprimer
+- Demande du propriétaire (24/12/2026) : garder l'interdiction de supprimer un profil, mais pouvoir le rendre propre après des essais. Choix retenu : **masquer**
+  (réversible). Entrées : 🧹 dans la carte du profil (menu Admin, ouvre sur « Tout ») et à côté de 📥 dans les statistiques ; pas pour les profils importés.
+- `watch_segments.hidden_at` / `watch_events.hidden_at` (même heure = même nettoyage) et `private.hidden_skips` (sauts, `unit` = « Épisode N » ou `''` pour la
+  vidéo entière, `upto` = sauts jusqu'à cette heure ; un vrai saut plus tard réapparaît). `stats_get` ne renvoie plus les lignes masquées : tous les appareils sont propres.
+- Fonctions avec jeton : `admin_hide`, `admin_show`, `admin_hidden`. Publique : `stats_hidden` (sauts à ne plus montrer + vidéos dont une lecture est masquée,
+  pour qu'elles ne deviennent pas « sautées »), appliquée par `isHid` dans `_stModel`.
+- Une ligne = une vidéo pendant une séance. Masquer une lecture masque aussi le journal de cette vidéo à ce moment (± 10 min) et les sauts qu'elle avait créés.
+  Les lignes du journal se masquent aussi une par une (menu Admin → Journal, `_adm.pick`). La copie 💾 garde tout dans `complet`.
+- « Remettre aussi en non vu » : seulement sur son propre profil (`_ctxSetWatched`, comme le clic droit). On ne touche jamais à la progression des autres.
 
 ## Vue d'un profil (`js/view.js`) — ouverte depuis le menu Admin (👁️ Voir son site)
 - La page se recharge avec `sessionStorage.sv_view_v1` = identifiant du profil : tout le site se comporte comme sur son appareil, et suit sa lecture en direct.
