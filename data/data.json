@@ -10,6 +10,19 @@
               { "title": "Début", "start": 376 },
               { "title": "Episode 1 - OPENING", "start": 774 },
               { "title": "Episode 1", "start": 861 },
+              { "title": "Épisode 2 - L'épreuve de l'épreuve", "start": 2116 },
+              { "title": "Épisode 3 - Il faut se battre pour y arriver", "start": 3419 },
+              { "title": "Épisode 4 - Espoirs et ambitions", "start": 4612 },
+              { "title": "Épisode 5 - Hisoka est sournois", "start": 5814 },
+              { "title": "Épisode 6 - Une épreuve étonnante", "start": 7009 },
+              { "title": "Épisode 7 - Combat décisif à bord du dirigeable", "start": 8219 },
+              { "title": "Épisode 8 - La majorité l'emporte ?", "start": 9382 },
+              { "title": "Épisode 9 - Attention aux prisonniers", "start": 10573 },
+              { "title": "Épisode 10 - L'occasion fait le larron", "start": 11745 },
+              { "title": "Épisode 11 - Un pari de maboul", "start": 12923 },
+              { "title": "Épisode 12 - Un dernier choix pour la route", "start": 14097 },
+              { "title": "Épisode 13 - Des nouvelles de Gon", "start": 15276 },
+              { "title": "Épisode 14 - Toucher la cible", "start": 16494 },
               { "title": "FIN", "start": 17744 }
             ]
           },
@@ -450,7 +463,21 @@
         "title": "Boruto",
         "image": "https://cdn.myanimelist.net/images/anime/1091/99847.jpg",
         "videos": [
-          { "id": "mgplm8", "title": "BORUTO 1-10", "startEp": 1, "endEp": 10 },
+          { "id": "mgplm8", "title": "BORUTO 1-10", "startEp": 1, "endEp": 10, "chapters": [
+              { "title": "Début", "start": 378 },
+              { "title": "Épisode 1 - Boruto Uzumaki !", "start": 1016 },
+              { "title": "Épisode 2 - Le fils du Hokage", "start": 2631 },
+              { "title": "Épisode 3 - Metal Lee se déchaîne !", "start": 4012 },
+              { "title": "Épisode 4 - Bataille de ninjutsu mixte !", "start": 5363 },
+              { "title": "Épisode 5 - Le mystérieux nouvel élève", "start": 6756 },
+              { "title": "Épisode 6 - Le dernier cours", "start": 8077 },
+              { "title": "Épisode 7 - Amour et chips", "start": 9362 },
+              { "title": "Épisode 8 - Le message du rêve", "start": 10734 },
+              { "title": "Épisode 9 - La preuve par soi-même", "start": 12045 },
+              { "title": "Épisode 10 - La chasse au fantôme est ouverte", "start": 13467 },
+              { "title": "FIN", "start": 14902 }
+            ]
+          },
           { "id": "4kp63d", "title": "BORUTO 11-15", "startEp": 11, "endEp": 15 },
           { "id": "htmpu9", "title": "BORUTO 16-26", "startEp": 16, "endEp": 26 },
           { "id": "2tlmq6", "title": "BORUTO 27-39", "startEp": 27, "endEp": 39 },
@@ -632,7 +659,14 @@
       {"id":"ueqbs8", "title":"OP 355-356", "startEp":355, "endEp":356},
       {"id":"gnsqo7", "title":"OP 357-359", "startEp":357, "endEp":359},
       {"id":"p4y3xw", "title":"OP 360-361", "startEp":360, "endEp":361},
-      {"id":"2ls18y", "title":"OP 362-364", "startEp":362, "endEp":364},
+      {"id":"2ls18y", "title":"OP 362-364", "startEp":362, "endEp":364, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 362 - Les sabres virevoltent sur le toit", "start": 47 },
+          { "title": "Épisode 363 - Chopper en colère", "start": 1236 },
+          { "title": "Épisode 364 - Le rugissement d'Oz", "start": 2453 },
+          { "title": "FIN", "start": 3443 }
+        ]
+      },
       {"id":"t32pg6", "title":"OP 365-367", "startEp":365, "endEp":367},
       {"id":"4wrfdf", "title":"OP 368-370", "startEp":368, "endEp":370},
       {"id":"79bd5q", "title":"OP 371-373", "startEp":371, "endEp":373},
@@ -797,6 +831,13 @@
               { "title": "Episode 1 - PRE-OPENING", "start": 1520 },
               { "title": "Episode 1 - OPENING", "start": 1546 },
               { "title": "Épisode 1", "start": 1726 },
+              { "title": "Épisode 2 - Le Diable au corps", "start": 3303 },
+              { "title": "Épisode 3 - Le Banquet", "start": 4690 },
+              { "title": "Épisode 4 - Cheveux emmêlés", "start": 6005 },
+              { "title": "Épisode 5", "start": 7572 },
+              { "title": "Épisode 6 - Le soleil se lève aussi", "start": 9095 },
+              { "title": "Épisode 7 - Errances dans la nuit", "start": 10635 },
+              { "title": "Épisode 8 - Point de congélation", "start": 11978 },
               { "title": "FIN", "start": 13313 }
             ]
           },
