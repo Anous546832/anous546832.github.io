@@ -492,6 +492,11 @@
               { "title": "Episode 108 - PRE-OPENING", "start": 12785 },
               { "title": "Episode 108 - OPENING", "start": 12983 },
               { "title": "Episode 108 - NAME", "start": 13075 },
+              { "title": "Épisode 109 - Nouvelle Tentative de scellement", "start": 14116 },
+              { "title": "Épisode 110 - Obscur Souvenir", "start": 15325 },
+              { "title": "Épisode 111 - La Promesse rompue", "start": 16576 },
+              { "title": "Épisode 112 - Un endroit où rentrer", "start": 17906 },
+              { "title": "Épisode 113 - Le Disciple du serpent", "start": 19238 },
               { "title": "FIN", "start": 20626 }
             ]
           },
@@ -500,6 +505,21 @@
               { "title": "Episode 114 - PRE-OPENING", "start": 918 },
               { "title": "Episode 114 - OPENING", "start": 966 },
               { "title": "Episode 114 - NAME", "start": 1078 },
+              { "title": "Épisode 115 - L'Épée de Zabuza", "start": 2306 },
+              { "title": "Épisode 116 - Karin du repaire du sud", "start": 3628 },
+              { "title": "Épisode 117 - Jûgo du repaire du nord", "start": 4838 },
+              { "title": "Épisode 118 - L’Équipe au complet", "start": 6180 },
+              { "title": "Épisode 119 - Chroniques de Kakashi - 1re partie", "start": 7473 },
+              { "title": "Épisode 120 - Chroniques de Kakashi - 2e partie", "start": 8729 },
+              { "title": "Épisode 121 - Ceux qui changent les choses", "start": 10089 },
+              { "title": "Épisode 122 - À la recherche d’Itachi", "start": 11508 },
+              { "title": "Épisode 123 - La Confrontation !", "start": 12789 },
+              { "title": "Épisode 124 - L'art est une explosion", "start": 13974 },
+              { "title": "Épisode 125 - Sur les traces de Sasuke", "start": 15161 },
+              { "title": "Épisode 126 - Rencontre avec Itachi", "start": 16528 },
+              { "title": "Épisode 127x128 - Les Aventures de Jiraya", "start": 18177 },
+              { "title": "Épisode 129 - L'Infiltration de Jiraya", "start": 20810 },
+              { "title": "Épisode 130 - Amères Retrouvailles", "start": 22425 },
               { "title": "FIN", "start": 23739 }
             ]
           },
@@ -509,22 +529,48 @@
               { "title": "Episode 131 - PRE-OPENING", "start": 11310 },
               { "title": "Episode 131 - OPENING", "start": 11824 },
               { "title": "Episode 131 - NAME", "start": 11917 },
+              { "title": "Épisode 132 - Rencontre avec Pain", "start": 12715 },
+              { "title": "Épisode 133 - Histoire de l'héroïque Jiraya", "start": 13965 },
+              { "title": "Épisode 134 - Invitation au banquet", "start": 15336 },
+              { "title": "Épisode 135 - Le Moment tant attendu…", "start": 16565 },
+              { "title": "Épisode 136 - L’Ombre et la Lumière du Sharingan", "start": 17821 },
+              { "title": "Épisode 137 - La Lumière céleste", "start": 18990 },
+              { "title": "Épisode 138 - Conclusion", "start": 20179 },
+              { "title": "Épisode 139 - Le Mystère de Tobi", "start": 21659 },
               { "title": "FIN", "start": 23001 }
             ]
           },
-          { "id": "qpc5s9", "title": "NS 140-150", "startEp": 140, "endEp": 150, "chapters": [
+          { "id": "qpc5s9", "title": "NS 140-153", "startEp": 140, "endEp": 153, "chapters": [
               { "title": "Début", "start": 0 },
               { "title": "Episode 140 - PRE-OPENING", "start": 1021 },
               { "title": "Episode 140 - OPENING", "start": 1475 },
               { "title": "Episode 140 - NAME", "start": 1572 },
+              { "title": "Épisode 141 - Vérité", "start": 2464 },
+              { "title": "Épisode 142 - La Bataille d'Unraikyô", "start": 3917 },
+              { "title": "Épisode 143 - Hachibi contre Sasuke", "start": 5538 },
+              { "title": "Épisode 144 - Le Vagabond", "start": 7757 },
+              { "title": "Épisode 145 - L’Héritière", "start": 9052 },
+              { "title": "Épisode 146 - La Volonté de l'héritière", "start": 10416 },
+              { "title": "Épisode 147 - Le Passé du déserteur", "start": 11691 },
+              { "title": "Épisode 148 - L’Héritage des ténèbres", "start": 12881 },
+              { "title": "Épisode 149 - Séparation", "start": 14281 },
+              { "title": "Épisode 150 - La Technique interdite", "start": 15628 },
+              { "title": "Épisode 151 - Maître et Élève", "start": 17031 },
+              { "title": "Épisode 152 - Une sombre nouvelle", "start": 18350 },
+              { "title": "Épisode 153 - Dans l'ombre du maître", "start": 19652 },
               { "title": "FIN", "start": 20866 }
             ]
           },
-          { "id": "10u51j", "title": "NS 151-159", "startEp": 151, "endEp": 159, "chapters": [
+          { "id": "10u51j", "title": "NS 154-159", "startEp": 154, "endEp": 159, "chapters": [
               { "title": "Début", "start": 0 },
               { "title": "JEUX - ZELDA", "start": 318 },
-              { "title": "Episode 151 - OPENING", "start": 14759 },
-              { "title": "Episode 151 - NAME", "start": 14854 },
+              { "title": "Episode 154 - OPENING", "start": 14759 },
+              { "title": "Episode 154 - NAME", "start": 14854 },
+              { "title": "Épisode 155 - La Première épreuve", "start": 16127 },
+              { "title": "Épisode 156 - L'élève surpasse le maître", "start": 17734 },
+              { "title": "Épisode 157 - Attaque sur Konoha", "start": 18963 },
+              { "title": "Épisode 158 - Le Pouvoir de la confiance", "start": 20193 },
+              { "title": "Épisode 159 - Pain contre Kakashi", "start": 21545 },
               { "title": "FIN", "start": 22955 }
             ]
           },
@@ -533,50 +579,98 @@
               { "title": "Episode 160 - PRE-OPENING", "start": 1200 },
               { "title": "Episode 160 - OPENING", "start": 1283 },
               { "title": "Episode 160 - NAME", "start": 1373 },
+              { "title": "Épisode 161 - Mon nom est Sarutobi, mon prénom Konohamaru !", "start": 2462 },
+              { "title": "Épisode 162 - Le monde connaîtra la souffrance", "start": 3695 },
+              { "title": "Épisode 163 - Explosion ! Le Mode ermite", "start": 4996 },
+              { "title": "Épisode 164 - Danger ! Le mode ermite s'est éteint", "start": 6438 },
+              { "title": "Épisode 165 - Capture de Kyûbi : Mission accomplie", "start": 7608 },
+              { "title": "Épisode 166 - Confessions", "start": 8991 },
+              { "title": "Épisode 167 - Naissance de l’astre divin", "start": 10322 },
+              { "title": "Épisode 168 - Le Hokage Quatrième du nom", "start": 11518 },
+              { "title": "Épisode 169 - Deux Élèves", "start": 12857 },
               { "title": "FIN", "start": 14150 }
             ]
           },
-          { "id": "49oaok", "title": "NS 170-175", "startEp": 170, "endEp": 175, "chapters": [
+          { "id": "49oaok", "title": "NS 170-174", "startEp": 170, "endEp": 174, "chapters": [
               { "title": "Début", "start": 363 },
               { "title": "Episode 170x171 - OPENING", "start": 1058 },
-              { "title": "Episode 170x171 - NAME", "start": 1146 }
+              { "title": "Episode 170x171 - NAME", "start": 1146 },
+              { "title": "Épisode 172 - Rencontres", "start": 3634 },
+              { "title": "Épisode 173 - La Naissance de Pain", "start": 5378 },
+              { "title": "Épisode 174 - La Légende de Naruto", "start": 6616 }
             ]
           },
           { "id": "y33fd0", "title": "NS 175-182", "startEp": 175, "endEp": 182, "chapters": [
               { "title": "Episode 175", "start": 0 },
+              { "title": "Épisode 176 - Chapitre de Konoha : Iruka, professeur novice", "start": 1843 },
+              { "title": "Épisode 177 - Chapitre de Konoha : L’Épreuve d'Iruka", "start": 3133 },
+              { "title": "Épisode 178 - Chapitre de Konoha : La Décision d’Iruka", "start": 4363 },
+              { "title": "Épisode 179 - Kakashi Hatake, Jônin en chef", "start": 5635 },
+              { "title": "Épisode 180 - Inari, le courage mis à l'épreuve", "start": 7060 },
+              { "title": "Épisode 181 - Nostalgie : Naruto, coach en vengeance", "start": 8445 },
+              { "title": "Épisode 182 - Nostalgie : Gaara, « les liens »", "start": 9807 },
               { "title": "FIN", "start": 11067 }
             ]
           },
-          { "id": "ggonip", "title": "NS 183-191", "startEp": 183, "endEp": 191, "chapters": [
+          { "id": "ggonip", "title": "NS 183-188", "startEp": 183, "endEp": 188, "chapters": [
               { "title": "Début", "start": 362 },
               { "title": "JEUX - MARIO ODYSSEY", "start": 1148 },
               { "title": "Episode 183 - PRE-OPENING", "start": 12593 },
               { "title": "Episode 183 - OPENING", "start": 12875 },
               { "title": "Episode 183 - NAME", "start": 12965 },
+              { "title": "Épisode 184 - En avant, l'équipe de Tenten !", "start": 13919 },
+              { "title": "Épisode 185 - Le Monde des animaux", "start": 15180 },
+              { "title": "Épisode 186 - Nostalgie : L’Élixir de jeunesse", "start": 16506 },
+              { "title": "Épisode 187 - Nostalgie : Bornés, tel maître, tel disciple", "start": 17794 },
+              { "title": "Épisode 188 - Nostalgie : Chroniques d’un ninja courageux", "start": 19091 },
               { "title": "FIN", "start": 20298 }
             ]
           },
-          { "id": "aa0h0f", "title": "NS 192-196", "startEp": 192, "endEp": 196, "chapters": [
+          { "id": "aa0h0f", "title": "NS 189-196", "startEp": 189, "endEp": 196, "chapters": [
               { "title": "Début", "start": 372 },
               { "title": "JEUX - MARIO ODYSSEY", "start": 1213 },
-              { "title": "Episode 192 - PRE-OPENING", "start": 11399 },
-              { "title": "Episode 192 - OPENING", "start": 11514 },
-              { "title": "Episode 192 - NAME", "start": 11616 },
+              { "title": "Episode 189 - PRE-OPENING", "start": 11399 },
+              { "title": "Episode 189 - OPENING", "start": 11514 },
+              { "title": "Episode 189 - NAME", "start": 11616 },
+              { "title": "Épisode 190 - Naruto et le Vieux Soldat", "start": 12750 },
+              { "title": "Épisode 191 - La Chanson d’amour de Kakashi", "start": 14020 },
+              { "title": "Épisode 192 - Les Chroniques de Neji", "start": 15404 },
+              { "title": "Épisode 193 - Le Fantôme de Konoha", "start": 16772 },
+              { "title": "Épisode 194 - Course à trois jambes", "start": 18101 },
+              { "title": "Épisode 195 - Nostalgie : En formation, équipe 10 !", "start": 19407 },
+              { "title": "Épisode 196 - Nostalgie : Plongée dans les ténèbres", "start": 20672 },
               { "title": "FIN", "start": 21897 }
             ]
           },
-          { "id": "3v914v", "title": "NS 197-210", "startEp": 197, "endEp": 210, "chapters": [
+          { "id": "3v914v", "title": "NS 197-208", "startEp": 197, "endEp": 208, "chapters": [
               { "title": "Début", "start": 375 },
               { "title": "Episode 197x198 - PRE-OPENING", "start": 1431 },
               { "title": "Episode 197x198 - OPENING", "start": 1543 },
               { "title": "Episode 197x198 - NAME", "start": 1632 },
+              { "title": "Épisode 199 - Les cinq Kage entrent en scène !", "start": 4016 },
+              { "title": "Épisode 200 - La Supplique de Naruto", "start": 5444 },
+              { "title": "Épisode 201 - Amère Décision", "start": 6711 },
+              { "title": "Épisode 202 - Course Éclair", "start": 7978 },
+              { "title": "Épisode 203 - La Voie de Sasuke", "start": 9337 },
+              { "title": "Épisode 204 - La Force des cinq Kage", "start": 10633 },
+              { "title": "Épisode 205 - Déclaration de guerre", "start": 11965 },
+              { "title": "Épisode 206 - La Confession de Sakura", "start": 13291 },
+              { "title": "Épisode 207 - Démon à queue contre démon sans queue", "start": 15129 },
+              { "title": "Épisode 208 - En tant qu'ami", "start": 16398 },
               { "title": "FIN", "start": 17673 }
             ]
           },
-          { "id": "klpwyl", "title": "NS 211-216", "startEp": 211, "endEp": 216, "chapters": [
+          { "id": "klpwyl", "title": "NS 209-216", "startEp": 209, "endEp": 216, "chapters": [
               { "title": "Début", "start": 360 },
               { "title": "JEUX - We where here together", "start": 1324 },
-              { "title": "Episode 211 - NAME", "start": 15560 },
+              { "title": "Episode 209 - NAME", "start": 15560 },
+              { "title": "Épisode 210 - La Technique oculaire interdite", "start": 16740 },
+              { "title": "Épisode 211 - Danzô Shimura", "start": 17965 },
+              { "title": "Épisode 212 - La Résolution de Sakura", "start": 19289 },
+              { "title": "Épisode 213 - Les Liens perdus", "start": 20556 },
+              { "title": "Épisode 214 - Un fardeau à assumer", "start": 21782 },
+              { "title": "Épisode 215 - Deux Destinées", "start": 23042 },
+              { "title": "Épisode 216 - Les Grands Ninjas", "start": 24332 },
               { "title": "FIN", "start": 25632 }
             ]
           },
@@ -586,6 +680,11 @@
               { "title": "Episode 217 - PRE-OPENING", "start": 11964 },
               { "title": "Episode 217 - OPENING", "start": 12165 },
               { "title": "Episode 217 - NAME", "start": 12265 },
+              { "title": "Épisode 218 - Les nations se mobilisent", "start": 13334 },
+              { "title": "Épisode 219 - Kakashi Hatake, Hokage", "start": 14536 },
+              { "title": "Épisode 220 - La Prophétie du grand Ermite Ôgama", "start": 15870 },
+              { "title": "Épisode 221 - Mise au dépôt", "start": 17166 },
+              { "title": "Épisode 222 - La Décision des cinq Kage", "start": 18577 },
               { "title": "FIN", "start": 19874 }
             ]
           },
@@ -594,6 +693,19 @@
               { "title": "Episode 223 - PRE-OPENING", "start": 1382 },
               { "title": "Episode 223 - OPENING", "start": 1462 },
               { "title": "Episode 223 - NAME", "start": 1569 },
+              { "title": "Épisode 224 - Les Ninjas de Benisu", "start": 2771 },
+              { "title": "Épisode 225 - Le Bateau Fantôme maudit", "start": 4072 },
+              { "title": "Épisode 226 - L’Île cuirassée", "start": 5324 },
+              { "title": "Épisode 227 - L'Île de l'oubli", "start": 6571 },
+              { "title": "Épisode 228 - Bats-toi, Rock Lee", "start": 7785 },
+              { "title": "Épisode 229 - Manger ou être mangé : L’Enfer des champignons dansants !", "start": 9032 },
+              { "title": "Épisode 230 - La Contre-attaque des clones", "start": 10268 },
+              { "title": "Épisode 231 - La Baie infernale", "start": 11563 },
+              { "title": "Épisode 232 - Soirée entre filles de Konoha", "start": 12948 },
+              { "title": "Épisode 233 - Un faux Naruto ?", "start": 14254 },
+              { "title": "Épisode 234 - L'Élève préféré de Naruto", "start": 15708 },
+              { "title": "Épisode 235 - La Femme ninja de Nadeshiko", "start": 17278 },
+              { "title": "Épisode 236 - Couvrir ses amis", "start": 18668 },
               { "title": "FIN", "start": 19694 }
             ]
           },
@@ -602,15 +714,99 @@
               { "title": "Episode 243 - PRE-OPENING", "start": 1507 },
               { "title": "Episode 243 - OPENING", "start": 1671 },
               { "title": "Episode 243 - NAME", "start": 1774 },
+              { "title": "Épisode 244 - Killer Bee et Motoï", "start": 2806 },
+              { "title": "Épisode 245 - Nouvelle étape ! Naruto contre Kyûbi !", "start": 4007 },
+              { "title": "Épisode 246 - L'Éclat orangé", "start": 5255 },
+              { "title": "Épisode 247 - Kyûbi convoité", "start": 6459 },
+              { "title": "Épisode 248 - Le Dernier Combat du quatrième du nom", "start": 7639 },
+              { "title": "Épisode 249 - Merci", "start": 8819 },
+              { "title": "Épisode 250 - Le Monstre contre la Bête ! Une bataille au paradis !", "start": 10024 },
+              { "title": "Épisode 251 - Un homme appelé Kisame", "start": 11852 },
+              { "title": "Épisode 252 - L'Ange de la mort", "start": 13099 },
+              { "title": "Épisode 253 - Un pont vers la paix", "start": 14283 },
+              { "title": "Épisode 254 - Mission top secrète de rang S", "start": 15642 },
+              { "title": "Épisode 255 - Le Retour de l’artiste", "start": 16887 },
+              { "title": "Épisode 256 - Rassemblement ! L'armée de l'alliance shinobi", "start": 18180 },
               { "title": "FIN", "start": 19408 }
             ]
           },
-          { "id": "o1y30a", "title": "NS 257-263", "startEp": 257, "endEp": 263 },
-          { "id": "91jthq", "title": "NS 264-271", "startEp": 264, "endEp": 271 },
-          { "id": "8xhgbn", "title": "NS 272-277", "startEp": 272, "endEp": 277 },
-          { "id": "mzdqq8", "title": "NS 278-283", "startEp": 278, "endEp": 283 },
-          { "id": "l22w49", "title": "NS 284-294", "startEp": 284, "endEp": 294 },
-          { "id": "w02u5w", "title": "NS 295-303", "startEp": 295, "endEp": 303 },
+          { "id": "o1y30a", "title": "NS 257-264", "startEp": 257, "endEp": 264, "chapters": [
+              { "title": "Début", "start": 0 },
+              { "title": "Épisode 257 - Rencontre", "start": 421 },
+              { "title": "Épisode 258 - Rivaux", "start": 1821 },
+              { "title": "Épisode 259 - Fissures", "start": 2997 },
+              { "title": "Épisode 260 - Séparation", "start": 4186 },
+              { "title": "Épisode 261 - Pour un ami", "start": 5370 },
+              { "title": "Épisode 262 - La Guerre", "start": 6611 },
+              { "title": "Épisode 263 - Saï et Shin", "start": 7818 },
+              { "title": "Épisode 264 - Le Secret de la Réincarnation des Âmes", "start": 9000 },
+              { "title": "FIN", "start": 10218 }
+            ]
+          },
+          { "id": "91jthq", "title": "NS 265-271", "startEp": 265, "endEp": 271, "chapters": [
+              { "title": "Début", "start": 362 },
+              { "title": "Épisode 265 - Retrouvailles avec un vieil ennemi", "start": 11415 },
+              { "title": "Épisode 266 - Le Premier Ennemi, le dernier ennemi", "start": 12768 },
+              { "title": "Épisode 267 - Le Fin Stratège de Konoha", "start": 13955 },
+              { "title": "Épisode 268 - À chacun son combat !", "start": 15161 },
+              { "title": "Épisode 269 - Les Mots tabous", "start": 16353 },
+              { "title": "Épisode 270 - Des liens en or", "start": 17599 },
+              { "title": "Épisode 271 - Road To Sakura", "start": 19017 },
+              { "title": "FIN", "start": 20254 }
+            ]
+          },
+          { "id": "8xhgbn", "title": "NS 272-277", "startEp": 272, "endEp": 277, "chapters": [
+              { "title": "Début", "start": 357 },
+              { "title": "Épisode 272 - Mifune contre Hanzô", "start": 15173 },
+              { "title": "Épisode 273 - La Véritable Gentillesse", "start": 16663 },
+              { "title": "Épisode 274 - La Formation Ino-Shika-Chô parfaite !", "start": 18031 },
+              { "title": "Épisode 275 - Un message qui vient du cœur !", "start": 19237 },
+              { "title": "Épisode 276 - La Statue Gedô passe à l'attaque", "start": 20448 },
+              { "title": "Épisode 277 - Le Signe de réconciliation", "start": 21879 },
+              { "title": "FIN", "start": 23259 }
+            ]
+          },
+          { "id": "mzdqq8", "title": "NS 278-283", "startEp": 278, "endEp": 283, "chapters": [
+              { "title": "Début", "start": 364 },
+              { "title": "Épisode 278 - Ninjas médecins pris pour cible", "start": 12168 },
+              { "title": "Épisode 279 - Le Piège des Zetsu blancs", "start": 13581 },
+              { "title": "Épisode 280 - L'Esthétique de l'artiste", "start": 14752 },
+              { "title": "Épisode 281 - L'Alliance armée des mères !", "start": 15992 },
+              { "title": "Épisode 282 - Histoire secrète : L'Équipe la plus forte !", "start": 17311 },
+              { "title": "Épisode 283 - Les Deux Soleils", "start": 18627 },
+              { "title": "FIN", "start": 19833 }
+            ]
+          },
+          { "id": "l22w49", "title": "NS 284-294", "startEp": 284, "endEp": 294, "chapters": [
+              { "title": "Début", "start": 369 },
+              { "title": "Épisode 284 - Fendeuse de Heaumes ! Akebino Jinin", "start": 1090 },
+              { "title": "Épisode 285 - L'Utilisatrice de Shakuton ! Pakura du village caché du Sable", "start": 2460 },
+              { "title": "Épisode 286 - Ce que l'on ne peut retrouver", "start": 3674 },
+              { "title": "Épisode 287 - Celui sur qui il faut parier", "start": 4913 },
+              { "title": "Épisode 288 - Menace, tandem Jinpachi / Kushimaru", "start": 6180 },
+              { "title": "Épisode 289 - Les Épées de tonnerre ! Ameyuri Ringo", "start": 7389 },
+              { "title": "Épisode 290 - Puissance - Première partie", "start": 8615 },
+              { "title": "Épisode 291 - Puissance - Deuxième partie", "start": 9821 },
+              { "title": "Épisode 292 - Puissance - Troisième partie", "start": 11003 },
+              { "title": "Épisode 293 - Puissance - Quatrième partie", "start": 12236 },
+              { "title": "Épisode 294 - Puissance - Cinquième partie", "start": 13413 },
+              { "title": "FIN", "start": 14590 }
+            ]
+          },
+          { "id": "w02u5w", "title": "NS 295-303", "startEp": 295, "endEp": 303, "chapters": [
+              { "title": "Début", "start": 360 },
+              { "title": "Épisode 295 - Puissance - Épisode final", "start": 10063 },
+              { "title": "Épisode 296 - Naruto part au front !", "start": 11456 },
+              { "title": "Épisode 297 - Les Sentiments de mon père, l’amour de ma mère", "start": 12644 },
+              { "title": "Épisode 298 - Rencontre tant attendue, Naruto contre Itachi", "start": 13842 },
+              { "title": "Épisode 299 - Estime", "start": 15103 },
+              { "title": "Épisode 300 - Mizukage, palourde et mirages", "start": 16366 },
+              { "title": "Épisode 301 - Contradiction", "start": 17587 },
+              { "title": "Épisode 302 - Peur - Tyran de vapeur", "start": 18781 },
+              { "title": "Épisode 303 - Fantômes du passé", "start": 20013 },
+              { "title": "FIN", "start": 21394 }
+            ]
+          },
           { "id": "fvtr39", "title": "NS 304-307", "startEp": 304, "endEp": 307 },
           { "id": "n0ik13", "title": "NS 308-315", "startEp": 308, "endEp": 315 },
           { "id": "21zh0v", "title": "NS 316-329", "startEp": 316, "endEp": 329 },
