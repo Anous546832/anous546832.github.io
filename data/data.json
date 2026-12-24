@@ -1265,26 +1265,157 @@
           { "title": "Wano", "arcIds": ["wa1" ] }
         ],
         "videos": [
-          {"id":"zyt387", "title":"OP 1-2", "startEp":1, "endEp":2},
-      {"id":"k7upjg", "title":"OP 3-4", "startEp":3, "endEp":4},
-      {"id":"25hc3l", "title":"OP 5-6", "startEp":5, "endEp":6},
-      {"id":"i0ax3w", "title":"OP 7-8", "startEp":7, "endEp":8},
-      {"id":"dn5nzq", "title":"OP 9-11", "startEp":9, "endEp":11},
-      {"id":"czsqib", "title":"OP 12-13", "startEp":12, "endEp":13},
-      {"id":"b27bjp", "title":"OP 14-16", "startEp":14, "endEp":16},
-      {"id":"tfrm0b", "title":"OP 17-18", "startEp":17, "endEp":18},
-      {"id":"f32obb", "title":"OP 19-21", "startEp":19, "endEp":21},
-      {"id":"48o2wh", "title":"OP 22-23", "startEp":22, "endEp":23},
-      {"id":"8uhy4z", "title":"OP 24-25", "startEp":24, "endEp":25},
-      {"id":"8nc13g", "title":"OP 26-28", "startEp":26, "endEp":28},
-      {"id":"mj6f9i", "title":"OP 29-32", "startEp":29, "endEp":32},
-      {"id":"x6cxca", "title":"OP 33-34", "startEp":33, "endEp":34},
-      {"id":"xnatwf", "title":"OP 35-37", "startEp":35, "endEp":37},
-      {"id":"o2js5r", "title":"OP 38-39", "startEp":38, "endEp":39},
-      {"id":"vl8ou0", "title":"OP 40-42", "startEp":40, "endEp":42},
-      {"id":"djmor7", "title":"OP 43-44", "startEp":43, "endEp":44},
-      {"id":"cgk72x", "title":"OP 45-50", "startEp":45, "endEp":50},
-      {"id":"af99uf", "title":"OP 51-52", "startEp":51, "endEp":52},
+          {"id":"zyt387", "title":"OP 1-2", "startEp":1, "endEp":2, "chapters": [
+              { "title": "Début", "start": 0 },
+              { "title": "Épisode 1 - Je suis Luffy", "start": 129 },
+              { "title": "Épisode 2 - Le grand manieur de sabre", "start": 1815 },
+              { "title": "FIN", "start": 3167 }
+            ]
+          },
+      {"id":"k7upjg", "title":"OP 3-4", "startEp":3, "endEp":4, "chapters": [
+          { "title": "Épisode 3 - Morgan VS Luffy", "start": 0 },
+          { "title": "Épisode 4 - Le passé de Luffy", "start": 1429 },
+          { "title": "FIN", "start": 2762 }
+        ]
+      },
+      {"id":"25hc3l", "title":"OP 5-6", "startEp":5, "endEp":6, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 5 - Pouvoirs mystérieux épouvantables", "start": 109 },
+          { "title": "Épisode 6 - Situation désespérée", "start": 1608 },
+          { "title": "FIN", "start": 2909 }
+        ]
+      },
+      {"id":"i0ax3w", "title":"OP 7-8", "startEp":7, "endEp":8, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 7 - Combat acharné : Zoro, le manieur de sabres VS Cabaji, l'acrobate", "start": 198 },
+          { "title": "Épisode 8 - Qui sortira vainqueur ?", "start": 1646 },
+          { "title": "FIN", "start": 2939 }
+        ]
+      },
+      {"id":"dn5nzq", "title":"OP 9-11", "startEp":9, "endEp":11, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 9 - Le justicier menteur : Capitaine Usopp", "start": 112 },
+          { "title": "Épisode 10 - Un étranger des plus étranges : Django, l'hypnotiseur", "start": 1637 },
+          { "title": "Épisode 11 - Un plan machiavélique", "start": 2912 },
+          { "title": "FIN", "start": 4151 }
+        ]
+      },
+      {"id":"czsqib", "title":"OP 12-13", "startEp":12, "endEp":13, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 12 - Un affrontement violent", "start": 157 },
+          { "title": "Épisode 13 - Le duo de choc", "start": 1629 },
+          { "title": "FIN", "start": 2888 }
+        ]
+      },
+      {"id":"b27bjp", "title":"OP 14-16", "startEp":14, "endEp":16, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 14 - Luffy se réveille", "start": 161 },
+          { "title": "Épisode 15 - La bataille contre Kuro", "start": 1560 },
+          { "title": "Épisode 16 - Protégez Kaya", "start": 2825 },
+          { "title": "FIN", "start": 4062 }
+        ]
+      },
+      {"id":"tfrm0b", "title":"OP 17-18", "startEp":17, "endEp":18, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 17 - L'explosion de colère", "start": 183 },
+          { "title": "Épisode 18 - Un animal étrange : Gaimon et ses drôles d'amis", "start": 1687 },
+          { "title": "FIN", "start": 3016 }
+        ]
+      },
+      {"id":"f32obb", "title":"OP 19-21", "startEp":19, "endEp":21, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 19 - Le passé des trois sabres", "start": 171 },
+          { "title": "Épisode 20 - Un fameux cuistot", "start": 1668 },
+          { "title": "Épisode 21 - Un invité indésirable", "start": 2992 },
+          { "title": "FIN", "start": 4288 }
+        ]
+      },
+      {"id":"48o2wh", "title":"OP 22-23", "startEp":22, "endEp":23, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 22 - Une armada impressionnante", "start": 111 },
+          { "title": "Épisode 23 - Sauvez le Baratie", "start": 1418 },
+          { "title": "FIN", "start": 2653 }
+        ]
+      },
+      {"id":"8uhy4z", "title":"OP 24-25", "startEp":24, "endEp":25, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 24 - Mihawk, l'« Œil de Faucon »", "start": 245 },
+          { "title": "Épisode 25 - Explosion de coups de pied", "start": 1764 },
+          { "title": "FIN", "start": 3054 }
+        ]
+      },
+      {"id":"8nc13g", "title":"OP 26-28", "startEp":26, "endEp":28, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 26 - Le rêve de Zeff et Sanji", "start": 146 },
+          { "title": "Épisode 27 - Un ennemi démoniaque sans cœur", "start": 1510 },
+          { "title": "Épisode 28 - Je ne mourrai pas", "start": 2746 },
+          { "title": "FIN", "start": 3913 }
+        ]
+      },
+      {"id":"mj6f9i", "title":"OP 29-32", "startEp":29, "endEp":32, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 29 - Fin du combat acharné", "start": 262 },
+          { "title": "Épisode 30 - L'heure du départ", "start": 1845 },
+          { "title": "Épisode 31 - Le plus ingrat des mers de l'Est : Arlong, le pirate Homme-Poisson", "start": 3060 },
+          { "title": "Épisode 32 - La sorcière du village de Cocoyashi", "start": 4412 },
+          { "title": "FIN", "start": 5743 }
+        ]
+      },
+      {"id":"x6cxca", "title":"OP 33-34", "startEp":33, "endEp":34, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 33 - La disparition d'Usopp ?", "start": 314 },
+          { "title": "Épisode 34 - L'équipage se retrouve", "start": 1823 },
+          { "title": "FIN", "start": 3070 }
+        ]
+      },
+      {"id":"xnatwf", "title":"OP 35-37", "startEp":35, "endEp":37, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 35 - Retour vers le passé", "start": 139 },
+          { "title": "Épisode 36 - Il faut survivre", "start": 1554 },
+          { "title": "Épisode 37 - Luffy arrive", "start": 2929 },
+          { "title": "FIN", "start": 4166 }
+        ]
+      },
+      {"id":"o2js5r", "title":"OP 38-39", "startEp":38, "endEp":39, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 38 - Luffy en grand danger", "start": 116 },
+          { "title": "Épisode 39 - Luffy s'immerge", "start": 1427 },
+          { "title": "FIN", "start": 2709 }
+        ]
+      },
+      {"id":"vl8ou0", "title":"OP 40-42", "startEp":40, "endEp":42, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 40 - Les glorieux guerriers", "start": 120 },
+          { "title": "Épisode 41 - Luffy, tu es le meilleur", "start": 1570 },
+          { "title": "Épisode 42 - Arlong, l'homme-requin", "start": 2804 },
+          { "title": "FIN", "start": 4063 }
+        ]
+      },
+      {"id":"djmor7", "title":"OP 43-44", "startEp":43, "endEp":44, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 43 - La chute de l'empire des Hommes-Poissons", "start": 168 },
+          { "title": "Épisode 44 - Partir le sourire aux lèvres", "start": 1622 },
+          { "title": "FIN", "start": 2867 }
+        ]
+      },
+      {"id":"cgk72x", "title":"OP 45-50", "startEp":45, "endEp":50, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 45 - La tête mise à prix", "start": 214 },
+          { "title": "Épisode 46 - À la poursuite de Luffy", "start": 1730 },
+          { "title": "Épisode 47 - Vous l'attendiez depuis longtemps", "start": 3041 },
+          { "title": "Épisode 48 - La ville où tout a commencé et où tout a fini", "start": 4268 },
+          { "title": "Épisode 49 - Sandai Kitetsu et Yubashiri", "start": 5703 },
+          { "title": "Épisode 50 - Usopp VS Daddy Masterson", "start": 6944 },
+          { "title": "FIN", "start": 8268 }
+        ]
+      },
+      {"id":"af99uf", "title":"OP 51-52", "startEp":51, "endEp":52, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 51 - Une bataille culinaire des plus brûlantes", "start": 179 },
+          { "title": "Épisode 52 - La revanche de Baggy", "start": 1647 },
+          { "title": "FIN", "start": 3097 }
+        ]
+      },
       {"id":"sv66so", "title":"OP 53-55", "startEp":53, "endEp":55},
       {"id":"nli76r", "title":"OP 56-57", "startEp":56, "endEp":57},
       {"id":"pxzzjm", "title":"OP 58-60", "startEp":58, "endEp":60},
