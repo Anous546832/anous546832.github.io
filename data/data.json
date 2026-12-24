@@ -578,14 +578,124 @@
               { "title": "FIN", "start": 14902 }
             ]
           },
-          { "id": "4kp63d", "title": "BORUTO 11-15", "startEp": 11, "endEp": 15 },
-          { "id": "htmpu9", "title": "BORUTO 16-26", "startEp": 16, "endEp": 26 },
-          { "id": "2tlmq6", "title": "BORUTO 27-39", "startEp": 27, "endEp": 39 },
-          { "id": "ezrctn", "title": "BORUTO 40-49", "startEp": 40, "endEp": 49 },
-          { "id": "39c0ol", "title": "BORUTO 50-60", "startEp": 50, "endEp": 60 },
-          { "id": "e7j594", "title": "BORUTO 61-70", "startEp": 61, "endEp": 70 },
-          { "id": "690esc", "title": "BORUTO 105-112", "startEp": 105, "endEp": 112 },
-          { "id": "4x9kej", "title": "BORUTO 113-122", "startEp": 113, "endEp": 122 }
+          { "id": "4kp63d", "title": "BORUTO 11-15", "startEp": 11, "endEp": 15, "chapters": [
+              { "title": "Début", "start": 353 },
+              { "title": "Épisode 11 - L'ombre du cerveau", "start": 558 },
+              { "title": "Épisode 12 - Boruto et Mitsuki", "start": 2027 },
+              { "title": "Épisode 13 - La bête apparaît", "start": 3359 },
+              { "title": "Épisode 14 - Le chemin que voit Boruto", "start": 4643 },
+              { "title": "Épisode 15 - Nouvelle voie", "start": 5888 },
+              { "title": "FIN", "start": 7300 }
+            ]
+          },
+          { "id": "htmpu9", "title": "BORUTO 16-26", "startEp": 16, "endEp": 26, "chapters": [
+              { "title": "Début", "start": 367 },
+              { "title": "Épisode 16 - Alerte au redoublement", "start": 900 },
+              { "title": "Épisode 17 - Elle court, Sarada !", "start": 2397 },
+              { "title": "Épisode 18 - Dure journée chez les Uzumaki", "start": 3711 },
+              { "title": "Épisode 19 - Sarada Uchiwa", "start": 5055 },
+              { "title": "Épisode 20 - Le garçon aux Sharingans", "start": 6380 },
+              { "title": "Épisode 21 - Sasuke et Sarada", "start": 7712 },
+              { "title": "Épisode 22 - Les liens du cœur", "start": 8917 },
+              { "title": "Épisode 23 - Les formes de liens", "start": 10227 },
+              { "title": "Épisode 24 - Boruto et Sarada", "start": 11475 },
+              { "title": "Épisode 25 - Un voyage scolaire agité !", "start": 12881 },
+              { "title": "Épisode 26 - Le successeur du Mizukage", "start": 14148 },
+              { "title": "FIN", "start": 15561 }
+            ]
+          },
+          { "id": "2tlmq6", "title": "BORUTO 27-39", "startEp": 27, "endEp": 39, "chapters": [
+              { "title": "Début", "start": 365 },
+              { "title": "Épisode 27 - La bataille shinobi de l'amitié", "start": 1010 },
+              { "title": "Épisode 28 - Déclaration de guerre", "start": 2643 },
+              { "title": "Épisode 29 - Les sept nouveaux ninjas spadassins", "start": 3943 },
+              { "title": "Épisode 30 - Sharingans vs Kiba, sabres fulgurants", "start": 5254 },
+              { "title": "Épisode 31 - Boruto et Kagura", "start": 6467 },
+              { "title": "Épisode 32 - En quête de gâteaux", "start": 7781 },
+              { "title": "Épisode 33 - Monstres fantomatiques en péril !", "start": 9093 },
+              { "title": "Épisode 34 - Une nuit parsemée d'étoiles", "start": 10340 },
+              { "title": "Épisode 35 - Entrevue avec le prof", "start": 11590 },
+              { "title": "Épisode 36 - Début de l'examen !", "start": 12968 },
+              { "title": "Épisode 37 - La résolution du shinobi", "start": 14231 },
+              { "title": "Épisode 38 - Formation des trios", "start": 15501 },
+              { "title": "Épisode 39 - Un chemin au clair de lune", "start": 16884 },
+              { "title": "FIN", "start": 18265 }
+            ]
+          },
+          { "id": "ezrctn", "title": "BORUTO 40-49", "startEp": 40, "endEp": 49, "chapters": [
+              { "title": "Début", "start": 359 },
+              { "title": "Épisode 40 - Équipe 7, première mission !", "start": 794 },
+              { "title": "Épisode 41 - La force collective", "start": 2202 },
+              { "title": "Épisode 42 - Le travail des ninjas", "start": 3484 },
+              { "title": "Épisode 43 - Les nuits blanches surgissent !", "start": 4817 },
+              { "title": "Épisode 44 - Shikadai hésite", "start": 6098 },
+              { "title": "Épisode 45 - Souvenirs d'un jour de neige", "start": 7388 },
+              { "title": "Épisode 46 - Opération nuit polaire !", "start": 8653 },
+              { "title": "Épisode 47 - Ce que tu veux être", "start": 9898 },
+              { "title": "Épisode 48 - Docu sur les aspirants", "start": 11201 },
+              { "title": "Épisode 49 - Wasabi fait pleurer Namida", "start": 12595 },
+              { "title": "FIN", "start": 14093 }
+            ]
+          },
+          { "id": "39c0ol", "title": "BORUTO 50-60", "startEp": 50, "endEp": 60, "chapters": [
+              { "title": "Début", "start": 355 },
+              { "title": "Épisode 50 - Réunion de sélection des candidats", "start": 950 },
+              { "title": "Épisode 51 - L'anniversaire de Boruto", "start": 2428 },
+              { "title": "Épisode 52 - L'ombre de Sasuke", "start": 3744 },
+              { "title": "Épisode 53 - L'anniversaire de Himawari", "start": 5056 },
+              { "title": "Épisode 54 - Sasuke et Boruto", "start": 6513 },
+              { "title": "Épisode 55 - L'arme scientifique ninja", "start": 7840 },
+              { "title": "Épisode 56 - Rassemblement de rivaux !", "start": 9130 },
+              { "title": "Épisode 57 - Pourquoi on ne peut pas perdre", "start": 10455 },
+              { "title": "Épisode 58 - Le tournoi commence !", "start": 11775 },
+              { "title": "Épisode 59 - Boruto vs Shikadai", "start": 13094 },
+              { "title": "Épisode 60 - Konoha vs Suna", "start": 14359 },
+              { "title": "FIN", "start": 15655 }
+            ]
+          },
+          { "id": "e7j594", "title": "BORUTO 61-70", "startEp": 61, "endEp": 70, "chapters": [
+              { "title": "Début", "start": 382 },
+              { "title": "Épisode 61 - Shinki, le manieur de limaille", "start": 1165 },
+              { "title": "Épisode 62 - Les Ôtsutsuki attaquent !", "start": 2595 },
+              { "title": "Épisode 63 - L'atout de Sasuke", "start": 3824 },
+              { "title": "Épisode 64 - Ramener Naruto !", "start": 5102 },
+              { "title": "Épisode 65 - Père et fils", "start": 6364 },
+              { "title": "Épisode 66 - Mon histoire !", "start": 7690 },
+              { "title": "Épisode 67 - Le super mode papillon de Chôchô !", "start": 9129 },
+              { "title": "Épisode 68 - Le super mode baiser de Chôchô !", "start": 10440 },
+              { "title": "Épisode 69 - Les amours super tumultueuses de Chôchô !", "start": 11740 },
+              { "title": "Épisode 70 - Au-delà du stress", "start": 13060 },
+              { "title": "FIN", "start": 14437 }
+            ]
+          },
+          { "id": "690esc", "title": "BORUTO 104-112", "startEp": 104, "endEp": 112, "chapters": [
+              { "title": "Épisode 104 - Un petit pensionnaire", "start": 0 },
+              { "title": "Épisode 105 - Les plaies du cœur", "start": 1395 },
+              { "title": "Épisode 106 - Chroniques vaporeuses : mission de rang S !", "start": 2713 },
+              { "title": "Épisode 107 - Chroniques vaporeuses : chiens contre chats !", "start": 3996 },
+              { "title": "Épisode 108 - Chroniques vaporeuses : l'auberge hantée !", "start": 5331 },
+              { "title": "Épisode 109 - Chroniques vaporeuses : les chips et le rocher !", "start": 6606 },
+              { "title": "Épisode 110 - Chroniques vaporeuses : les eaux de la résurrection", "start": 7885 },
+              { "title": "Épisode 111 - Chroniques vaporeuses : la réponse de Mirai", "start": 9179 },
+              { "title": "Épisode 112 - Un promu à désigner", "start": 10487 },
+              { "title": "FIN", "start": 11853 }
+            ]
+          },
+          { "id": "4x9kej", "title": "BORUTO 113-122", "startEp": 113, "endEp": 122, "chapters": [
+              { "title": "Début", "start": 0 },
+              { "title": "Épisode 113 - L'étoffe d'un chef", "start": 57 },
+              { "title": "Épisode 114 - La guerre par procuration de Gemaki !", "start": 1496 },
+              { "title": "Épisode 115 - L'équipe 25", "start": 2963 },
+              { "title": "Épisode 116 - Konoha-Maru et Lemon", "start": 4216 },
+              { "title": "Épisode 117 - Le secret de Lemon", "start": 5559 },
+              { "title": "Épisode 118 - Le dévoreur de mémoire", "start": 6845 },
+              { "title": "Épisode 119 - Le Nindô de Konoha-Maru", "start": 8095 },
+              { "title": "Épisode 120 - À la recherche de Sasuke", "start": 9351 },
+              { "title": "Épisode 121 - Mission de confiance : protéger Ichibi !", "start": 10731 },
+              { "title": "Épisode 122 - Bataille de marionnettes", "start": 11977 },
+              { "title": "FIN", "start": 13338 }
+            ]
+          }
         ]
       },
       "onepiece": {
@@ -947,6 +1057,9 @@
               { "title": "Episode 9 - PRE-OPENING", "start": 10469 },
               { "title": "Episode 9 - OPENING", "start": 10604 },
               { "title": "Episode 9", "start": 10706 },
+              { "title": "Épisode 10 - L'Univers en folie", "start": 12059 },
+              { "title": "Épisode 11 - L'Oiseau bleu", "start": 13512 },
+              { "title": "Épisode 12 - Le pauvre cœur des hommes", "start": 14946 },
               { "title": "FIN", "start": 16551 }
             ]
           },
@@ -955,6 +1068,9 @@
               { "title": "Episode 13 - PRE-OPENING", "start": 947 },
               { "title": "Episode 13 - OPENING", "start": 1037 },
               { "title": "Episode 13", "start": 1133 },
+              { "title": "Épisode 14 - Le Gène égoïste", "start": 2521 },
+              { "title": "Épisode 15 - La Foire des ténèbres", "start": 3928 },
+              { "title": "Épisode 16", "start": 5350 },
               { "title": "FIN ANIME", "start": 6674 },
               { "title": "FOOT - FRANCE x PORTUGAL", "start": 6904 }
             ]
@@ -965,6 +1081,9 @@
               { "title": "Episode 17 - PRE-OPENING", "start": 12024 },
               { "title": "Episode 17 - OPENING", "start": 12131 },
               { "title": "Episode 17", "start": 12220 },
+              { "title": "Épisode 18 - Les Plus qu'humains", "start": 13495 },
+              { "title": "Épisode 19 - De sang-froid", "start": 14857 },
+              { "title": "Épisode 20 - Crime et Châtiment", "start": 16167 },
               { "title": "FIN", "start": 17484 }
             ]
           },
@@ -977,6 +1096,9 @@
               { "title": "Episode 21 - PRE-OPENING", "start": 10016 },
               { "title": "Episode 21 - OPENING", "start": 10040 },
               { "title": "Episode 21", "start": 10131 },
+              { "title": "Épisode 22 - Le Calme et l'Éveil", "start": 11434 },
+              { "title": "Épisode 23 - La Vie et la Promesse", "start": 12743 },
+              { "title": "Épisode 24", "start": 14572 },
               { "title": "FIN", "start": 15892 }
             ]
           }
