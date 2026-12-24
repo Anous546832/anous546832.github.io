@@ -11,7 +11,7 @@
 // Version affichée discrètement au milieu de la barre du lecteur : à changer à CHAQUE push,
 // avec la même valeur dans version.txt (lu toutes les 10 s par l'alerte de nouvelle version, app.js)
 // (format AAAA.MM.JJ-n, n = numéro du push du jour), pour voir si le navigateur a la dernière version.
-const SV_VERSION = '2026.12.24-11';
+const SV_VERSION = '2026.12.24-12';
 
 // Téléphone à l'horizontale : la version s'affiche en haut de l'écran (la barre accueille le chapitre)
 (function _svVersionTop() {
@@ -115,6 +115,7 @@ function _cpBuild(video, area) {
         ${SV_SLEEP_CHOICES.map(([m, t]) => `<button type="button" class="cp-item cp-opt" data-min="${m}"><span class="cp-check">✓</span><span class="cp-item-label">${t}</span></button>`).join('')}
       </div>
     </div>
+    <div class="cp-vertop">v${SV_VERSION}</div>
     <div class="cp-bottom">
       <div class="cp-bar">
         <div class="cp-track"><div class="cp-buf"></div><div class="cp-fill"></div></div>
@@ -152,7 +153,9 @@ function _cpBuild(video, area) {
   // ── Affichage des commandes ──
   function hide() {
     if (video.paused || st.dragging || st.overBar || st.menuOpen || _svInPip(video)) return; // en PiP : jamais caché
-    if (typeof chapterDropdownOpen !== 'undefined' && chapterDropdownOpen) return; // liste des chapitres ouverte
+    if (typeof chapterDropdownOpen !== 'undefined' && chapterDropdownOpen) { // liste des chapitres ouverte : on réessaie plus tard
+      clearTimeout(st.hideTimer); st.hideTimer = setTimeout(hide, 2500); return;
+    }
     root.classList.remove('show'); root.classList.add('hide-cursor');
   }
   function show() {

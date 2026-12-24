@@ -1683,6 +1683,24 @@ body:not(.is-admin) .adm-only { display:none !important; }
 .container.sv-fs .cp-upd:disabled { opacity:0.7; cursor:default; }
 @media (max-width: 600px) { .container.sv-fs .cp-upd .cp-upd-t { display:none; } .container.sv-fs .cp-upd:not([hidden]) { padding:0 9px; } }
 
+/* Plein écran : chapitre dans la barre, version tout en haut (très discrète, visible avec les commandes) */
+.cp-vertop { display:none; }
+.container.sv-fs .cp-ver { display:none; }
+.container.sv-fs .cp-vertop { display:block; position:absolute; top:3px; left:50%; transform:translateX(-50%); z-index:2; font-size:10px; letter-spacing:0.5px; white-space:nowrap; color:#fff; opacity:0; pointer-events:none; transition:opacity var(--transition); }
+.container.sv-fs .cp.show .cp-vertop, .container.sv-fs .cp.is-paused .cp-vertop { opacity:0.18; }
+.container.sv-fs .cp-chapter:not([hidden]) { display:inline-flex; }
+.container.sv-fs .chapter-dropdown { position:fixed; top:auto; bottom:84px; left:50%; right:auto; transform:translateX(-50%); width:min(420px, 90vw); min-width:0; max-width:none; max-height:60vh; margin:0; }
+.container.sv-fs .chapter-dropdown.active { animation:none; }
+/* grand écran : bien au milieu, sans bouger quand le volume se déplie */
+@media (min-width: 1400px) { .container.sv-fs .cp-chapter { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:400px; } }
+/* téléphone à la verticale : la rangée est pleine, le chapitre passe au-dessus de la barre de progression */
+@media (max-width: 700px) and (orientation: portrait) {
+  .container.sv-fs .cp-bottom { padding-top:44px; }
+  .container.sv-fs .cp-spacer { position:absolute; top:8px; left:8px; right:8px; }
+  .container.sv-fs .cp-time { margin-right:auto; }
+  .container.sv-fs .chapter-dropdown { bottom:116px; }
+}
+
 /* ═══ Vue d'un profil (view.js) : bandeau en bas de l'écran ═══ */
 .view-bar { flex:none; position:relative; z-index:1150; display:flex; align-items:center; gap:12px; min-height:44px; padding:5px 14px calc(env(safe-area-inset-bottom) + 5px); background:var(--bg2); border-top:1px solid var(--border); font:400 13px var(--font-body); color:var(--text-mid); }
 .view-who { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:60px; }
