@@ -2075,21 +2075,127 @@
           { "title": "FIN", "start": 4369 }
         ]
       },
-      {"id":"4ndop2", "title":"OP 301-305", "startEp":301, "endEp":305},
-      {"id":"xsmvd6", "title":"OP 306-308", "startEp":306, "endEp":308},
-      {"id":"m7ihlg", "title":"OP 309-311", "startEp":309, "endEp":311},
-      {"id":"yishq7", "title":"OP 312-315", "startEp":312, "endEp":315},
-      {"id":"iajoy7", "title":"OP 316-321", "startEp":316, "endEp":321},
-      {"id":"953qgh", "title":"OP 322-325", "startEp":322, "endEp":325},
-      {"id":"1ihi45", "title":"OP 337-339", "startEp":337, "endEp":339},
-      {"id":"ugu35h", "title":"OP 340-342", "startEp":340, "endEp":342},
-      {"id":"2nvv55", "title":"OP 343-345", "startEp":343, "endEp":345},
-      {"id":"9iqf4d", "title":"OP 346-348", "startEp":346, "endEp":348},
-      {"id":"asiyuo", "title":"OP 349-351", "startEp":349, "endEp":351},
-      {"id":"b3ghs4", "title":"OP 352-354", "startEp":352, "endEp":354},
-      {"id":"ueqbs8", "title":"OP 355-356", "startEp":355, "endEp":356},
-      {"id":"gnsqo7", "title":"OP 357-359", "startEp":357, "endEp":359},
-      {"id":"p4y3xw", "title":"OP 360-361", "startEp":360, "endEp":361},
+      {"id":"4ndop2", "title":"OP 301-305", "startEp":301, "endEp":305, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 301 - Au grand dam de Spandam", "start": 61 },
+          { "title": "Épisode 302 - Robin est libre", "start": 1218 },
+          { "title": "Épisode 304 - Si je ne gagne pas, je ne pourrai protéger personne", "start": 2380 },
+          { "title": "Épisode 305 - Un terrible passé", "start": 3508 },
+          { "title": "FIN", "start": 4729 }
+        ]
+      },
+      {"id":"xsmvd6", "title":"OP 306-308", "startEp":306, "endEp":308, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 306 - Une sirène illusoire à la rescousse ?", "start": 58 },
+          { "title": "Épisode 307 - L'île coule sous les coups de canon", "start": 1202 },
+          { "title": "Épisode 308 - En attendant Luffy", "start": 2272 },
+          { "title": "FIN", "start": 3319 }
+        ]
+      },
+      {"id":"m7ihlg", "title":"OP 309-311", "startEp":309, "endEp":311, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 309 - La rage au bout des poings", "start": 37 },
+          { "title": "Épisode 310 - Un ami arrive par la mer", "start": 1158 },
+          { "title": "Épisode 311 - Évasion générale", "start": 2315 },
+          { "title": "FIN", "start": 3542 }
+        ]
+      },
+      {"id":"yishq7", "title":"OP 312-315", "startEp":312, "endEp":315, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 312 - Merci pour tout, Merry", "start": 58 },
+          { "title": "Épisode 313 - Une trêve suspendue", "start": 1341 },
+          { "title": "Épisode 314 - La plus puissante des familles ?", "start": 2516 },
+          { "title": "Épisode 315 - Un nom prometteur, le Nouveau Monde", "start": 3748 },
+          { "title": "FIN", "start": 4975 }
+        ]
+      },
+      {"id":"iajoy7", "title":"OP 316-321", "startEp":316, "endEp":321, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 316 - Shanks entre en scène", "start": 63 },
+          { "title": "Épisode 320 - Tout le monde est enfin mis à prix", "start": 1372 },
+          { "title": "Épisode 321 - Le roi des animaux fait face à la mer", "start": 2677 },
+          { "title": "FIN", "start": 3791 }
+        ]
+      },
+      {"id":"953qgh", "title":"OP 322-325", "startEp":322, "endEp":325, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 322 - Adieu mes chers compagnons", "start": 84 },
+          { "title": "Épisode 323 - Départ de la métropole aquatique", "start": 1352 },
+          { "title": "Épisode 324 - Les avis de recherche circulent", "start": 2555 },
+          { "title": "Épisode 325 - Un pouvoir malfaisant", "start": 3830 },
+          { "title": "FIN", "start": 5008 }
+        ]
+      },
+      {"id":"1ihi45", "title":"OP 337-339", "startEp":337, "endEp":339, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 337 - Entrée sur la mer du diable", "start": 49 },
+          { "title": "Épisode 338 - Quelle joie de voir des gens", "start": 1347 },
+          { "title": "Épisode 339 - Les phénomènes étranges se succèdent", "start": 2546 },
+          { "title": "FIN", "start": 3622 }
+        ]
+      },
+      {"id":"ugu35h", "title":"OP 340-342", "startEp":340, "endEp":342, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 340 - Cet homme est un génie, à ce qu'on dit", "start": 33 },
+          { "title": "Épisode 341 - Nami en grand danger", "start": 1468 },
+          { "title": "Épisode 342 - Le mystère des zombies", "start": 2813 },
+          { "title": "FIN", "start": 4041 }
+        ]
+      },
+      {"id":"2nvv55", "title":"OP 343-345", "startEp":343, "endEp":345, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 343 - Il s'appelle Moria", "start": 37 },
+          { "title": "Épisode 344 - Le banquet de la chanson des zombies", "start": 1314 },
+          { "title": "Épisode 345 - Des animaux partout ?", "start": 2406 },
+          { "title": "FIN", "start": 3463 }
+        ]
+      },
+      {"id":"9iqf4d", "title":"OP 346-348", "startEp":346, "endEp":348, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 346 - L'équipage au chapeau de paille disparaît", "start": 32 },
+          { "title": "Épisode 347 - Gentleman, quoi qu'il arrive", "start": 1134 },
+          { "title": "Épisode 348 - Il surgit du ciel", "start": 2196 },
+          { "title": "FIN", "start": 3276 }
+        ]
+      },
+      {"id":"asiyuo", "title":"OP 349-351", "startEp":349, "endEp":351, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 349 - Situation de crise pour Luffy", "start": 38 },
+          { "title": "Épisode 350 - Le guerrier à la réputation de démon", "start": 1186 },
+          { "title": "Épisode 351 - Un sommeil long de 500 ans", "start": 2512 },
+          { "title": "FIN", "start": 3556 }
+        ]
+      },
+      {"id":"b3ghs4", "title":"OP 352-354", "startEp":352, "endEp":354, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 352 - Assez de conviction pour supplier pour sa vie", "start": 30 },
+          { "title": "Épisode 353 - La promesse d’un homme ne meurt jamais", "start": 1251 },
+          { "title": "Épisode 354 - Je reviendrai te voir, sois-en sûr", "start": 2471 },
+          { "title": "FIN", "start": 3559 }
+        ]
+      },
+      {"id":"ueqbs8", "title":"OP 355-356", "startEp":355, "endEp":356, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 355 - L'essentiel à sauver : La bouffe, Nami, nos ombres", "start": 37 },
+          { "title": "Épisode 356 - Usopp serait-il le plus fort ?", "start": 1150 },
+          { "title": "FIN", "start": 2254 }
+        ]
+      },
+      {"id":"gnsqo7", "title":"OP 357-359", "startEp":357, "endEp":359, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 357 - Mort subite des Généraux Zombies", "start": 35 },
+          { "title": "Épisode 358 - Sanji le chevalier enflammé", "start": 1248 },
+          { "title": "Épisode 359 - Le lien de l'invisibilité ?", "start": 2399 },
+          { "title": "FIN", "start": 3496 }
+        ]
+      },
+      {"id":"p4y3xw", "title":"OP 360-361", "startEp":360, "endEp":361, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 360 - Un héros à la rescousse", "start": 39 },
+          { "title": "Épisode 361 - La bête noire de Perona", "start": 1277 },
+          { "title": "FIN", "start": 2449 }
+        ]
+      },
       {"id":"2ls18y", "title":"OP 362-364", "startEp":362, "endEp":364, "chapters": [
           { "title": "Début", "start": 0 },
           { "title": "Épisode 362 - Les sabres virevoltent sur le toit", "start": 47 },
@@ -2098,70 +2204,541 @@
           { "title": "FIN", "start": 3443 }
         ]
       },
-      {"id":"t32pg6", "title":"OP 365-367", "startEp":365, "endEp":367},
-      {"id":"4wrfdf", "title":"OP 368-370", "startEp":368, "endEp":370},
-      {"id":"79bd5q", "title":"OP 371-373", "startEp":371, "endEp":373},
-      {"id":"mxz3p6", "title":"OP 374-376", "startEp":374, "endEp":376},
-      {"id":"0h1kgd", "title":"OP 377-379", "startEp":377, "endEp":379},
-      {"id":"4hohp2", "title":"OP 380-381", "startEp":380, "endEp":381},
-      {"id":"mi6r5j", "title":"OP 385-388", "startEp":385, "endEp":388},
-      {"id":"bs5gg7", "title":"OP 389-392", "startEp":389, "endEp":392},
-      {"id":"e4rhgh", "title":"OP 393-396", "startEp":393, "endEp":396},
-      {"id":"7y6fm6", "title":"OP 397-400", "startEp":397, "endEp":400},
-      {"id":"nqd273", "title":"OP 401-405", "startEp":401, "endEp":405},
-      {"id":"qud095", "title":"OP 408-412", "startEp":408, "endEp":412},
-      {"id":"75z1x4", "title":"OP 413-417", "startEp":413, "endEp":417},
-      {"id":"3i23kg", "title":"OP 418-421", "startEp":418, "endEp":421},
-      {"id":"21ymk9", "title":"OP 422-425", "startEp":422, "endEp":425},
-      {"id":"5m73sv", "title":"OP 430-433", "startEp":430, "endEp":433},
-      {"id":"9l1ndx", "title":"OP 434-437", "startEp":434, "endEp":437},
-      {"id":"7ko8p5", "title":"OP 438-441", "startEp":438, "endEp":441},
-      {"id":"0pyp07", "title":"OP 442-445", "startEp":442, "endEp":445},
-      {"id":"6bhwb2", "title":"OP 446-451", "startEp":446, "endEp":451},
-      {"id":"m5jhuu", "title":"OP 452-455", "startEp":452, "endEp":455},
-      {"id":"8my10z", "title":"OP 456-460", "startEp":456, "endEp":460},
-      {"id":"rkh9d4", "title":"OP 465-468", "startEp":465, "endEp":468},
-      {"id":"w7esyv", "title":"OP 469-472", "startEp":469, "endEp":472},
-      {"id":"f8156q", "title":"OP 473-476", "startEp":473, "endEp":476},
-      {"id":"pld5cb", "title":"OP 477-477", "startEp":477, "endEp":477},
-      {"id":"cnccly", "title":"OP 478-480", "startEp":478, "endEp":480},
-      {"id":"vv7ron", "title":"OP 481-484", "startEp":481, "endEp":484},
-      {"id":"ipzzp7", "title":"OP 485-488", "startEp":485, "endEp":488},
-      {"id":"a38wvb", "title":"OP 489-491", "startEp":489, "endEp":491},
-      {"id":"q5r0dd", "title":"OP 493-495", "startEp":493, "endEp":495},
-      {"id":"dlueta", "title":"OP 496-498", "startEp":496, "endEp":498},
-      {"id":"htobr6", "title":"OP 499-502", "startEp":499, "endEp":502},
-      {"id":"5yo0sx", "title":"OP 503-505", "startEp":503, "endEp":505},
-      {"id":"pj4q9l", "title":"OP 506-507", "startEp":506, "endEp":507},
-      {"id":"n02ij2", "title":"OP 508-510", "startEp":508, "endEp":510},
-      {"id":"ywvsud", "title":"OP 511-513", "startEp":511, "endEp":513},
-      {"id":"a7hsla", "title":"OP 514-516", "startEp":514, "endEp":516},
-      {"id":"cxzrkl", "title":"OP 517-519", "startEp":517, "endEp":519},
-      {"id":"5gz0n1", "title":"OP 520-522", "startEp":520, "endEp":522},
-      {"id":"047jj2", "title":"OP 523-525", "startEp":523, "endEp":525},
-      {"id":"rnycj7", "title":"OP 526-528", "startEp":526, "endEp":528},
-      {"id":"jf8yi8", "title":"OP 529-531", "startEp":529, "endEp":531},
-      {"id":"mv5gbv", "title":"OP 532-534", "startEp":532, "endEp":534},
-      {"id":"5adok2", "title":"OP 535-537", "startEp":535, "endEp":537},
-      {"id":"1kun0b", "title":"OP 538-540", "startEp":538, "endEp":540},
-      {"id":"548d20", "title":"OP 541-544", "startEp":541, "endEp":544},
-      {"id":"xjih1v", "title":"OP 545-547", "startEp":545, "endEp":547},
-      {"id":"fzbpji", "title":"OP 548-550", "startEp":548, "endEp":550},
-      {"id":"9ehefx", "title":"OP 551-553", "startEp":551, "endEp":553},
-      {"id":"xrkpek", "title":"OP 554-556", "startEp":554, "endEp":556},
-      {"id":"4yw5l9", "title":"OP 557-559", "startEp":557, "endEp":559},
-      {"id":"lei055", "title":"OP 560-561", "startEp":560, "endEp":561},
-      {"id":"ajtgaf", "title":"OP 562-564", "startEp":562, "endEp":564},
-      {"id":"9m75vx", "title":"OP 565-567", "startEp":565, "endEp":567},
-      {"id":"2c25xe", "title":"OP 568-570", "startEp":568, "endEp":570},
-      {"id":"0abs8k", "title":"OP 571-573", "startEp":571, "endEp":573},
-      {"id":"pjxzlo", "title":"OP 574-580", "startEp":574, "endEp":580},
-      {"id":"1pq60d", "title":"OP 581-583", "startEp":581, "endEp":583},
-      {"id":"52x89i", "title":"OP 584-586", "startEp":584, "endEp":586},
-      {"id":"78i1gp", "title":"OP 587-589", "startEp":587, "endEp":589},
-      {"id":"t46rw1", "title":"OP 591-594", "startEp":591, "endEp":594},
-      {"id":"psk7wu", "title":"OP 595-598", "startEp":595, "endEp":598},
-      {"id":"hpbyic", "title":"OP 599-604", "startEp":599, "endEp":604},
+      {"id":"t32pg6", "title":"OP 365-367", "startEp":365, "endEp":367, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 365 - Luffy est notre ennemi", "start": 82 },
+          { "title": "Épisode 366 - Vaincre Absalom par amitié", "start": 1146 },
+          { "title": "Épisode 367 - Et de un à terre", "start": 2304 },
+          { "title": "FIN", "start": 3459 }
+        ]
+      },
+      {"id":"4wrfdf", "title":"OP 368-370", "startEp":368, "endEp":370, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 368 - Une invasion silencieuse", "start": 41 },
+          { "title": "Épisode 369 - Oz plus Moria", "start": 1182 },
+          { "title": "Épisode 370 - Un plan secret pour tout renverser", "start": 2398 },
+          { "title": "FIN", "start": 3584 }
+        ]
+      },
+      {"id":"79bd5q", "title":"OP 371-373", "startEp":371, "endEp":373, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 371 - L'équipage au Chapeau de Paille est anéanti", "start": 50 },
+          { "title": "Épisode 372 - La bataille ultime commence", "start": 1195 },
+          { "title": "Épisode 373 - Le dénouement est proche", "start": 2393 },
+          { "title": "FIN", "start": 3605 }
+        ]
+      },
+      {"id":"mxz3p6", "title":"OP 374-376", "startEp":374, "endEp":376, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 374 - Les corps se désintègrent", "start": 58 },
+          { "title": "Épisode 375 - Les crises s'enchaînent", "start": 1076 },
+          { "title": "Épisode 376 - Le pouvoir des coussinets : Kuma peut tout repousser", "start": 2342 },
+          { "title": "FIN", "start": 3473 }
+        ]
+      },
+      {"id":"0h1kgd", "title":"OP 377-379", "startEp":377, "endEp":379, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 377 - La douleur de mon ami sera mienne", "start": 80 },
+          { "title": "Épisode 378 - Une promesse très lointaine", "start": 1176 },
+          { "title": "Épisode 379 - Le passé de Brook", "start": 2568 },
+          { "title": "FIN", "start": 3747 }
+        ]
+      },
+      {"id":"4hohp2", "title":"OP 380-381", "startEp":380, "endEp":381, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 380 - Le bon rhum de Binks", "start": 85 },
+          { "title": "Épisode 381 - Un nouveau compagnon", "start": 1306 },
+          { "title": "FIN", "start": 2602 }
+        ]
+      },
+      {"id":"mi6r5j", "title":"OP 385-388", "startEp":385, "endEp":388, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 385 - À la moitié de Grand Line", "start": 42 },
+          { "title": "Épisode 386 - Une dent contre les Chapeaux de Paille", "start": 1318 },
+          { "title": "Épisode 387 - Des retrouvailles sous le signe du destin", "start": 2542 },
+          { "title": "Épisode 388 - Tragédie", "start": 3745 },
+          { "title": "FIN", "start": 4920 }
+        ]
+      },
+      {"id":"bs5gg7", "title":"OP 389-392", "startEp":389, "endEp":392, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 389 - Une grosse explosion", "start": 34 },
+          { "title": "Épisode 390 - Objectif : l'île des hommes-poissons", "start": 1307 },
+          { "title": "Épisode 391 - Quelle tyrannie", "start": 2499 },
+          { "title": "Épisode 392 - Les nouveaux rivaux se rencontrent", "start": 3701 },
+          { "title": "FIN", "start": 4979 }
+        ]
+      },
+      {"id":"e4rhgh", "title":"OP 393-396", "startEp":393, "endEp":396, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 393 - Keimi est visée", "start": 68 },
+          { "title": "Épisode 394 - Au secours de Keimi", "start": 1331 },
+          { "title": "Épisode 395 - Le temps nous est compté", "start": 2570 },
+          { "title": "Épisode 396 - Un coup de poing explosif", "start": 3847 },
+          { "title": "FIN", "start": 5035 }
+        ]
+      },
+      {"id":"7y6fm6", "title":"OP 397-400", "startEp":397, "endEp":400, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 397 - C'est la panique", "start": 63 },
+          { "title": "Épisode 398 - L'amiral Kizaru se déplace", "start": 1251 },
+          { "title": "Épisode 399 - Briser les lignes ennemies", "start": 2441 },
+          { "title": "Épisode 400 - Roger et Rayleigh", "start": 3502 },
+          { "title": "FIN", "start": 4721 }
+        ]
+      },
+      {"id":"nqd273", "title":"OP 401-405", "startEp":401, "endEp":405, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 401 - Un coup de pied impossible à éviter ?", "start": 41 },
+          { "title": "Épisode 402 - Une puissance écrasante", "start": 1361 },
+          { "title": "Épisode 403 - Un ennemi puissant de plus apparaît", "start": 2453 },
+          { "title": "Épisode 404 - L'attaque féroce de l'Amiral Kizaru", "start": 3578 },
+          { "title": "Épisode 405 - Des compagnons qui ont disparu", "start": 4709 },
+          { "title": "FIN", "start": 5947 }
+        ]
+      },
+      {"id":"qud095", "title":"OP 408-412", "startEp":408, "endEp":412, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 408 - Atterrissage", "start": 64 },
+          { "title": "Épisode 409 - Dépêche-toi de retrouver tes compagnons", "start": 1228 },
+          { "title": "Épisode 410 - Tout le monde en est amoureux", "start": 2411 },
+          { "title": "Épisode 411 - Un secret caché dans leur dos", "start": 3651 },
+          { "title": "Épisode 412 - Un jugement impitoyable", "start": 4927 },
+          { "title": "FIN", "start": 6103 }
+        ]
+      },
+      {"id":"75z1x4", "title":"OP 413-417", "startEp":413, "endEp":417, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 413 - Un duel compliqué pour Luffy", "start": 120 },
+          { "title": "Épisode 414 - Les pouvoirs à plein pot", "start": 1406 },
+          { "title": "Épisode 415 - Hancock se confesse", "start": 2490 },
+          { "title": "Épisode 416 - À la rescousse d'Ace", "start": 3845 },
+          { "title": "Épisode 417 - L'amour est un ouragan", "start": 5217 },
+          { "title": "FIN", "start": 6521 }
+        ]
+      },
+      {"id":"3i23kg", "title":"OP 418-421", "startEp":418, "endEp":421, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 418 - La science de la météo et l'île à la super technologie", "start": 62 },
+          { "title": "Épisode 419 - L'île aux oiseaux géants et le paradis rose", "start": 1355 },
+          { "title": "Épisode 420 - Un pont pour relier les îles et des plantes carnivores", "start": 2695 },
+          { "title": "Épisode 421 - La princesse fantôme et le dieu du mal", "start": 4180 },
+          { "title": "FIN", "start": 5352 }
+        ]
+      },
+      {"id":"21ymk9", "title":"OP 422-425", "startEp":422, "endEp":425, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 422 - Une infiltration périlleuse", "start": 53 },
+          { "title": "Épisode 423 - Retrouvailles en enfer", "start": 1439 },
+          { "title": "Épisode 424 - Passage dans l'enfer écarlate", "start": 2523 },
+          { "title": "Épisode 425 - L'homme le plus fort de la prison", "start": 3793 },
+          { "title": "FIN", "start": 5114 }
+        ]
+      },
+      {"id":"5m73sv", "title":"OP 430-433", "startEp":430, "endEp":433, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 430 - Le Grand Corsaire emprisonné", "start": 59 },
+          { "title": "Épisode 431 - Le piège de Saldeath, le chef des gardes", "start": 1366 },
+          { "title": "Épisode 432 - Un cygne relâché", "start": 2624 },
+          { "title": "Épisode 433 - Le directeur Magellan en action", "start": 3839 },
+          { "title": "FIN", "start": 5023 }
+        ]
+      },
+      {"id":"9l1ndx", "title":"OP 434-437", "startEp":434, "endEp":437, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 434 - Toutes les forces se rassemblent", "start": 60 },
+          { "title": "Épisode 435 - La force de Magellan", "start": 1257 },
+          { "title": "Épisode 436 - Le combat s'achève", "start": 2460 },
+          { "title": "Épisode 437 - Parce que c'est mon ami", "start": 3591 },
+          { "title": "FIN", "start": 4849 }
+        ]
+      },
+      {"id":"7ko8p5", "title":"OP 438-441", "startEp":438, "endEp":441, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 438 - Un paradis en enfer", "start": 47 },
+          { "title": "Épisode 439 - Le traitement de Luffy commence", "start": 1224 },
+          { "title": "Épisode 440 - Il faut croire aux miracles", "start": 2478 },
+          { "title": "Épisode 441 - La résurrection de Luffy", "start": 3761 },
+          { "title": "FIN", "start": 5046 }
+        ]
+      },
+      {"id":"0pyp07", "title":"OP 442-445", "startEp":442, "endEp":445, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 442 - Le transfert d'Ace", "start": 48 },
+          { "title": "Épisode 443 - Une équipe de choc : Impel Down peut trembler", "start": 1256 },
+          { "title": "Épisode 444 - Le chaos s'accentue", "start": 2443 },
+          { "title": "Épisode 445 - Une rencontre dangereuse", "start": 3727 },
+          { "title": "FIN", "start": 4891 }
+        ]
+      },
+      {"id":"6bhwb2", "title":"OP 446-451", "startEp":446, "endEp":451, "chapters": [
+          { "title": "Épisode 446 - Hors de question de perdre", "start": 0 },
+          { "title": "Épisode 447 - Le Jet Pistol en colère", "start": 1294 },
+          { "title": "Épisode 448 - Il faut arrêter Magellan", "start": 2493 },
+          { "title": "Épisode 449 - La tactique de Magellan", "start": 3640 },
+          { "title": "Épisode 450 - Les fugitifs pris au piège", "start": 4863 },
+          { "title": "Épisode 451 - Accomplir un dernier miracle", "start": 6029 },
+          { "title": "FIN", "start": 7205 }
+        ]
+      },
+      {"id":"m5jhuu", "title":"OP 452-455", "startEp":452, "endEp":455, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 452 - Direction : le QG de la Marine", "start": 47 },
+          { "title": "Épisode 453 - Carnet de route de Weatheria et animaux cyborgs", "start": 1290 },
+          { "title": "Épisode 454 - Le poussin géant et une bataille rose", "start": 2573 },
+          { "title": "Épisode 455 - L'armée révolutionnaire et le piège de la forêt gloutonne", "start": 3794 },
+          { "title": "FIN", "start": 4982 }
+        ]
+      },
+      {"id":"8my10z", "title":"OP 456-460", "startEp":456, "endEp":460, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 456 - Une gigantesque sépulture et la dette des sous-vêtements", "start": 54 },
+          { "title": "Épisode 459 - L'heure de la bataille décisive approche", "start": 1301 },
+          { "title": "Épisode 460 - Une flotte imposante apparaît", "start": 2609 },
+          { "title": "FIN", "start": 4045 }
+        ]
+      },
+      {"id":"rkh9d4", "title":"OP 465-468", "startEp":465, "endEp":468, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 465 - La justice n'appartient qu'aux vainqueurs", "start": 56 },
+          { "title": "Épisode 466 - La clique du Chapeau de Paille débarque", "start": 1325 },
+          { "title": "Épisode 467 - Je te sauverai même si je dois en mourir", "start": 2484 },
+          { "title": "Épisode 468 - Les combats s'enchaînent", "start": 3504 },
+          { "title": "FIN", "start": 4716 }
+        ]
+      },
+      {"id":"w7esyv", "title":"OP 469-472", "startEp":469, "endEp":472, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 469 - Le changement de Kuma", "start": 70 },
+          { "title": "Épisode 470 - Mihawk, un combattant d'exception", "start": 1281 },
+          { "title": "Épisode 471 - Opération extermination", "start": 2504 },
+          { "title": "Épisode 472 - La ruse d'Akainu", "start": 3733 },
+          { "title": "FIN", "start": 4939 }
+        ]
+      },
+      {"id":"f8156q", "title":"OP 473-476", "startEp":473, "endEp":476, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 473 - Le mur d'encerclement se dresse", "start": 56 },
+          { "title": "Épisode 474 - La sentence va s'abattre", "start": 1164 },
+          { "title": "Épisode 475 - La phase finale", "start": 2445 },
+          { "title": "Épisode 476 - Luffy à bout de forces", "start": 3524 },
+          { "title": "FIN", "start": 4623 }
+        ]
+      },
+      {"id":"pld5cb", "title":"OP 477-477", "startEp":477, "endEp":477, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 477 - Un pouvoir qui ronge la vie", "start": 52 },
+          { "title": "FIN", "start": 1181 }
+        ]
+      },
+      {"id":"cnccly", "title":"OP 478-480", "startEp":478, "endEp":480, "chapters": [
+          { "title": "Épisode 478 - La force d'une promesse", "start": 0 },
+          { "title": "Épisode 479 - Échafaud droit devant", "start": 1164 },
+          { "title": "Épisode 480 - Le chemin que chacun a choisi", "start": 2418 },
+          { "title": "FIN", "start": 3617 }
+        ]
+      },
+      {"id":"vv7ron", "title":"OP 481-484", "startEp":481, "endEp":484, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 481 - Ace est libéré", "start": 54 },
+          { "title": "Épisode 482 - Le pouvoir qui consume même le feu", "start": 1196 },
+          { "title": "Épisode 483 - À la recherche d'une réponse", "start": 2515 },
+          { "title": "Épisode 484 - La destruction du quartier général", "start": 3843 },
+          { "title": "FIN", "start": 5051 }
+        ]
+      },
+      {"id":"ipzzp7", "title":"OP 485-488", "startEp":485, "endEp":488, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 485 - Il est temps de régler les comptes", "start": 50 },
+          { "title": "Épisode 486 - Lever de rideau", "start": 1389 },
+          { "title": "Épisode 487 - La ténacité d'Akainu", "start": 2706 },
+          { "title": "Épisode 488 - Un cri éperdu", "start": 3964 },
+          { "title": "FIN", "start": 5099 }
+        ]
+      },
+      {"id":"a38wvb", "title":"OP 489-491", "startEp":489, "endEp":491, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 489 - Shanks apparaît", "start": 62 },
+          { "title": "Épisode 490 - Luttes de pouvoir", "start": 1436 },
+          { "title": "Épisode 491 - Retour sur l'île des femmes", "start": 2755 },
+          { "title": "FIN", "start": 3984 }
+        ]
+      },
+      {"id":"q5r0dd", "title":"OP 493-495", "startEp":493, "endEp":495, "chapters": [
+          { "title": "Épisode 493 - Luffy et Ace", "start": 0 },
+          { "title": "Épisode 494 - Lui, c'est Sabo", "start": 1297 },
+          { "title": "Épisode 495 - Je ne m'enfuirai pas", "start": 2506 },
+          { "title": "FIN", "start": 3728 }
+        ]
+      },
+      {"id":"dlueta", "title":"OP 496-498", "startEp":496, "endEp":498, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 496 - Un jour, nous prendrons la mer", "start": 51 },
+          { "title": "Épisode 497 - Dire adieu à la famille Dadan ?", "start": 1331 },
+          { "title": "Épisode 498 - Luffy a trouvé son maître ?", "start": 2633 },
+          { "title": "FIN", "start": 3782 }
+        ]
+      },
+      {"id":"htobr6", "title":"OP 499-502", "startEp":499, "endEp":502, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 499 - À l'attaque du tigre géant", "start": 70 },
+          { "title": "Épisode 500 - Une liberté volée", "start": 1349 },
+          { "title": "Épisode 501 - Les flammes se déchaînent", "start": 2665 },
+          { "title": "Épisode 502 - Où se trouve la liberté ?", "start": 3880 },
+          { "title": "FIN", "start": 5177 }
+        ]
+      },
+      {"id":"5yo0sx", "title":"OP 503-505", "startEp":503, "endEp":505, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 503 - Je compte sur toi", "start": 45 },
+          { "title": "Épisode 504 - Une promesse à tenir", "start": 1425 },
+          { "title": "Épisode 505 - Je veux tous les revoir", "start": 2754 },
+          { "title": "FIN", "start": 3944 }
+        ]
+      },
+      {"id":"pj4q9l", "title":"OP 506-507", "startEp":506, "endEp":507, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 506 - L'équipage au Chapeau de Paille sous le choc", "start": 92 },
+          { "title": "Épisode 507 - Retrouvailles avec Rayleigh, le Seigneur des ténèbres", "start": 1232 },
+          { "title": "FIN", "start": 2479 }
+        ]
+      },
+      {"id":"n02ij2", "title":"OP 508-510", "startEp":508, "endEp":510, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 508 - Retour vers notre capitaine", "start": 31 },
+          { "title": "Épisode 509 - Un contact", "start": 1271 },
+          { "title": "Épisode 510 - La Passion de Sanji", "start": 2531 },
+          { "title": "FIN", "start": 3737 }
+        ]
+      },
+      {"id":"ywvsud", "title":"OP 511-513", "startEp":511, "endEp":513, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 511 - Un retour inattendu", "start": 44 },
+          { "title": "Épisode 512 - Une nouvelle qui fait grand bruit", "start": 1385 },
+          { "title": "Épisode 513 - Les pirates en action", "start": 2675 },
+          { "title": "FIN", "start": 3860 }
+        ]
+      },
+      {"id":"a7hsla", "title":"OP 514-516", "startEp":514, "endEp":516, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 514 - Sanji, le survivant de l'enfer", "start": 25 },
+          { "title": "Épisode 515 - Je deviendrai plus fort", "start": 1340 },
+          { "title": "Épisode 516 - L'entraînement de Luffy commence", "start": 2702 },
+          { "title": "FIN", "start": 4067 }
+        ]
+      },
+      {"id":"cxzrkl", "title":"OP 517-519", "startEp":517, "endEp":519, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 517 - Un nouveau chapitre s'ouvre", "start": 71 },
+          { "title": "Épisode 518 - Situation explosive", "start": 1392 },
+          { "title": "Épisode 519 - Les soldats de la Marine entrent en action", "start": 2572 },
+          { "title": "FIN", "start": 3832 }
+        ]
+      },
+      {"id":"5gz0n1", "title":"OP 520-522", "startEp":520, "endEp":522, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 520 - Rassemblement au sommet", "start": 50 },
+          { "title": "Épisode 521 - Que la bataille commence", "start": 1329 },
+          { "title": "Épisode 522 - Tout le monde à bord", "start": 2510 },
+          { "title": "FIN", "start": 3717 }
+        ]
+      },
+      {"id":"047jj2", "title":"OP 523-525", "startEp":523, "endEp":525, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 523 - L'incroyable vérité", "start": 37 },
+          { "title": "Épisode 524 - Lutte à mort sous les mers", "start": 1288 },
+          { "title": "Épisode 525 - Naufrage sous-marin", "start": 2516 },
+          { "title": "FIN", "start": 3702 }
+        ]
+      },
+      {"id":"rnycj7", "title":"OP 526-528", "startEp":526, "endEp":528, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 526 - Éruption volcanique sous-marine", "start": 32 },
+          { "title": "Épisode 527 - Débarquement sur l'île des Hommes-Poissons", "start": 1231 },
+          { "title": "Épisode 528 - L'excitation à son comble", "start": 2394 },
+          { "title": "FIN", "start": 3481 }
+        ]
+      },
+      {"id":"jf8yi8", "title":"OP 529-531", "startEp":529, "endEp":531, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 529 - L'annihilation de l'île des Hommes-Poissons ?", "start": 39 },
+          { "title": "Épisode 530 - Le roi de l'île des Hommes-Poissons", "start": 1305 },
+          { "title": "Épisode 531 - Guidés par le requin reconnaissant", "start": 2540 },
+          { "title": "FIN", "start": 3764 }
+        ]
+      },
+      {"id":"mv5gbv", "title":"OP 532-534", "startEp":532, "endEp":534, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 532 - Trouillarde et pleurnicharde", "start": 39 },
+          { "title": "Épisode 533 - État d'urgence", "start": 1264 },
+          { "title": "Épisode 534 - Le palais Ryûgû ébranlé", "start": 2516 },
+          { "title": "FIN", "start": 3740 }
+        ]
+      },
+      {"id":"5adok2", "title":"OP 535-537", "startEp":535, "endEp":537, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 535 - Hody passe à l'attaque", "start": 32 },
+          { "title": "Épisode 536 - La bataille finale du palais Ryûgû", "start": 1264 },
+          { "title": "Épisode 537 - Protéger la princesse à tout prix", "start": 2372 },
+          { "title": "FIN", "start": 3518 }
+        ]
+      },
+      {"id":"1kun0b", "title":"OP 538-540", "startEp":538, "endEp":540, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 538 - La défaite des pirates au Chapeau de Paille ?", "start": 125 },
+          { "title": "Épisode 539 - Un lien oublié refait surface", "start": 1275 },
+          { "title": "Épisode 540 - Tiger l'aventurier", "start": 2565 },
+          { "title": "FIN", "start": 3784 }
+        ]
+      },
+      {"id":"548d20", "title":"OP 541-544", "startEp":541, "endEp":544, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 541 - Kizaru entre en scène", "start": 56 },
+          { "title": "Épisode 543 - La fin d'un héros", "start": 1280 },
+          { "title": "Épisode 544 - Scission dans l'équipage", "start": 2464 },
+          { "title": "FIN", "start": 3673 }
+        ]
+      },
+      {"id":"xjih1v", "title":"OP 545-547", "startEp":545, "endEp":547, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 545 - L'île des Hommes-Poissons ébranlée", "start": 60 },
+          { "title": "Épisode 546 - Tragédie", "start": 1372 },
+          { "title": "Épisode 547 - De retour dans le présent", "start": 2617 },
+          { "title": "FIN", "start": 3887 }
+        ]
+      },
+      {"id":"fzbpji", "title":"OP 548-550", "startEp":548, "endEp":550, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 548 - Le royaume en danger", "start": 50 },
+          { "title": "Épisode 549 - La discorde", "start": 1384 },
+          { "title": "Épisode 550 - La transformation de Hody", "start": 2505 },
+          { "title": "FIN", "start": 3740 }
+        ]
+      },
+      {"id":"9ehefx", "title":"OP 551-553", "startEp":551, "endEp":553, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 551 - Le combat final commence", "start": 43 },
+          { "title": "Épisode 552 - Une révélation tonitruante", "start": 1184 },
+          { "title": "Épisode 553 - Les larmes de Shirahoshi", "start": 2403 },
+          { "title": "FIN", "start": 3516 }
+        ]
+      },
+      {"id":"xrkpek", "title":"OP 554-556", "startEp":554, "endEp":556, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 554 - Dans la mêlée", "start": 52 },
+          { "title": "Épisode 555 - Pléthore de nouvelles techniques", "start": 1438 },
+          { "title": "Épisode 556 - Les armes secrètes du Sunny", "start": 2547 },
+          { "title": "FIN", "start": 3630 }
+        ]
+      },
+      {"id":"4yw5l9", "title":"OP 557-559", "startEp":557, "endEp":559, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 557 - Général Franky", "start": 49 },
+          { "title": "Épisode 558 - Noah s'approche", "start": 1163 },
+          { "title": "Épisode 559 - Shirahoshi en danger", "start": 2376 },
+          { "title": "FIN", "start": 3497 }
+        ]
+      },
+      {"id":"lei055", "title":"OP 560-561", "startEp":560, "endEp":561, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 560 - La bataille commence", "start": 40 },
+          { "title": "Épisode 561 - Bagarre générale", "start": 1208 },
+          { "title": "FIN", "start": 2398 }
+        ]
+      },
+      {"id":"ajtgaf", "title":"OP 562-564", "startEp":562, "endEp":564, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 562 - Luffy défait ?", "start": 81 },
+          { "title": "Épisode 563 - La vérité éclate", "start": 1540 },
+          { "title": "Épisode 564 - Repartir à zéro", "start": 2644 },
+          { "title": "FIN", "start": 3854 }
+        ]
+      },
+      {"id":"9m75vx", "title":"OP 565-567", "startEp":565, "endEp":567, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 565 - Luffy donne tout ce qu'il a", "start": 57 },
+          { "title": "Épisode 566 - Conclusion", "start": 1209 },
+          { "title": "Épisode 567 - Arrêter Noah", "start": 2365 },
+          { "title": "FIN", "start": 4959 }
+        ]
+      },
+      {"id":"2c25xe", "title":"OP 568-570", "startEp":568, "endEp":570, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 568 - Vers l'avenir", "start": 46 },
+          { "title": "Épisode 569 - Un secret révélé", "start": 1337 },
+          { "title": "Épisode 570 - L'équipage au chapeau de paille stupéfait", "start": 2581 },
+          { "title": "FIN", "start": 3916 }
+        ]
+      },
+      {"id":"0abs8k", "title":"OP 571-573", "startEp":571, "endEp":573, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 571 - L'empereur Big Mom", "start": 63 },
+          { "title": "Épisode 572 - Un chemin parsemé d'embûches", "start": 1215 },
+          { "title": "Épisode 573 - Enfin le départ", "start": 2426 },
+          { "title": "FIN", "start": 3671 }
+        ]
+      },
+      {"id":"pjxzlo", "title":"OP 574-580", "startEp":574, "endEp":580, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 574 - Vers le Nouveau Monde", "start": 45 },
+          { "title": "Épisode 579 - Débarquement", "start": 1262 },
+          { "title": "Épisode 580 - Un combat chaud chaud chaud", "start": 2559 },
+          { "title": "FIN", "start": 3630 }
+        ]
+      },
+      {"id":"1pq60d", "title":"OP 581-583", "startEp":581, "endEp":583, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 581 - L'équipage au chapeau de paille stupéfait", "start": 32 },
+          { "title": "Épisode 582 - Effarement", "start": 1291 },
+          { "title": "Épisode 583 - Sauver les enfants", "start": 2528 },
+          { "title": "FIN", "start": 3695 }
+        ]
+      },
+      {"id":"52x89i", "title":"OP 584-586", "startEp":584, "endEp":586, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 584 - Duel d'escrimeurs", "start": 78 },
+          { "title": "Épisode 585 - Le Grand Corsaire", "start": 1395 },
+          { "title": "Épisode 586 - Péril en la demeure", "start": 2680 },
+          { "title": "FIN", "start": 3872 }
+        ]
+      },
+      {"id":"78i1gp", "title":"OP 587-589", "startEp":587, "endEp":589, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 587 - Le choc", "start": 43 },
+          { "title": "Épisode 588 - Réunis après deux ans", "start": 1167 },
+          { "title": "Épisode 589 - Le pire scientifique du monde", "start": 2350 },
+          { "title": "FIN", "start": 3624 }
+        ]
+      },
+      {"id":"t46rw1", "title":"OP 591-594", "startEp":591, "endEp":594, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 591 - La fureur de Chopper", "start": 53 },
+          { "title": "Épisode 592 - L'équipage au chapeau de paille pris pour cible", "start": 1295 },
+          { "title": "Épisode 593 - Au secours de Nami", "start": 2411 },
+          { "title": "Épisode 594 - Un accord entre pirates", "start": 3571 },
+          { "title": "FIN", "start": 4905 }
+        ]
+      },
+      {"id":"psk7wu", "title":"OP 595-598", "startEp":595, "endEp":598, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 595 - Capturer le maître", "start": 46 },
+          { "title": "Épisode 596 - L'équipage en danger", "start": 1276 },
+          { "title": "Épisode 597 - Une bataille acharnée", "start": 2422 },
+          { "title": "Épisode 598 - Le samouraï flamboyant", "start": 3594 },
+          { "title": "FIN", "start": 4775 }
+        ]
+      },
+      {"id":"hpbyic", "title":"OP 599-604", "startEp":599, "endEp":604, "chapters": [
+          { "title": "Début", "start": 0 },
+          { "title": "Épisode 599 - Un homme mystérieux", "start": 109 },
+          { "title": "Épisode 600 - Protéger les enfants", "start": 1410 },
+          { "title": "Épisode 601 - Le Nouveau Monde tremble", "start": 2713 },
+          { "title": "Épisode 602 - L'arme la plus destructrice de l'histoire", "start": 3956 },
+          { "title": "Épisode 603 - L'heure de la contre-attaque a sonné", "start": 5189 },
+          { "title": "Épisode 604 - En route pour le bâtiment R", "start": 6425 },
+          { "title": "FIN", "start": 7564 }
+        ]
+      },
       {"id":"55ofug", "title":"OP 605-610", "startEp":605, "endEp":610},
       {"id":"z5nslu", "title":"OP 611-613", "startEp":611, "endEp":613},
       {"id":"prz9a4", "title":"OP 614-616", "startEp":614, "endEp":616},
