@@ -148,8 +148,13 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Revisionnages : `_stViews` découpe les passages d'une vidéo en visionnages (nouveau visionnage = ~25 % de la vidéo revue, 10 % après 14 jours ; un
   retour en arrière, une scène revue ou une vidéo finie plus tard n'en ouvrent pas), affichés dans le détail de la vidéo (`_stViewRows`). `_stRuns`
   regroupe par série : 1re fois, « Revu dans la foulée » (< 14 jours), Revisionnage 1, 2… (rubrique « Revisionnages », toujours depuis le début du suivi).
-  Fonction `stats_known` = vidéos déjà cochées « vues » à leur 1re ouverture du journal, sans lecture avant (1re fois antérieure au suivi, temps « ? ») ;
+  Fonction `stats_known` = vidéos déjà vues avant leur 1re lecture mesurée (temps « ? ») : cochées à leur 1re ouverture du journal, ou cochées un jour d'avant dans une
+  copie quotidienne (`private.ticked`, rempli par un déclencheur sur `progress_history`) ; une coche mise et enlevée le même jour n'y est pas ;
   elle ne renvoie que des identifiants de vidéos.
+- **Règles « sauté »** (24/12/2026, demande du propriétaire : le site doit comprendre seul, sans qu'il ait à masquer). Il **décoche tout avant de revoir** une série :
+  décocher ne doit rien changer (`ever` = la synchro garde `v:false`). Aller sur une vidéo déjà vue ne saute rien ; une vidéo déjà vue n'est jamais sautée. Seule une vraie
+  lecture (`ST_REAL_S` = 10 min, ou 20 % d'une vidéo courte) peut faire sauter des vidéos ; revenir avant dans les 14 jours met le saut en attente, repasser par-dessus le
+  remet. Mêmes idées pour les épisodes dans une vidéo. Toute retouche : rejouer ces cas (vrai saut, essai court, retour, revisionnage décoché, deux endroits en parallèle).
 - Détail par épisode seulement si la vidéo a des chapitres « Épisode N » ; sinon estimation (`≈`). Suivi commencé le 22/12/2026, rien avant.
 - Tests : remplacer `fetch` pour `rpc/stats_*`, ou utiliser un profil `sv_test_…` et supprimer ses lignes ensuite.
 
@@ -186,7 +191,7 @@ Ces limites ne concernent que le repli : le lecteur StreamVault, lui, est entiè
 - Onglets : Profils (appareils et leur version, 📊, 📖, 💾 copie), Journal (un jour à la fois,
   noms en clair dans `ADM_EV` : y ajouter chaque nouveau type de `jrLog`), Place utilisée (limite gratuite 500 Mo).
 - **Pas de bouton de suppression, voulu** : le propriétaire la demande à Claude, qui la fait en SQL (sauvegarde dans `Documents/StreamVault-sauvegardes` d'abord,
-  puis `progress`, `progress_history`, `watch_segments`, `watch_events`, `private.hidden_skips`). Ne pas remettre le bouton.
+  puis `progress`, `progress_history`, `watch_segments`, `watch_events`, `private.hidden_skips`, `private.ticked`). Ne pas remettre le bouton.
 - **Piège** : par l'API, Supabase refuse tout `DELETE`/`UPDATE` sans `WHERE` (`safeupdate`, erreur 400), même dans une fonction ; l'éditeur SQL, lui, l'accepte.
   Une fonction appelée par le site doit donc être essayée **par l'API** (HTTP), pas seulement en SQL.
 - La copie est au format `streamvault-stats` (réimportable avec 📥 dans les statistiques) avec toutes les lignes brutes dans `complet`.

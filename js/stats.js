@@ -217,11 +217,14 @@ function _stUnread(doc) {
   });
   return out;
 }
+const _stEver = doc => new Set(Object.keys((doc && doc.watched) || {})); // cochées un jour, même décochées depuis (la synchro garde la trace)
 // ── Visionnages séparés : 1re fois, 2e fois… ──
 // Découpe les passages d'une vidéo là où ça « coûte » le moins : revoir du déjà-vu dans un même visionnage coûte le temps revu,
 // commencer un nouveau visionnage coûte 25 % de la vidéo (10 % après plus de 14 jours). Donc un petit retour en arrière, une scène
 // revue ou une vidéo finie un mois plus tard restent dans le même visionnage ; la reprendre depuis le début en ouvre un autre.
 const ST_DAY = 864e5;
+const ST_BACK = 14 * ST_DAY;  // revenir en arrière avant ce délai = même visionnage
+const ST_REAL_S = 600;        // vraie lecture d'une vidéo : 10 min (ou 20 % si elle est courte)
 function _stViews(segs, dur) {
   const n = segs.length, cost = new Float64Array(n + 1).fill(Infinity), from = new Int32Array(n + 1), B = ST_BUCKET_S;
   const size = Math.ceil(segs.reduce((m, s) => Math.max(m, s.b), dur) / B) + 1;
@@ -291,7 +294,8 @@ function _stRuns(M) {
 
 // before : vidéos déjà cochées « vues » avant leur première lecture mesurée (fonction stats_known)
 // hidden : sauts à ne plus montrer [vidéo, « Épisode N » ou '', jusqu'à quand] (fonction stats_hidden, voir clean.js)
-function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loadDoc()), before = new Set(), hidden = []) {
+// ever : vidéos cochées un jour, même décochées depuis (décocher avant de revoir une série ne doit rien changer aux statistiques)
+function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loadDoc()), before = new Set(), hidden = [], ever = _stEver(_loadDoc())) {
   const cat = _stCatalog(), upto = {};
   hidden.forEach(([v, u, t]) => { const k = v + '|' + u; upto[k] = Math.max(upto[k] || 0, t * 1000); });
   const isHid = (v, u, t) => t <= (upto[v + '|' + u] || 0);
@@ -321,25 +325,44 @@ function _stModel(rows, watched = new Set(getWatched()), unread = _stUnread(_loa
     V.views = _stViews(V.segs, V.dur); V.before = before.has(V.id);
     V.units = _stUnits(V.info && V.info.v, V.dur).map(u => {
       const len = u.b - u.a, seen = _stSeen(V.passes, u.a, u.b);
-      // Sauté = presque rien vu ET on a vraiment sauté par-dessus (sinon : vu avant le début du suivi, on ne sait pas)
-      const j = seen.cov < 0.1 && jumps.find(x => x.v === V.id && x.from <= u.a + len * 0.1 && x.to >= u.b - len * 0.1 && !isHid(V.id, u.label, x.t));
+      // Sauté = presque rien vu ET on a vraiment sauté par-dessus (sinon : vu avant le début du suivi, on ne sait pas), sans être revenu avant
+      // ensuite (on regardait juste plus loin). Dans une vidéo déjà vue, passer un épisode n'est pas le sauter.
+      let j = seen.cov < 0.1 && !V.before && jumps.filter(x => x.v === V.id && x.from <= u.a + len * 0.1 && x.to >= u.b - len * 0.1).pop();
+      if (j && (isHid(V.id, u.label, j.t) || V.segs.some(s => s.s > j.t && s.s - j.t < ST_BACK && s.a < u.b - len * 0.1))) j = null;
       return { ...u, ...seen, w: V.segs.reduce((n, s) => n + _stOver(s, u.a, u.b), 0),
                pause: V.pause.reduce((n, p) => n + (p.pos >= u.a && p.pos < u.b ? p.len : 0), 0), skipped: j ? j.t : 0 };
     });
   }
-  // Vidéos sautées : entre deux vidéos lues d'une série, celles du milieu jamais ouvertes, ou cochées « vu » sans lecture
-  const skippedVideos = [], opened = {};
-  [...videos.values()].filter(V => V.info && V.w >= 60).sort((x, y) => x.first - y.first).forEach(V => {
-    const { key, i, cat: C } = V.info, list = opened[key] = opened[key] || [];
-    const from = Math.max(-1, ...list.filter(k => k < i)); // la vidéo lue la plus proche avant celle-ci
-    if (from >= 0) for (let k = from + 1; k < i; k++) {
-      const o = C.videos[k], ticked = watched.has(o.id);
-      if (isHid(o.id, '', V.first)) continue;
-      if (ticked && (!unread.has(o.id) || i - from > ST_TICK_GAP)) continue;
-      if (!(videos.get(o.id)?.w >= 60) && !skippedVideos.some(x => x.v === o)) skippedVideos.push({ v: o, key, t: V.first, ticked });
+  // Vidéos sautées : jamais lues, alors qu'une vidéo plus loin dans la série l'a été. On suit les lectures dans l'ordre :
+  //  - seules les vraies lectures comptent (ST_REAL_S, ou 20 % d'une vidéo courte) : ouvrir une vidéo au hasard ne saute rien ;
+  //  - aller sur une vidéo déjà vue, c'est un revisionnage : ne saute rien. Une vidéo déjà vue n'est jamais « sautée », même décochée depuis ;
+  //  - revenir avant (moins de 14 jours après) = on regardait juste plus loin : en attente, jusqu'à ce qu'on repasse par-dessus.
+  const skippedVideos = [], series = {}, visits = [];
+  for (const s of segs) {
+    const V = videos.get(s.v); if (!V.info) continue;
+    const S = series[V.info.key] = series[V.info.key] || { open: [], gaps: new Map(), last: null }, p = S.last;
+    if (p && p.V === V && s.s - p.e < ST_BACK) { p.w += s.w; p.e = Math.max(p.e, s.e); } else visits.push(S.last = { V, S, t: s.s, e: s.e, w: s.w });
+  }
+  visits.forEach(({ V, S, t, w }) => {
+    const { i, cat: C } = V.info, need = Math.max(60, Math.min(ST_REAL_S, V.dur * 0.2)), had = V.cum || 0;
+    V.cum = had + w;
+    if (w < need && (had >= need || V.cum < need)) return;
+    const from = Math.max(-1, ...S.open.filter(k => k < i)); // la vidéo lue la plus proche avant celle-ci
+    if (from >= 0 && had < need && !V.before) for (let k = from + 1; k < i; k++) {
+      const id = C.videos[k].id, known = watched.has(id) || ever.has(id);
+      if (S.gaps.has(k) || (known && (!unread.has(id) || i - from > ST_TICK_GAP))) continue;
+      S.gaps.set(k, { from, t, on: true });
     }
-    list.push(i);
+    S.gaps.forEach((g, k) => {
+      if (!g.on && k < i) { g.on = true; g.t = t; }
+      else if (g.on && k >= i && i >= g.from && t - g.t < ST_BACK) g.on = false;
+    });
+    S.open.push(i);
   });
+  Object.entries(series).forEach(([key, S]) => S.gaps.forEach((g, k) => {
+    const o = cat.get(S.last.V.id).cat.videos[k];
+    if (g.on && !(videos.get(o.id)?.w >= 60) && !before.has(o.id) && !isHid(o.id, '', g.t)) skippedVideos.push({ v: o, key, t: g.t, ticked: watched.has(o.id) });
+  }));
   return { segs, videos, pauses, jumps, sessions, skippedVideos, cat, watched };
 }
 
@@ -576,7 +599,7 @@ function _stParse(txt) {
   if (!segs.length) throw new Error('vide');
   const doc = _normalizeRemote(o.progress), d = doc.watched;
   return ['local:' + o.id, { name: String(o.name || _stShort(o.id)).slice(0, 40), sim: !!o.simulation, source: (Array.isArray(o.source) ? o.source : []).slice(0, 6).map(s => String(s).slice(0, 80)),
-    segs, watched: Object.keys(d).filter(v => d[v].v), unread: [..._stUnread(doc)] }];
+    segs, watched: Object.keys(d).filter(v => d[v].v), unread: [..._stUnread(doc)], ever: [..._stEver(doc)] }];
 }
 async function _stImport(files) {
   let last = null; const bad = [];
@@ -605,8 +628,8 @@ async function _stProgressOf(id) {
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/progress?id=eq.${encodeURIComponent(id)}&select=data`, { headers: _headers, cache: 'no-store' });
     const doc = _normalizeRemote(((await r.json())[0] || {}).data), d = doc.watched;
-    return [new Set(Object.keys(d).filter(v => d[v].v)), _stUnread(doc)];
-  } catch (e) { return [new Set(), new Set()]; }
+    return [new Set(Object.keys(d).filter(v => d[v].v)), _stUnread(doc), _stEver(doc)];
+  } catch (e) { return [new Set(), new Set(), new Set()]; }
 }
 async function _stKnown(id) { // en cas d'échec : liste vide, tout le reste s'affiche normalement
   try { const r = await _stRpc('stats_known', { p_profile: id }); return new Set(r.ok ? await r.json() : []); } catch (e) { return new Set(); }
@@ -622,16 +645,16 @@ async function _stLoad() {
   if (_stUI.M) _stRender(); else body.innerHTML = '<div class="st-empty">Chargement…</div>';
   if (_stIsLocal(who)) { // profil importé : déjà sur l'appareil, aucun réseau
     const p = _stStore(ST_LOCAL_KEY)[who]; if (!p) return _stShow(null);
-    _stUI.M = _stModel(p.segs, new Set(p.watched), new Set(p.unread));
+    _stUI.M = _stModel(p.segs, new Set(p.watched), new Set(p.unread), undefined, undefined, new Set(p.ever || p.watched));
     return _stRender();
   }
   try {
     if (!who) await _stSend(); // le visionnage en cours est compris
-    const [r, prog, before, hidden] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stProgressOf(who) : [undefined, undefined], _stKnown(who || syncId), _stHidden(who || syncId)]);
+    const [r, prog, before, hidden] = await Promise.all([_stRpc('stats_get', { p_profile: who || syncId }), who ? _stProgressOf(who) : [], _stKnown(who || syncId), _stHidden(who || syncId)]);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const rows = await r.json();
     if (req !== _stUI.req) return;
-    _stUI.M = _stModel(rows, prog[0], prog[1], before, hidden);
+    _stUI.M = _stModel(rows, prog[0], prog[1], before, hidden, prog[2]);
     _stRender();
   } catch (e) {
     console.warn('[stats]', e);
@@ -706,7 +729,7 @@ const _stSpeed = x => Math.abs(x.len / Math.max(1, x.w) - 1) >= 0.03 ? ' · vite
 const _stViewRow = (label, w, sub) => `<div class="st-ep"><span>${label}</span><b>${w}</b><small>${sub}</small></div>`;
 function _stViewRows(V) { // détail d'une vidéo : chaque visionnage avec son temps
   if (V.views.length < 2 && !V.before) return '';
-  return (V.before ? _stViewRow('1re fois', '?', 'cochée vue avant le début du suivi, temps inconnu') : '') + V.views.map((x, k) =>
+  return (V.before ? _stViewRow('1re fois', '?', 'déjà cochée vue avant, temps inconnu') : '') + V.views.map((x, k) =>
     _stViewRow(_stNth(k + 1 + (V.before ? 1 : 0)), _stDur(x.w), `${_stDates(x.s, x.e)} · ${x.cov >= 0.95 ? 'en entier' : _stPct(x.cov) + ' de la vidéo'}${_stSpeed(x)}`)).join('');
 }
 function _stRunRow(label, R) {
@@ -722,7 +745,7 @@ function _stRunsHtml(M) {
     x.runs.map((R, i) => _stRunRow('Revisionnage' + (x.runs.length > 1 ? ' ' + (i + 1) : ''), R)).join('')}</div>`).join('');
 }
 function _stVideoRow(x, M) {
-  const V = x.V, v = V.info && V.info.v, open = _stUI.open.has(V.id), was = M.watched.has(V.id);
+  const V = x.V, v = V.info && V.info.v, open = _stUI.open.has(V.id), was = V.before || M.watched.has(V.id);
   const pause = V.pause.reduce((n, p) => n + p.len, 0), times = V.seen.times + (V.before ? 1 : 0);
   let more = '';
   if (open) {
