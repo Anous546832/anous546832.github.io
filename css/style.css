@@ -844,6 +844,8 @@ header {
 .saga-header.open .saga-icon {
   transform: rotate(90deg);
 }
+/* saga en cours : repérable même refermée */
+.saga-header.current .saga-icon { color: var(--red); text-shadow: 0 0 10px var(--red-glow); }
 
 .saga-info {
   flex: 1;

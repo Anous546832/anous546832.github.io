@@ -125,6 +125,9 @@ function render() {
         const isCurrentCat = currentVideo && currentCreator === creator && currentCategory === category;
         const hasResumeVideo = sagaVideos.some(v => Object.values(resume).some(r => r.video?.id === v.id));
         const shouldOpen = openSagas[sagaKey] || (isCurrentCat && sagaVideos.some(v => v.id === currentVideo.id)) || (!isCurrentCat && hasResumeVideo);
+        // Flèche rouge : saga de la vidéo en cours (sinon, de la dernière vidéo regardée dans cette série)
+        const hereId = isCurrentCat ? currentVideo.id : resume[creator + "__" + category]?.video?.id;
+        if (hereId && sagaVideos.some(v => v.id === hereId)) { sagaHeader.classList.add("current"); sagaHeader.title = "Tu en es ici"; }
         if (shouldOpen) { sagaHeader.classList.add("open"); sagaContent.classList.add("open"); openSagas[sagaKey] = true; }
         sagaHeader.onclick = () => {
           const isOpen = sagaContent.classList.contains("open");
